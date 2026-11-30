@@ -1,7 +1,8 @@
+import os
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import ApplicationBuilder, CommandHandler, CallbackQueryHandler, ContextTypes
 
-TOKEN = "8851535812:AAHxJSyUU4MCdQ223fTlsFVxExHhrdFWqvg"
+TOKEN = os.getenv("TOKEN")
 
 questions = [
     {"q": "Q1. Accounting Standard 1 deals with?", "options": ["Disclosure of Accounting Policies", "Valuation of Inventories", "Cash Flow", "Revenue Recognition"], "ans": "Disclosure of Accounting Policies"},
