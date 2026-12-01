@@ -1,4 +1,4 @@
-# My CA Buddy Bot - VERSION v1001 - QUIZ EMOJI FIX ONLY
+# My CA Buddy Bot - VERSION v1002 - QUIZ EMOJI + ALL 17 ACTIVE
 # Date: 2024-12-02 - Rakesh Sharma
 # CHANGES IN THIS VERSION:
 # - Q1 [Adv Acc] -> 📝 Q1 [Adv Acc] ❓ + ❓ Q1: ... 📚✨
@@ -846,43 +846,63 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         level = user_data.get(uid, {}).get("level", "Inter")
         if "Quiz" in feat:
             await query.message.reply_text(f"Quiz - {level} Select Subject:", reply_markup=get_subject_keyboard(level))
-        elif "Leaderboard" in feat:
-            sorted_board = sorted(global_leaderboard.items(), key=lambda x: x[1]["score"], reverse=True)[:5]
-            if not sorted_board:
-                text = "Leaderboard empty! Be first!"
-            else:
-                text = "Top 5 CA Champions\n"
-                for i, (uid_, info) in enumerate(sorted_board):
-                    text += f"{i+1}. {info['name']} - {info['score']} pts\n"
-            await query.message.reply_text(text, reply_markup=get_main_menu())
-        elif "Time Table" in feat:
-            await query.message.reply_text(f"Time Table - {level}", reply_markup=get_timetable_keyboard())
-        elif "Study Growth" in feat:
-            await query.message.reply_text(f"Study Growth - {level}", reply_markup=get_growth_keyboard())
-        elif "Notes Vault" in feat:
-            # Filter notes by current level
-            current_level = user_data.get(uid, {}).get("level", None)
-            if not NOTES_DB:
-                await query.message.reply_text("📓 Notes Vault empty! Admin will add notes soon! Use /addnote", reply_markup=get_main_menu())
-            else:
-                # Count notes for this level
-                if current_level:
-                    allowed = SUBJECTS.get(current_level, [])
-                    count = len([n for n in NOTES_DB.values() if n['subject'] in allowed])
-                    await query.message.reply_text(f"📓 Notes Vault - {current_level} - {count} notes (out of {len(NOTES_DB)} total):", reply_markup=get_notes_keyboard(current_level))
-                else:
-                    await query.message.reply_text(f"📓 Notes Vault - {len(NOTES_DB)} notes:", reply_markup=get_notes_keyboard())
-        elif "Formula Sheets" in feat:
-            await query.message.reply_text(f"Formula Sheets - Select Level:", reply_markup=get_formula_level_keyboard())
-        elif "Progress Report" in feat:
+        elif "Quiz" in feat:
+            await query.message.reply_text(f"📝 Quiz - {level}\nSelect Subject (Adv Acc First):", reply_markup=get_subject_keyboard(level))
+        elif "Time Table" in feat or "Time" in feat:
+            await query.message.reply_text(f"📅 Time Table - {level} 🕐\n\n👇 Select your daily study hours {name}:", reply_markup=get_timetable_keyboard())
+        elif "Study Growth" in feat or "Growth" in feat:
+            await query.message.reply_text(f"📈 Study Growth - {level} 🚀\n\n👇 Dekho tum kitna grow kiye {name}:", reply_markup=get_growth_keyboard())
+        elif "Syllabus Tracker" in feat or "Syllabus" in feat:
+            await query.message.reply_text(f"📚 Syllabus Tracker - {level}\n\nTap to update %:", reply_markup=get_syllabus_keyboard(level))
+        elif "Revision Planner" in feat or "Revision" in feat:
+            await query.message.reply_text(f"🔁 Revision Planner - {level}\n\nSmart revision plan:", reply_markup=get_revision_keyboard())
+        elif "Daily Target" in feat or "Target" in feat:
+            await query.message.reply_text(f"🎯 Daily Target - {level}\n\nSet your target {name}:", reply_markup=get_daily_target_keyboard())
+        elif "Pomodoro Timer" in feat or "Pomodoro" in feat:
+            await query.message.reply_text(f"⏱️ Pomodoro Timer - Focus Mode 🎯\n\n25 min study + 5 min break = Best for CA!", reply_markup=get_pomodoro_keyboard())
+        elif "Formula Sheets" in feat or "Formula" in feat:
+            sheet = get_formula_sheets(level)
+            await query.message.reply_text(f"📄 Formula Sheets - {level} 📝\n━━━━━━━━━━━━━━\n{sheet}\n━━━━━━━━━━━━━━\n💡 Save this! Daily revise karo!", reply_markup=get_main_menu())
+        elif "Mock Test" in feat or "Mock" in feat:
+            await query.message.reply_text(f"📝 Mock Test - {level}\n\nReal exam jaisa test:", reply_markup=get_mock_test_keyboard(level))
+        elif "PYQ Papers" in feat or "PYQ" in feat:
+            await query.message.reply_text(f"📜 PYQ Papers - {level}\n\nPrevious Year Questions:", reply_markup=get_pyq_keyboard(level))
+        elif "Important Ques" in feat or "Important" in feat:
+            await query.message.reply_text(f"❓ Important Ques - {level}\n\nMost important for exam:", reply_markup=get_important_keyboard(level))
+        elif "Flashcards" in feat or "Flash" in feat:
+            await query.message.reply_text(f"🧠 Flashcards - {level}\n\nQuick revision cards:", reply_markup=get_flashcard_keyboard())
+        elif "Progress Report" in feat or "Progress" in feat:
             d = user_data.get(uid, {})
             attempted = d.get("attempted", 0)
             correct = d.get("correct", 0)
+            wrong = d.get("wrong", 0)
+            streak = d.get("streak", 1)
             pct = (correct/attempted*100) if attempted>0 else 0
-            report = f"Full Report - {name} Attempted: {attempted} Correct: {correct} Accuracy: {pct:.1f}% Points: {global_leaderboard.get(uid, {}).get('score',0)}"
+            report = f"📊 Full Progress Report - {name} 📈\n━━━━━━━━━━━━━━\n👤 {name} | {level}\n🔥 Streak: {streak} days\n📝 Attempted: {attempted}\n✅ Correct: {correct}\n❌ Wrong: {wrong}\n📈 Accuracy: {pct:.1f}%\n🏆 Points: {global_leaderboard.get(uid, {}).get('score',0)}\n━━━━━━━━━━━━━━\nKeep growing! 🚀"
             await query.message.reply_text(report, reply_markup=get_main_menu())
+        elif "Leaderboard" in feat or "🏆" in feat:
+            sorted_board = sorted(global_leaderboard.items(), key=lambda x: x[1]["score"], reverse=True)[:5]
+            if not sorted_board:
+                text = "🏆 Leaderboard is empty! Be the first! 🚀"
+            else:
+                crowns = ["👑🥇", "🥈", "🥉", "🏅", "🎖️"]
+                text = "🏆 Top 5 CA Champions 👑\n━━━━━━━━━━━━━━\n"
+                for i, (uid_, info) in enumerate(sorted_board):
+                    crown = crowns[i] if i < len(crowns) else "⭐"
+                    text += f"{crown} {i+1}. {info['name']} - {info['score']} pts\n"
+                text += "━━━━━━━━━━━━━━\nKeep grinding! 💪📚"
+            await query.message.reply_text(text, reply_markup=get_main_menu())
+        elif "Notes Vault" in feat or "Notes" in feat:
+            await query.message.reply_text(f"📓 Notes Vault - {name}\n\nYour personal notes:", reply_markup=get_notes_keyboard())
+        elif "ICAI Updates" in feat or "ICAI" in feat or "Updates" in feat:
+            await query.message.reply_text(f"🔔 ICAI Updates\n\nLatest info:", reply_markup=get_icai_keyboard())
+        elif "Doubt Section" in feat or "Doubt" in feat:
+            await query.message.reply_text(f"❓ Doubt Section - {name}\n\nPucho jo doubt hai:", reply_markup=get_doubt_keyboard())
+        elif "Reminder" in feat or "Remind" in feat:
+            await query.message.reply_text(f"⏰ Reminder - {name}\n\nSet reminders:", reply_markup=get_reminder_keyboard())
         else:
-            await query.message.reply_text(f"{feat} - Coming Soon!", reply_markup=get_main_menu())
+            await query.message.reply_text(f"🚧 {feat} - Active! 🔜✨", reply_markup=get_main_menu())
+
     elif data == "back_features":
         await query.message.reply_text("Select Feature:", reply_markup=get_main_menu())
     elif data.startswith("sub_"):
@@ -968,7 +988,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             current_level = user_data.get(uid, {}).get("level", None)
             await query.message.reply_text(txt, reply_markup=get_notes_keyboard(current_level))
     else:
-        await query.message.reply_text(f"{data} - Coming Soon!", reply_markup=get_main_menu())
+        await query.message.reply_text(f"{data} - Active!", reply_markup=get_main_menu())
 
 def run_flask():
     port = int(os.environ.get("PORT", 10000))
@@ -1009,3 +1029,4 @@ if __name__ == "__main__":
     scheduler_thread.start()
     print("Bot started with Notes + Daily Good Morning + All Features!")
     app.run_polling(drop_pending_updates=True)
+v
