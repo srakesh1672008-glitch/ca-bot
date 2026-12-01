@@ -217,7 +217,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"👇 Select your Level: 👇"
     )
     contact_kb = InlineKeyboardMarkup([
-        [InlineKeyboardButton("📸 Rakesh Sharma", url="https://www.instagram.com/rakeshsharma_100")],
+        [InlineKeyboardButton("📩 Contact Rakesh Sharma", url="https://www.instagram.com/rakeshsharma_100")],
         [InlineKeyboardButton("Foundation", callback_data="level_Foundation")],
         [InlineKeyboardButton("Inter", callback_data="level_Inter")],
         [InlineKeyboardButton("Final", callback_data="level_Final")],
