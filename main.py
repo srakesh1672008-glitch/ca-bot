@@ -336,16 +336,39 @@ def update_streak(uid):
     return streak
 
 async def handle_custom_reminder_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    if context.user_data.get("awaiting_reminder"):
-        txt = update.message.text.strip()
+    txt = update.message.text.strip()
+    # Check if looks like time format or awaiting flag is set
+    is_time_format = False
+    try:
+        first = txt.split(" ",1)[0]
+        if ":" in first:
+            h_str, m_str = first.split(":")
+            int(h_str); int(m_str)
+            is_time_format = True
+    except:
+        pass
+    
+    if context.user_data.get("awaiting_reminder") or is_time_format:
+        # If not awaiting but looks like time, still try to set
+        if not is_time_format and context.user_data.get("awaiting_reminder"):
+            # User sent something that is not time format while awaiting
+            await update.message.reply_text(
+                f"❌ Invalid format! Use HH:MM Message\nExample: 06:30 Morning Revision\nYou sent: {txt}",
+                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🔙 Back", callback_data="rem_back")]])
+            )
+            return
         try:
             parts = txt.split(" ", 1)
             time_str = parts[0]
             label = parts[1] if len(parts)>1 else "Study Reminder"
-            # Validate time
+            # Validate time HH:MM
+            if ":" not in time_str:
+                raise ValueError("Use HH:MM format")
             h, m = map(int, time_str.split(":"))
             if not (0 <= h <= 23 and 0 <= m <= 59):
-                raise ValueError
+                raise ValueError("Hour 0-23, Minute 0-59")
+            # Normalize time
+            time_str = f"{h:02d}:{m:02d}"
             uid = update.effective_user.id
             if uid not in user_data:
                 user_data[uid] = {"score": 0, "attempted": 0, "correct": 0, "wrong": 0, "streak": 0, "last_date": None}
@@ -354,18 +377,20 @@ async def handle_custom_reminder_text(update: Update, context: ContextTypes.DEFA
             user_data[uid]["reminders"].append({"time": time_str, "label": label, "active": True})
             try:
                 schedule_user_reminder(context.application, uid, time_str, label)
-            except:
-                pass
+            except Exception as se:
+                print(f"Schedule error in custom: {se}")
             context.user_data["awaiting_reminder"] = False
             await update.message.reply_text(
-                f"✅ CUSTOM REMINDER SET! 🔔\n\n⏰ Time: {time_str}\n📚 For: {label}\n\n🔔 Daily alarm active! 🚀",
+                f"✅ CUSTOM REMINDER SET! 🔔\n\n⏰ Time: {time_str}\n📚 For: {label}\n\n🔔 Daily alarm active! 🚀\n\n⏰ At {time_str} you will get alarm! 🔔",
                 reply_markup=get_reminder_set_success_keyboard()
             )
+            print(f"Custom reminder set for {uid} at {time_str} - {label}")
         except Exception as e:
             await update.message.reply_text(
                 f"❌ Invalid format! Use HH:MM Message\nExample: 06:30 Morning Revision\nError: {e}",
                 reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🔙 Back", callback_data="rem_back")]])
             )
+            print(f"Custom reminder error: {e} for text {txt}")
         return
     return
 
