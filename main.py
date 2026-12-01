@@ -8,7 +8,7 @@ import datetime
 from datetime import date
 from flask import Flask
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
-from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes
+from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes, MessageHandler, filters
 
 TOKEN = os.getenv("TOKEN")
 ADMIN_ID = int(os.getenv("ADMIN_ID", "0"))
@@ -297,17 +297,22 @@ def schedule_user_reminder(application, uid, time_str, label):
     try:
         h, m = map(int, time_str.split(':'))
         # Remove old jobs for this uid+label
-        current_jobs = application.job_queue.get_jobs_by_name(f"rem_{uid}_{label}")
-        for job in current_jobs:
-            job.schedule_removal()
+        try:
+            if application.job_queue:
+                current_jobs = application.job_queue.get_jobs_by_name(f"rem_{uid}_{label}")
+                for job in current_jobs:
+                    job.schedule_removal()
+        except:
+            pass
         
         # Schedule daily
-        application.job_queue.run_daily(
-            send_reminder_alarm,
-            time=datetime.time(hour=h, minute=m),
-            data={'uid': uid, 'label': label},
-            name=f"rem_{uid}_{label}"
-        )
+        if application.job_queue:
+            application.job_queue.run_daily(
+                send_reminder_alarm,
+                time=datetime.time(hour=h, minute=m),
+                data={'uid': uid, 'label': label},
+                name=f"rem_{uid}_{label}"
+            )
         return True
     except Exception as e:
         print(f"Schedule error: {e}")
@@ -1007,9 +1012,10 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             user_data[uid]["reminders"] = []
         # Clear jobs
         try:
-            for job in context.application.job_queue.jobs():
-                if job.name and job.name.startswith(f"rem_{uid}_"):
-                    job.schedule_removal()
+            if context.application.job_queue:
+                for job in context.application.job_queue.jobs():
+                    if job.name and job.name.startswith(f"rem_{uid}_"):
+                        job.schedule_removal()
         except:
             pass
         await query.message.reply_text("🗑️ All reminders cleared! ✅", reply_markup=get_reminder_keyboard())
