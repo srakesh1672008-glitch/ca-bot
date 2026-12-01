@@ -361,8 +361,8 @@ async def handle_custom_reminder_text(update: Update, context: ContextTypes.DEFA
                 f"❌ Invalid format! Use HH:MM Message\nExample: 06:30 Morning Revision\nError: {e}",
                 reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🔙 Back", callback_data="rem_back")]])
             )
-        return True
-    return False
+        return
+    return
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     uid = update.effective_user.id
@@ -1138,6 +1138,7 @@ if __name__ == "__main__":
     app.add_handler(CommandHandler("checkpremium", checkpremium_command))
     app.add_handler(CommandHandler("myid", myid_command))
     app.add_handler(CommandHandler("getid", getid_command))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_custom_reminder_text), group=0)
     app.add_handler(CallbackQueryHandler(button_handler))
     scheduler_thread = threading.Thread(target=schedule_daily_goodmorning, args=(app,), daemon=True)
     scheduler_thread.start()
