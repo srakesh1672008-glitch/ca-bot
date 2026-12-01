@@ -659,41 +659,26 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 
-    elif data.startswith("formula_level_"):
+    elif data.startswith("formula_level|"):
         if "back" in data:
             await query.message.reply_text(f"📄 Formula Sheets - Select Level {name}:", reply_markup=get_formula_level_keyboard())
         else:
-            level = data.split("formula_level_")[1]
+            level = data.split("|")[1]
             await query.message.reply_text(f"📄 {level} - Select Subject 📚\n\n👇 Subject chuno {name}:", reply_markup=get_formula_subject_keyboard(level))
 
-    elif data.startswith("formula_sub_"):
-        # formula_sub_Inter_Adv Acc
-        parts = data.replace("formula_sub_", "").split("_", 1)
-        level = parts[0]
-        subject = parts[1] if len(parts)>1 else ""
-        if not subject:
-            # Handle case where split failed due to underscore in level? level has no underscore
-            # Actually format is formula_sub_{level}_{subject} - subject may have space
-            # Re-parse: after formula_sub_, first _ separates level
-            # So level is first token, rest is subject
-            pass
+    elif data.startswith("formula_sub|"):
+        # formula_sub|Inter|Adv Acc
+        parts = data.split("|")
+        level = parts[1] if len(parts)>1 else "Inter"
+        subject = parts[2] if len(parts)>2 else ""
         await query.message.reply_text(f"📄 {level} - {subject} - Select Chapter 📑\n\n👇 Chapter chuno:", reply_markup=get_formula_chapter_keyboard(level, subject))
 
-    elif data.startswith("formula_ch_"):
-        # formula_ch_Inter_Adv Acc_0
-        rest = data.replace("formula_ch_", "")
-        # rest = Level_Subject_Index
-        # Level is first part before _
-        # Subject is middle, index is last after _
+    elif data.startswith("formula_ch|"):
         try:
-            # Split from right for index
-            idx = int(rest.split("_")[-1])
-            # Remove idx
-            rest_without_idx = "_".join(rest.split("_")[:-1])
-            # Now rest_without_idx = Level_Subject
-            level = rest_without_idx.split("_")[0]
-            subject = "_".join(rest_without_idx.split("_")[1:])
-            # Get chapter
+            parts = data.split("|")
+            level = parts[1]
+            subject = parts[2]
+            idx = int(parts[3])
             chapters = list(FORMULA_DB.get(level, {}).get(subject, {}).keys())
             formulas = list(FORMULA_DB.get(level, {}).get(subject, {}).values())
             if idx < len(chapters):
@@ -701,8 +686,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 ch_formulas = formulas[idx]
                 text = f"📄 {level} - {subject}\n📑 {ch_name}\n━━━━━━━━━━━━━━\n{ch_formulas}\n━━━━━━━━━━━━━━\n💡 Tip: Daily revise karo! Screenshot le lo! 📸"
                 kb = [
-                    [InlineKeyboardButton("⬅️ Back to Chapters", callback_data=f"formula_sub_{level}_{subject}")],
-                    [InlineKeyboardButton("📚 Other Subjects", callback_data=f"formula_level_{level}")],
+                    [InlineKeyboardButton("⬅️ Back to Chapters", callback_data=f"formula_sub|{level}|{subject}")],
+                    [InlineKeyboardButton("📚 Other Subjects", callback_data=f"formula_level|{level}")],
                     [InlineKeyboardButton("🏠 Main Menu", callback_data="back_features")]
                 ]
                 await query.message.reply_text(text, reply_markup=InlineKeyboardMarkup(kb))
