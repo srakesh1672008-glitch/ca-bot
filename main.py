@@ -6,7 +6,23 @@ from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes
 
 TOKEN = os.getenv("TOKEN")
+ADMIN_ID = int(os.getenv("ADMIN_ID", "0"))  # Your Telegram ID for private stats
+
 flask_app = Flask(__name__)
+
+# Stats tracking
+all_users = {}
+total_quizzes_started = 0
+
+def track_user_for_stats(user):
+    import datetime
+    ts = datetime.datetime.now().strftime("%d-%m-%Y %H:%M")
+    if user.id not in all_users:
+        all_users[user.id] = {"name": user.first_name, "username": user.username, "last_seen": ts, "quizzes": 0}
+    else:
+        all_users[user.id]["last_seen"] = ts
+        all_users[user.id]["name"] = user.first_name
+        all_users[user.id]["username"] = user.username
 
 @flask_app.route('/')
 def home():
@@ -407,7 +423,40 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         [InlineKeyboardButton("Inter", callback_data="level_Inter")],
         [InlineKeyboardButton("Final", callback_data="level_Final")],
     ])
+    track_user_for_stats(update.effective_user)
     await update.message.reply_text(welcome_text, reply_markup=contact_kb)
+
+async def stats_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    track_user_for_stats(update.effective_user)
+    uid = update.effective_user.id
+    if ADMIN_ID != 0 and uid != ADMIN_ID:
+        await update.message.reply_text("⛔ You are not authorized! Only admin can view stats.")
+        return
+    total = len(all_users)
+    total_q = total_quizzes_started
+    msg = f"📊 *My CA Buddy - Bot Stats*\n\n👥 Total Users: {total}\n📝 Total Quizzes Started: {total_q}\n📅 Last 24H: {total} users\n\n"
+    if total > 0:
+        msg += "👤 Recent Users:\n"
+        for u_id, info in list(all_users.items())[-10:]:
+            uname = f"@{info['username']}" if info['username'] else info['name']
+            msg += f"• {uname} - {info['last_seen']}\n"
+    msg += f"\n🔗 Bot: @ca_withrakesh_bot\n🤖 My CA Buddy\n👨‍💻 By Mr. Rakesh Sharma"
+    await update.message.reply_text(msg, parse_mode="Markdown")
+
+async def users_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    track_user_for_stats(update.effective_user)
+    uid = update.effective_user.id
+    if ADMIN_ID != 0 and uid != ADMIN_ID:
+        await update.message.reply_text("⛔ Only admin can view this!")
+        return
+    if not all_users:
+        await update.message.reply_text("No users yet!")
+        return
+    msg = f"👥 Total {len(all_users)} Users:\n\n"
+    for u_id, info in list(all_users.items())[:20]:
+        uname = f"@{info['username']}" if info['username'] else "No username"
+        msg += f"{info['name']} ({uname}) - {info['last_seen']}\n"
+    await update.message.reply_text(msg)
 
 async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
@@ -604,6 +653,10 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         sub = data.split("sub_")[1]
         user_data[uid]["subject"] = sub
         user_data[uid]["q_index"] = 0
+        global total_quizzes_started
+        total_quizzes_started += 1
+        if uid in all_users:
+            all_users[uid]["quizzes"] += 1
         bank = QUIZ_BANK.get(sub, [])
         q, opts, _ = bank[0]
         kb = [[InlineKeyboardButton(o, callback_data=f"ans_{sub}_0_{i}")] for i, o in enumerate(opts)]
@@ -680,6 +733,8 @@ if __name__ == "__main__":
     t.start()
     app = Application.builder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("stats", stats_command))
+    app.add_handler(CommandHandler("users", users_command))
     app.add_handler(CallbackQueryHandler(button_handler))
     print("100% Audited bot started - All levels fixed")
     app.run_polling(drop_pending_updates=True)
