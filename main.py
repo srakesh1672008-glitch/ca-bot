@@ -59,21 +59,34 @@ total_quizzes_started = 0
 
 import json
 USERS_FILE = "users_data.json"
+CUSTOM_Q_FILE = "custom_questions.json"
 
 def load_users():
-    global all_users, total_quizzes_started, global_leaderboard, user_data
+    global all_users, total_quizzes_started, global_leaderboard, user_data, QUIZ_BANK
     try:
         if os.path.exists(USERS_FILE):
             with open(USERS_FILE, 'r') as f:
                 data = json.load(f)
                 all_users = {int(k): v for k, v in data.get('all_users', {}).items()}
                 total_quizzes_started = data.get('total_quizzes_started', 0)
-                # leaderboard and user_data also load if exists
                 gl = data.get('global_leaderboard', {})
                 global_leaderboard.update({int(k): v for k, v in gl.items()})
                 print(f"Loaded {len(all_users)} users from file!")
     except Exception as e:
         print(f"Load error: {e}")
+    # Load custom questions
+    try:
+        if os.path.exists(CUSTOM_Q_FILE):
+            with open(CUSTOM_Q_FILE, 'r') as f:
+                custom_data = json.load(f)
+                for subj, qs in custom_data.items():
+                    if subj not in QUIZ_BANK:
+                        QUIZ_BANK[subj] = []
+                    for q in qs:
+                        QUIZ_BANK[subj].append(q)
+                print(f"Loaded custom questions from file!")
+    except Exception as e:
+        print(f"Custom Q load error: {e}")
 
 def save_users():
     try:
@@ -86,6 +99,21 @@ def save_users():
             json.dump(data, f)
     except Exception as e:
         print(f"Save error: {e}")
+
+def save_custom_question(subject, question_data):
+    try:
+        custom_data = {}
+        if os.path.exists(CUSTOM_Q_FILE):
+            with open(CUSTOM_Q_FILE, 'r') as f:
+                custom_data = json.load(f)
+        if subject not in custom_data:
+            custom_data[subject] = []
+        custom_data[subject].append(question_data)
+        with open(CUSTOM_Q_FILE, 'w') as f:
+            json.dump(custom_data, f)
+        print(f"Saved custom Q for {subject}")
+    except Exception as e:
+        print(f"Save custom Q error: {e}")
 
 def track_user_for_stats(user):
     import datetime
@@ -283,12 +311,90 @@ async def users_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     except Exception as e:
         await update.message.reply_text(f"Error: {e}")
 
+async def addq_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    uid = update.effective_user.id
+    if ADMIN_ID != 0 and uid != ADMIN_ID:
+        await update.message.reply_text("⛔ Only admin can add questions!")
+        return
+    # Format: /addq Subject | Question | Correct | Wrong1 | Wrong2 | Wrong3
+    text = update.message.text
+    if "|" not in text:
+        await update.message.reply_text(
+            "❌ Wrong format!\n\n✅ Correct format:\n"
+            "/addq Tax | What is 87A rebate limit? | 12 Lakh - No tax | 7 Lakh | 10 Lakh | 5 Lakh\n\n"
+            "Format:\n"
+            "/addq Subject | Question | Correct Answer | Wrong1 | Wrong2 | Wrong3\n\n"
+            "Example:\n"
+            "/addq Adv Acc | What is AS-1? | Disclosure of Accounting Policies | Inventory | Depreciation | Revenue"
+        )
+        return
+    try:
+        # Remove /addq and split by |
+        content = text.replace("/addq", "").strip()
+        parts = [p.strip() for p in content.split("|")]
+        if len(parts) < 6:
+            await update.message.reply_text(f"❌ Need 6 parts! You gave {len(parts)}\nUse: Subject | Q | Correct | W1 | W2 | W3")
+            return
+        subject = parts[0]
+        question = parts[1]
+        correct = parts[2]
+        wrongs = parts[3:6]
+        # Validate subject
+        if subject not in QUIZ_BANK:
+            await update.message.reply_text(f"❌ Subject {subject} not found! Available: {', '.join(QUIZ_BANK.keys())}")
+            return
+        # Create question - correct at position 0 for simplicity, then shuffle? Keep at 0 and bank will handle
+        # We'll put correct at random position
+        import random
+        pos = random.randint(0, 3)
+        opts = wrongs.copy()
+        opts.insert(pos, correct)
+        q_data = [f"Q Custom: {question}", opts, pos]
+        QUIZ_BANK[subject].append(q_data)
+        save_custom_question(subject, q_data)
+        await update.message.reply_text(
+            f"✅ Question Added Successfully! 🎉\n\n"
+            f"📚 Subject: {subject}\n"
+            f"❓ Question: {question}\n"
+            f"✅ Correct: {correct}\n"
+            f"❌ Wrong: {', '.join(wrongs)}\n"
+            f"📍 Position: {pos+1}\n\n"
+            f"Total Qs in {subject}: {len(QUIZ_BANK[subject])}\n"
+            f"Students will now get this Q in quiz! 🚀"
+        )
+    except Exception as e:
+        await update.message.reply_text(f"❌ Error: {e}\nUse format: /addq Subject | Q | Correct | W1 | W2 | W3")
+
+async def listq_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    uid = update.effective_user.id
+    if ADMIN_ID != 0 and uid != ADMIN_ID:
+        return
+    msg = "📊 Questions Count:\n\n"
+    for subj, qs in QUIZ_BANK.items():
+        msg += f"• {subj}: {len(qs)} Qs\n"
+    msg += f"\nTotal: {sum(len(v) for v in QUIZ_BANK.values())} Qs"
+    await update.message.reply_text(msg)
+
 async def admin_help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     uid = update.effective_user.id
     if ADMIN_ID != 0 and uid != ADMIN_ID:
         await update.message.reply_text("⛔ Only admin!")
         return
-    msg = "🔐 ADMIN COMMANDS - Only for Rakesh Sharma\n\n📊 /stats - Bot stats\n👥 /users - Users list\n📢 /broadcast <msg> - Send to ALL users\n📢 /announce <msg> - Announcement\n🎁 /givepoints <id> <pts> - Give points\n🔄 /resetpoints <id> - Reset\n⛔ /ban <id> - Ban user\n📤 /exportusers - Export list\n🔐 /adminhelp - This list"
+    msg = (
+        "🔐 ADMIN COMMANDS - Only for Rakesh Sharma\n\n"
+        "📊 /stats - Bot stats\n"
+        "👥 /users - Users list\n"
+        "📢 /broadcast <msg> - Send to ALL users\n"
+        "📢 /announce <msg> - Announcement\n"
+        "📝 /addq - Add Question\n"
+        "   Format: /addq Subject | Q | Correct | W1 | W2 | W3\n"
+        "📊 /listq - List total questions per subject\n"
+        "🎁 /givepoints <id> <pts> - Give points\n"
+        "🔄 /resetpoints <id> - Reset\n"
+        "⛔ /ban <id> - Ban user\n"
+        "📤 /exportusers - Export list\n"
+        "🔐 /adminhelp - This list"
+    )
     await update.message.reply_text(msg)
 
 async def broadcast_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -663,6 +769,8 @@ if __name__ == "__main__":
     app.add_handler(CommandHandler("stats", stats_command))
     app.add_handler(CommandHandler("users", users_command))
     app.add_handler(CommandHandler("adminhelp", admin_help_command))
+    app.add_handler(CommandHandler("addq", addq_command))
+    app.add_handler(CommandHandler("listq", listq_command))
     app.add_handler(CommandHandler("broadcast", broadcast_command))
     app.add_handler(CommandHandler("announce", announce_command))
     app.add_handler(CommandHandler("givepoints", givepoints_command))
