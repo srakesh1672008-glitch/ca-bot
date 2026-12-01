@@ -152,6 +152,77 @@ def save_users():
     except Exception as e:
         print(f"Save error: {e}")
 
+REMINDER_JOBS = {}
+
+REMINDERS_FILE = "reminders.json"
+
+def check_reminders_thread(app):
+    """Threading checker that runs every 30 sec - works without job-queue"""
+    import time as time_module
+    print("Fallback reminder thread started!")
+    while True:
+        try:
+            now = datetime.datetime.now()
+            cur_time = f"{now.hour:02d}:{now.minute:02d}"
+            for uid_key, udata in list(user_data.items()):
+                rems = udata.get("reminders", [])
+                for r in rems:
+                    if r.get("time") == cur_time:
+                        last_sent = r.get("last_sent")
+                        today_key = f"{cur_time}_{now.day}_{now.month}"
+                        if last_sent != today_key:
+                            r["last_sent"] = today_key
+                            try:
+                                import asyncio
+                                try:
+                                    loop = asyncio.get_event_loop()
+                                except:
+                                    loop = asyncio.new_event_loop()
+                                    asyncio.set_event_loop(loop)
+                                coro = app.bot.send_message(
+                                    chat_id=int(uid_key),
+                                    text=f"⏰🔔 REMINDER ALARM! 🔔⏰\n\n📚 {r.get('label','Study Time')}\n\n⏰ Time: {cur_time}\n\n🔥 Time to Study! Let's crack CA! 💪🚀\n\n👉 /start to open My CA Buddy"
+                                )
+                                if loop.is_running():
+                                    asyncio.run_coroutine_threadsafe(coro, loop)
+                                else:
+                                    loop.run_until_complete(coro)
+                                print(f"Fallback alarm sent to {uid_key} at {cur_time}")
+                            except Exception as e:
+                                print(f"Fallback alarm failed: {e}")
+            time_module.sleep(30)
+        except Exception as e:
+            print(f"Thread checker error: {e}")
+            import time as time_module
+            time_module.sleep(30)
+
+
+def save_reminders():
+    try:
+        # Save only reminders from user_data
+        rem_data = {}
+        for uid, udata in user_data.items():
+            if "reminders" in udata:
+                rem_data[str(uid)] = udata["reminders"]
+        with open(REMINDERS_FILE, 'w') as f:
+            json.dump(rem_data, f)
+    except Exception as e:
+        print(f"Save reminders error: {e}")
+
+def load_reminders():
+    try:
+        if os.path.exists(REMINDERS_FILE):
+            with open(REMINDERS_FILE, 'r') as f:
+                rem_data = json.load(f)
+            for uid_str, rems in rem_data.items():
+                uid = int(uid_str)
+                if uid not in user_data:
+                    user_data[uid] = {"score": 0, "attempted": 0, "correct": 0, "wrong": 0, "streak": 0, "last_date": None}
+                user_data[uid]["reminders"] = rems
+            print(f"Loaded {len(rem_data)} users reminders")
+    except Exception as e:
+        print(f"Load reminders error: {e}")
+
 def save_custom_question(subject, question_data):
     try:
         custom_data = {}
@@ -375,6 +446,7 @@ async def handle_custom_reminder_text(update: Update, context: ContextTypes.DEFA
             if "reminders" not in user_data[uid]:
                 user_data[uid]["reminders"] = []
             user_data[uid]["reminders"].append({"time": time_str, "label": label, "active": True})
+            save_reminders()
             try:
                 schedule_user_reminder(context.application, uid, time_str, label)
             except Exception as se:
@@ -407,7 +479,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     global_leaderboard[uid]["name"] = name
     track_user_for_stats(update.effective_user)
     welcome_text = f"🎉✨ Welcome {name}! ✨🎉\n\n📚 Welcome to My CA Buddy - Your CA Success Partner! 📚\n👨‍🏫 Created by Mr. Rakesh Sharma 💙\n🚀 Your CA Success Journey Starts Here! 🚀\n\n🔥 Streak: {streak} days! Keep it up! 💪🌟\n\n👇 Select your Level: 👇"
-    contact_kb = InlineKeyboardMarkup([[InlineKeyboardButton("📩 Contact Rakesh Sharma", url="https://t.me/rakeshsharma_100"), InlineKeyboardButton("📸 Instagram", url="https://www.instagram.com/rakeshsharma_100")],[InlineKeyboardButton("📚 Foundation", callback_data="level_Foundation")],[InlineKeyboardButton("🎯 Inter", callback_data="level_Inter")],[InlineKeyboardButton("🎓 Final", callback_data="level_Final")],])
+    contact_kb = InlineKeyboardMarkup([[InlineKeyboardButton("📩 Contact Rakesh Sharma", url="https://www.instagram.com/rakeshsharma_100")],[InlineKeyboardButton("📚 Foundation", callback_data="level_Foundation")],[InlineKeyboardButton("🎯 Inter", callback_data="level_Inter")],[InlineKeyboardButton("🎓 Final", callback_data="level_Final")],])
     await update.message.reply_text(welcome_text, reply_markup=contact_kb)
 
 async def stats_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -1035,6 +1107,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif data == "rem_clear":
         if uid in user_data and "reminders" in user_data[uid]:
             user_data[uid]["reminders"] = []
+            save_reminders()
         # Clear jobs
         try:
             if context.application.job_queue:
@@ -1174,4 +1247,12 @@ if __name__ == "__main__":
     scheduler_thread = threading.Thread(target=schedule_daily_goodmorning, args=(app,), daemon=True)
     scheduler_thread.start()
     print("Bot started with Notes + Daily Good Morning + All Features!")
+    # Start fallback reminder thread
+    try:
+        import threading
+        checker_thread = threading.Thread(target=check_reminders_thread, args=(app,), daemon=True)
+        checker_thread.start()
+        print("Fallback reminder thread started!")
+    except Exception as e:
+        print(f"Failed to start checker: {e}")
     app.run_polling(drop_pending_updates=True)
