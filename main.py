@@ -98,6 +98,10 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def stats_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     track_user(update.effective_user)
+    uid = update.effective_user.id
+    if ADMIN_ID != 0 and uid != ADMIN_ID:
+        await update.message.reply_text("⛔ You are not authorized to view stats! Only admin can.")
+        return
     total = len(all_users)
     today = len(all_users)  # simple for now
     msg = f"📊 *My CA Buddy - Bot Stats*\n\n👥 Total Users: {total}\n📅 Active Today: {today}\n📝 Total Quizzes Started: {total_quizzes}\n\n"
@@ -111,6 +115,10 @@ async def stats_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def users_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     track_user(update.effective_user)
+    uid = update.effective_user.id
+    if ADMIN_ID != 0 and uid != ADMIN_ID:
+        await update.message.reply_text("⛔ Only admin can view this!")
+        return
     if not all_users:
         await update.message.reply_text("Abhi tak koi user nahi aaya!")
         return
@@ -200,14 +208,14 @@ def run_bot():
     app.add_handler(CommandHandler("users", users_command))
     app.add_handler(CallbackQueryHandler(button_handler))
     print("Bot is running polling...")
-    app.run_polling()
+    app.run_polling(drop_pending_updates=True)
 
 def run_flask():
     port = int(os.environ.get("PORT", 10000))
     flask_app.run(host="0.0.0.0", port=port)
 
 if __name__ == "__main__":
-    # Start Flask in main thread? Run bot in thread
-    t = threading.Thread(target=run_bot, daemon=True)
+    # Flask in background thread, Bot in main thread (fixes RuntimeError)
+    t = threading.Thread(target=run_flask, daemon=True)
     t.start()
-    run_flask()
+    run_bot()
