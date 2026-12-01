@@ -238,6 +238,59 @@ QUIZ_BANK = generate_unique_bank()
 user_data = {}
 global_leaderboard = {}
 
+
+def get_timetable_keyboard():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("🔥 6 Hours - Beginner", callback_data="tt_6")],
+        [InlineKeyboardButton("⚡ 8 Hours - Serious", callback_data="tt_8")],
+        [InlineKeyboardButton("🚀 10 Hours - Ranker", callback_data="tt_10")],
+        [InlineKeyboardButton("💀 12 Hours - Topper", callback_data="tt_12")],
+        [InlineKeyboardButton("📝 Custom - Khud Banao", callback_data="tt_custom")],
+        [InlineKeyboardButton("⬅️ Back", callback_data="back_features")]
+    ])
+
+def generate_timetable(level, hours, name):
+    timetables = {
+        "Foundation": {
+            6: "🌅 6-8 AM: Accounting - Basics + Equations\n☀️ 10-11 AM: Law - Company Types\n🌆 4-6 PM: QT - Mean Median Mode\n🌙 8-9 PM: Economics - Demand Supply",
+            8: "🌅 5:30-8 AM: Accounting - Real Personal Nominal + Trial Balance\n☀️ 10-12 PM: Law - MOA AOA Prospectus\n🌆 3-5 PM: QT - Correlation SD Variance\n🌙 8-10 PM: Economics - GDP Inflation + Revision",
+            10: "🌅 5-8 AM: Accounting - Ratios + Profit + Depreciation\n☀️ 9:30-12 PM: Law - Minor Contract Consent Quorum\n🌆 2-5 PM: QT - Probability Binomial Normal\n🌙 7-10 PM: Economics - Repo Fiscal Monetary + Mock Test",
+            12: "🌅 5-8:30 AM: Accounting - Full Syllabus Revision\n☀️ 9-12 PM: Law - Full + Case Laws\n🌆 2-5:30 PM: QT - Full + PYQ\n🌙 7-11 PM: Economics - Full + Revision + Flashcards"
+        },
+        "Inter": {
+            6: "🌅 6-8 AM: Adv Acc - AS-1 to AS-10 (Fresh Mind)\n☀️ 10-12 PM: Tax - Income Tax Act 2025 Slabs\n🌙 8-10 PM: Audit - SA 200 230 240",
+            8: "🌅 5:30-8 AM: Adv Acc - Buyback Bonus DRR ESOP\n☀️ 10-12:30 PM: Tax - 0-4L to 24L+ slabs + SD 75k + Rebate 12L\n🌆 3-5 PM: Law + Costing - EOQ P/V BEP\n🌙 8-10 PM: FM-SM + Audit - WACC CAPM",
+            10: "🌅 5-8 AM: Adv Acc - Consolidation Goodwill Minority\n☀️ 9:30-12:30 PM: Tax + DT - LTCG 12.5% STCG 20%\n🌆 2:30-5 PM: Law + Costing - All Variances\n🌙 7-10 PM: Audit + FM-SM - SA 315 320 500 700 + BCG SWOT",
+            12: "🌅 5-8:30 AM: Adv Acc - Full Syllabus Mock\n☀️ 9-12:30 PM: Tax - Full Act 2025 + 536 Sec + 23 Chap\n🌆 1:30-5 PM: Law + Costing + Audit - SA All\n🌙 6:30-11 PM: FM-SM + Revision + Leaderboard Push"
+        },
+        "Final": {
+            6: "🌅 6-8 AM: FR - Ind AS 115 116 103\n☀️ 10-12 PM: AFM - Beta WACC\n🌙 8-10 PM: Audit - SA 700 701",
+            8: "🌅 5:30-8 AM: FR - Ind AS 110 12 19 109\n☀️ 10-12:30 PM: AFM - MM Dividend Black Scholes\n🌆 3-5 PM: DT + IDT - LTCG STCG GST IGST\n🌙 8-10 PM: IBS + Audit",
+            10: "🌅 5-8 AM: FR - Full Ind AS + Subsidiary Associate\n☀️ 9:30-12:30 PM: AFM - Forwards Futures Swaps VaR\n🌆 2:30-5 PM: DT + IDT - GST Council E-Way Bill ITC\n🌙 7-10 PM: IBS + Audit + Mock",
+            12: "🌅 5-8:30 AM: FR + AFM - Full + PYQ\n☀️ 9-12:30 PM: DT + IDT - Full Tax 2025 + GST\n🌆 1:30-5 PM: Audit + IBS - Strategy Vision BCG\n🌙 6:30-11 PM: Full Revision + Formula Sheets"
+        }
+    }
+    
+    tt_text = timetables.get(level, timetables["Inter"]).get(hours, timetables["Inter"][8])
+    
+    full_text = (
+        f"📅 Your {hours} Hours Time Table - {level} 🔥\n"
+        f"━━━━━━━━━━━━━━━━━━━━\n"
+        f"👤 {name} | 🎯 Target: {hours} hrs/day\n"
+        f"━━━━━━━━━━━━━━━━━━━━\n"
+        f"{tt_text}\n"
+        f"━━━━━━━━━━━━━━━━━━━━\n"
+        f"✅ Tips:\n"
+        f"• {hours*50} mins study + 10 mins break each hour\n"
+        f"• Morning me tough subject (Adv Acc/FR)\n"
+        f"• Night me revision + flashcards\n"
+        f"• Daily Leaderboard pe points badhao! 🏆\n"
+        f"━━━━━━━━━━━━━━━━━━━━\n"
+        f"💪 Let's crack CA! You got this {name}! 🚀✨"
+    )
+    return full_text
+
+
 def get_level_keyboard():
     return InlineKeyboardMarkup([[InlineKeyboardButton(l, callback_data=f"level_{l}")] for l in LEVELS])
 
@@ -310,6 +363,41 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         streak = user_data[uid].get("streak",1)
         await query.message.reply_text(f"✅ Awesome {name}! Level: {level} 🌟\n🔥 Streak: {streak} days! 💪\n\nSelect Feature:", reply_markup=get_main_menu())
 
+
+    elif data.startswith("tt_"):
+        level = user_data.get(uid, {}).get("level", "Inter")
+        if data == "tt_custom":
+            await query.message.reply_text(
+                f"📝 Custom Time Table\n\n"
+                f"{name}, apne hisab se batao:\n"
+                f"• Kitne ghante padhna hai? (6/8/10/12)\n"
+                f"• Subah kab uthta hai?\n\n"
+                f"Filhal ke liye ye options use karo 👇",
+                reply_markup=get_timetable_keyboard()
+            )
+        else:
+            hours = int(data.split("_")[1])
+            tt = generate_timetable(level, hours, name)
+            kb = [
+                [InlineKeyboardButton(f"🔥 Start {hours}H Challenge Today!", callback_data=f"tt_start_{hours}")],
+                [InlineKeyboardButton("📅 Change Hours", callback_data="feat_📅 Time Table")],
+                [InlineKeyboardButton("⬅️ Back to Features", callback_data="back_features")]
+            ]
+            await query.message.reply_text(tt, reply_markup=InlineKeyboardMarkup(kb))
+
+    elif data.startswith("tt_start_"):
+        hours = data.split("_")[2]
+        user_data[uid]["timetable_hours"] = hours
+        await query.message.reply_text(
+            f"🔥 {hours} Hours Challenge Started! 💪\n\n"
+            f"✅ {name}, aaj ka target set!\n"
+            f"⏰ Reminder: Har ghante update dunga!\n"
+            f"📊 Sham ko report dekhna - View Report pe!\n\n"
+            f"🚀 Let's go {name}! All the best! 🌟",
+            reply_markup=get_main_menu()
+        )
+
+
     elif data == "change_level":
         await query.message.reply_text("Select Level:", reply_markup=get_level_keyboard())
 
@@ -330,6 +418,11 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     text += f"{crown} {i+1}. {info['name']} - {info['score']} pts\n"
                 text += "━━━━━━━━━━━━━━\nKeep grinding! 💪📚"
             await query.message.reply_text(text, reply_markup=get_main_menu())
+        elif "Time Table" in feat or "Time" in feat:
+            await query.message.reply_text(
+                f"📅 Time Table - {level} 🕐\n\n👇 Select your daily study hours {name}:",
+                reply_markup=get_timetable_keyboard()
+            )
         else:
             await query.message.reply_text(f"🚧 {feat} - Coming Soon! 🔜✨", reply_markup=get_main_menu())
 
