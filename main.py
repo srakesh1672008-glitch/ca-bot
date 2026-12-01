@@ -6,23 +6,8 @@ from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes
 
 TOKEN = os.getenv("TOKEN")
-ADMIN_ID = int(os.getenv("ADMIN_ID", "0"))  # Your Telegram ID for private stats
-
+ADMIN_ID = int(os.getenv("ADMIN_ID", "0"))
 flask_app = Flask(__name__)
-
-# Stats tracking
-all_users = {}
-total_quizzes_started = 0
-
-def track_user_for_stats(user):
-    import datetime
-    ts = datetime.datetime.now().strftime("%d-%m-%Y %H:%M")
-    if user.id not in all_users:
-        all_users[user.id] = {"name": user.first_name, "username": user.username, "last_seen": ts, "quizzes": 0}
-    else:
-        all_users[user.id]["last_seen"] = ts
-        all_users[user.id]["name"] = user.first_name
-        all_users[user.id]["username"] = user.username
 
 @flask_app.route('/')
 def home():
@@ -35,196 +20,20 @@ SUBJECTS = {"Foundation":["Accounting","Law","QT","Economics"],"Inter":["Adv Acc
 def generate_unique_bank():
     bank = {}
     FULL_BANK = {
-        "Tax": [
-            ("Sections in Income Tax Act 2025", "536", ["298", "400", "600"]),
-            ("Effective date of new Act", "1st April 2026", ["2025", "2027", "2025 July"]),
-            ("Old Act replaced", "1961 Act", ["1956", "Finance 2024", "Direct Tax Code"]),
-            ("Chapters in new Act", "23 Chapters", ["15", "20", "30"]),
-            ("Schedules in new Act", "16 Schedules", ["10", "12", "14"]),
-            ("Default regime", "New Regime Default", ["Old Regime", "Both", "None"]),
-            ("0-4L tax rate New Regime", "0%", ["5%", "10%", "2.5%"]),
-            ("4-8L tax rate", "5%", ["0%", "10%", "15%"]),
-            ("8-12L tax rate", "10%", ["5%", "15%", "20%"]),
-            ("12-16L tax rate", "15%", ["10%", "20%", "25%"]),
-            ("16-20L tax rate", "20%", ["15%", "25%", "30%"]),
-            ("20-24L tax rate", "25%", ["20%", "30%", "15%"]),
-            ("Above 24L tax rate", "30%", ["25%", "20%", "35%"]),
-            ("Standard Deduction new regime", "Rs 75,000", ["50k", "40k", "60k"]),
-            ("Rebate u/s 87A limit", "Rs 12 Lakh - No tax", ["7L", "10L", "5L"]),
-            ("LTCG rate new Act", "12.5%", ["20%", "10%", "15%"]),
-            ("STCG equity rate", "20%", ["15%", "10%", "30%"]),
-            ("House Property SD", "30% of NAV", ["20%", "50%", "No"]),
-            ("80C in New Regime", "Not available", ["1.5L", "2L", "50k"]),
-            ("Cess rate", "4% Health & Education", ["3%", "5%", "2%"]),
-        ],
-        "Adv Acc": [
-            ("AS-1", "Disclosure of Accounting Policies", ["Inventory", "Depreciation", "Revenue"]),
-            ("AS-2", "Valuation of Inventory", ["Disclosure", "Depreciation", "Revenue"]),
-            ("AS-10", "Property Plant Equipment", ["Inventory", "Revenue", "Cash Flow"]),
-            ("AS-13", "Investments", ["Inventory", "Revenue", "PPE"]),
-            ("AS-19", "Leases", ["Revenue", "Inventory", "Cash Flow"]),
-            ("Buyback paid-up limit", "25% of paid-up", ["10%", "15%", "20%"]),
-            ("Buyback free reserves", "25%", ["10%", "15%", "50%"]),
-            ("Bonus from", "Free reserves only", ["Loan", "Bank", "Creditors"]),
-            ("DRR NBFC", "Not required", ["25%", "10%", "100%"]),
-            ("ESOP charge", "Employee compensation", ["Asset", "Liability", "Revenue"]),
-            ("Goodwill AS-14 excess", "Capital Reserve", ["P&L", "General Reserve", "Bank"]),
-            ("Consolidation AS-21 holding", "More than 50%", ["20%", "75%", "10%"]),
-            ("Minority Interest", "Liability side separate", ["Asset side", "P&L", "Reserve"]),
-            ("Pre-acquisition profit", "Capital Profit", ["Revenue Profit", "General", "P&L"]),
-        ],
-        "Law": [
-            ("Private company min members", "2 members", ["1", "7", "10"]),
-            ("Public company min members", "7 members", ["2", "5", "10"]),
-            ("OPC max turnover", "2 Crore", ["1 Cr", "5 Cr", "10 Cr"]),
-            ("MOA defines", "Scope of company", ["Internal rules", "Dividend", "Meetings"]),
-            ("AOA defines", "Internal management", ["Scope", "Capital", "Objects"]),
-            ("Prospectus Section", "Sec 23", ["32", "62", "40"]),
-            ("Minor agreement", "Void ab initio", ["Valid", "Voidable", "Legal"]),
-            ("Consideration Sec 2(d)", "At desire of promisor", ["Voluntary", "Past", "Future"]),
-            ("Free consent", "Not caused by coercion/undue influence", ["Offer", "Acceptance", "Proposal"]),
-            ("Contract without consideration", "Void", ["Valid", "Voidable", "Enforceable"]),
-            ("Quorum AGM public co", "5 members personally present", ["2", "7", "10"]),
-            ("Director max companies", "20 companies", ["10", "15", "25"]),
-            ("Independent director tenure", "2 terms of 5 years", ["1 term", "3 terms", "Unlimited"]),
-            ("CSR applicable net worth", "500 Cr or Turnover 1000 Cr or Profit 5 Cr", ["100 Cr", "200 Cr", "1000 Cr"]),
-        ],
-        "Costing": [
-            ("EOQ formula", "√(2DS/H)", ["DS/H", "2DS/H", "DS*H"]),
-            ("P/V Ratio", "Contribution/Sales*100", ["Profit/Sales", "Sales/Cont", "Fixed/Sales"]),
-            ("BEP units", "Fixed/Contribution per unit", ["Variable/Fixed", "Sales/Profit", "Profit/Sales"]),
-            ("Price Variance", "(SP-AP)*AQ", ["(SQ-AQ)*SP", "SP*SQ", "AP*AQ"]),
-            ("Material Usage Variance", "(SQ-AQ)*SP", ["(SP-AP)*AQ", "SP*SQ", "AP*AQ"]),
-            ("Labour Efficiency Variance", "(SH-AH)*SR", ["(SR-AR)*AH", "SR*SH", "AR*AH"]),
-            ("Marginal Costing", "Fixed cost is period cost", ["Variable is period", "Both product", "None"]),
-            ("Absorption Costing", "Fixed is product cost", ["Variable is period", "Both period", "None"]),
-            ("Activity Based Costing driver", "Cost driver", ["Cost object", "Cost pool", "None"]),
-            ("Budgetary Control", "Planning and control", ["Only planning", "Only control", "Only recording"]),
-        ],
-        "Audit": [
-            ("SA 200", "Overall Objectives of Independent Auditor", ["Documentation", "Planning", "Evidence"]),
-            ("SA 230", "Audit Documentation", ["Overall", "Planning", "Fraud"]),
-            ("SA 240", "Fraud and Error", ["Documentation", "Planning", "Evidence"]),
-            ("SA 315", "Identifying and Assessing Risk", ["Materiality", "Evidence", "Report"]),
-            ("SA 320", "Materiality", ["Risk", "Evidence", "Report"]),
-            ("SA 500", "Audit Evidence", ["Report", "Planning", "Risk"]),
-            ("SA 700", "Forming Opinion and Reporting", ["Evidence", "Planning", "Documentation"]),
-            ("SA 701", "Key Audit Matters", ["Evidence", "Planning", "Risk"]),
-            ("Internal Audit Section", "Sec 138", ["139", "143", "148"]),
-            ("Statutory Audit Sec", "Sec 139", ["138", "143", "148"]),
-            ("Auditor appointment first AGM", "Board appoints in 30 days", ["Shareholders", "Govt", "RBI"]),
-            ("CARO applicable", "All companies except small", ["Only listed", "Only big", "All"]),
-        ],
-        "FM-SM": [
-            ("WACC", "Weighted Avg Cost of Capital", ["Working Avg", "Both", "None"]),
-            ("CAPM formula", "Rf+Beta*(Rm-Rf)", ["Rf+Rm", "Rm-Rf", "Beta*Rm"]),
-            ("Beta >1", "Aggressive share", ["Defensive", "Neutral", "Risk-free"]),
-            ("Beta <1", "Defensive share", ["Aggressive", "Neutral", "Risk-free"]),
-            ("NPV>0", "Accept project", ["Reject", "Neutral", "None"]),
-            ("IRR > WACC", "Accept", ["Reject", "Neutral", "None"]),
-            ("Operating Leverage", "Contribution/EBIT", ["EBIT/Contribution", "Sales/Profit", "Profit/Sales"]),
-            ("Financial Leverage", "EBIT/EBT", ["EBT/EBIT", "Sales/EBIT", "EBIT/Sales"]),
-            ("BCG Star", "High growth High share", ["Low growth High share", "High low", "Low low"]),
-            ("Porter 5 Forces", "Supplier Buyer Rivalry New Entry Substitute", ["4 forces", "3 forces", "6 forces"]),
-            ("SWOT", "Strength Weakness Opportunity Threat", ["Strong Weak", "Sale Work", "None"]),
-            ("Ansoff Matrix", "Market Product diversification", ["Only market", "Only product", "None"]),
-        ],
-        "FR": [
-            ("Ind AS 115", "Revenue from Contracts", ["Leases", "Fin Inst", "Consolidation"]),
-            ("Ind AS 116", "Leases", ["Revenue", "Employee Benefits", "Consolidation"]),
-            ("Ind AS 103", "Business Combinations", ["Revenue", "Leases", "Employee"]),
-            ("Ind AS 110", "Consolidated Financial Statements", ["Revenue", "Leases", "PPE"]),
-            ("Ind AS 12", "Income Taxes", ["Revenue", "Leases", "PPE"]),
-            ("Ind AS 19", "Employee Benefits", ["Revenue", "Leases", "PPE"]),
-            ("Ind AS 109", "Financial Instruments", ["Revenue", "Leases", "PPE"]),
-            ("Subsidiary definition", "Control >50% voting power", ["20%", "75%", "10%"]),
-            ("Associate", "20% to 50%", ["50%", "75%", "10%"]),
-            ("Joint Venture", "Joint Control", ["Control", "Significant influence", "None"]),
-        ],
-        "AFM": [
-            ("Beta formula", "Cov(Rs,Rm)/Var(Rm)", ["Rm/Rs", "Rs/Rm", "Var/Cov"]),
-            ("WACC", "Ke*We + Kd*Wd", ["Ke+Kd", "Ke*Kd", "Ke/Kd"]),
-            ("Modigliani Miller", "Capital structure irrelevant", ["Relevant", "Both", "None"]),
-            ("Dividend Irrelevance", "MM Theory", ["Walter", "Gordon", "Lintner"]),
-            ("Black Scholes for", "Option pricing", ["Bond pricing", "Share pricing", "Future pricing"]),
-            ("Forwards vs Futures", "Forwards OTC Futures Exchange", ["Same", "Both OTC", "Both Exchange"]),
-            ("Currency Swap", "Exchange of principal and interest in different currencies", ["Only interest", "Only principal", "None"]),
-            ("Value at Risk", "Maximum loss with confidence", ["Minimum profit", "Average loss", "None"]),
-            ("Duration measures", "Interest rate sensitivity", ["Credit risk", "Liquidity", "None"]),
-        ],
-        "DT": [
-            ("LTCG new Act 2025", "12.5% without indexation", ["10%", "20%", "15%"]),
-            ("STCG equity new Act", "20% on STCG", ["15%", "10%", "30%"]),
-            ("80C in New Regime 2025", "Not available", ["1.5L", "2L", "50k"]),
-            ("Standard Deduction New", "Rs 75,000", ["50k", "40k", "60k"]),
-            ("Rebate 87A new limit", "12L - No tax upto 12L", ["7L", "10L", "5L"]),
-            ("House Property vacancy", "GAV is Nil", ["Full GAV", "Half", "Double"]),
-            ("Business 44AD limit", "3 Cr if cash <5%", ["2 Cr", "1 Cr", "5 Cr"]),
-            ("44ADA limit", "75L if cash <5%", ["50L", "60L", "100L"]),
-            ("TDS on salary Sec", "192", ["194J", "194C", "194I"]),
-        ],
-        "IDT": [
-            ("GST is", "Indirect Tax - One Nation One Tax", ["Direct Tax", "Both", "None"]),
-            ("IGST on", "Interstate supply", ["Intrastate", "Import", "Export"]),
-            ("CGST+SGST on", "Intrastate supply", ["Interstate", "Import", "Export"]),
-            ("GST Council head", "Union Finance Minister", ["PM", "President", "RBI Gov"]),
-            ("GST Compensation Cess on", "Sin and luxury goods", ["All goods", "Only services", "Only imports"]),
-            ("Input Tax Credit", "Tax paid on inputs allowed", ["Not allowed", "Partial", "None"]),
-            ("E-Way Bill limit", "50,000 Rs", ["10k", "20k", "1L"]),
-            ("GST Registration limit services", "20L (10L special)", ["40L", "50L", "10L"]),
-            ("Composition scheme limit goods", "1.5 Cr (75L special)", ["50L", "1 Cr", "2 Cr"]),
-        ],
-        "IBS": [
-            ("IBS full form", "Integrated Business Strategy", ["Indian Business System", "International", "None"]),
-            ("Strategy is", "Long term plan to achieve goals", ["Short term", "Daily", "None"]),
-            ("Vision is", "Future aspiration", ["Past", "Present", "None"]),
-            ("Mission is", "Purpose of existence", ["Future", "Profit only", "None"]),
-            ("Core Competence is", "Unique strength", ["Weakness", "Threat", "None"]),
-            ("Competitive Advantage", "Edge over competitors", ["Disadvantage", "Same", "None"]),
-            ("BCG Matrix developed by", "Boston Consulting Group", ["McKinsey", "BCG", "SWOT"]),
-        ],
-        "Accounting": [
-            ("Accounting Eq", "Assets = Liabilities + Capital", ["A=L-C", "L=A+C", "A+L=C"]),
-            ("Real Account rule", "Debit what comes in Credit what goes out", ["Debit receiver", "Debit expenses", "Credit incomes"]),
-            ("Personal Account rule", "Debit receiver Credit giver", ["Debit what comes in", "Debit expenses", "Credit incomes"]),
-            ("Nominal Account rule", "Debit expenses Credit incomes", ["Debit receiver", "Debit what comes in", "Debit assets"]),
-            ("Trial Balance shows", "All ledger balances", ["Only cash", "Only profit", "Only loss"]),
-            ("Current Ratio", "Current Assets/Current Liabilities", ["CL/CA", "CA+CL", "CA-CL"]),
-            ("Quick Ratio", "(CA-Inventory)/CL", ["CA/CL", "CL/CA", "Inventory/CL"]),
-            ("Gross Profit", "Sales - COGS", ["Sales+COGS", "COGS-Sales", "Sales*COGS"]),
-            ("Net Profit", "Gross Profit - Expenses", ["GP+Expenses", "Expenses-GP", "GP*Expenses"]),
-            ("Depreciation is", "Allocation of cost over useful life", ["Valuation", "Both", "None"]),
-            ("Going Concern", "Business will continue", ["Will close", "Short term", "None"]),
-            ("Accrual Concept", "Revenue and expense when earned/incurred", ["Only cash", "Only credit", "None"]),
-        ],
-        "QT": [
-            ("Mean", "Sum/n - Average", ["Sum*n", "Sum-n", "Sum+n"]),
-            ("Median", "Middle value when sorted", ["Most frequent", "Average", "Range"]),
-            ("Mode", "Most frequent value", ["Middle", "Average", "Range"]),
-            ("Correlation range", "-1 to +1", ["0 to 1", "0 to 100", "-100 to 100"]),
-            ("SD measures", "Dispersion - Spread", ["Central tendency", "Correlation", "Mean"]),
-            ("Variance is", "Square of SD", ["Root of SD", "SD*2", "SD/2"]),
-            ("Range is", "Max-Min", ["Max+Min", "Max*Min", "Max/Min"]),
-            ("Probability range", "0 to 1", ["-1 to 1", "0 to 100", "-100 to 100"]),
-            ("Binomial has", "2 outcomes - Success Failure", ["3", "4", "1"]),
-            ("P(A and B) independent", "P(A)*P(B)", ["P(A)+P(B)", "P(A)-P(B)", "P(A)/P(B)"]),
-            ("Normal distribution", "Bell shaped symmetric", ["Skewed", "U shaped", "None"]),
-            ("Sampling error", "Difference sample vs population", ["No error", "Calculation error", "None"]),
-        ],
-        "Economics": [
-            ("Demand Price up", "Demand Down - Inverse relation", ["Up", "Same", "Zero"]),
-            ("GDP formula", "C+I+G+NX - Expenditure method", ["C+G", "C+I", "G+NX"]),
-            ("Inflation measured by", "WPI/CPI - Price indices", ["GDP", "Repo", "Reverse Repo"]),
-            ("Repo Rate is", "Rate RBI lends to banks", ["Banks lend to RBI", "Banks to each other", "None"]),
-            ("Reverse Repo", "Banks lend to RBI", ["RBI lends to banks", "Banks to each other", "None"]),
-            ("Fiscal Deficit is", "Expenditure - Revenue (excl borrowing)", ["Revenue - Exp", "Both same", "None"]),
-            ("Monetary Policy by", "RBI - Controls money supply", ["Govt", "SEBI", "Finance Min"]),
-            ("Fiscal Policy by", "Govt - Tax and spending", ["RBI", "SEBI", "Bank"]),
-            ("Law of Supply Price up", "Supply up - Direct relation", ["Supply down", "Same", "Zero"]),
-            ("Elasticity >1 means", "Elastic - Sensitive", ["Inelastic", "Unitary", "Zero"]),
-            ("Budget full form", "Annual Financial Statement Art 112", ["Monthly", "Weekly", "Daily"]),
-            ("Multiplier", "Change in income due to investment", ["Price change", "Demand change", "None"]),
-        ],
+        "Tax": [("Sections in Income Tax Act 2025", "536", ["298", "400", "600"]),("Effective date of new Act", "1st April 2026", ["2025", "2027", "2025 July"]),("Old Act replaced", "1961 Act", ["1956", "Finance 2024", "Direct Tax Code"]),("Chapters in new Act", "23 Chapters", ["15", "20", "30"]),("Schedules in new Act", "16 Schedules", ["10", "12", "14"]),("Default regime", "New Regime Default", ["Old Regime", "Both", "None"]),("0-4L tax rate New Regime", "0%", ["5%", "10%", "2.5%"]),("4-8L tax rate", "5%", ["0%", "10%", "15%"]),("8-12L tax rate", "10%", ["5%", "15%", "20%"]),("12-16L tax rate", "15%", ["10%", "20%", "25%"]),("16-20L tax rate", "20%", ["15%", "25%", "30%"]),("20-24L tax rate", "25%", ["20%", "30%", "15%"]),("Above 24L tax rate", "30%", ["25%", "20%", "35%"]),("Standard Deduction new regime", "Rs 75,000", ["50k", "40k", "60k"]),("Rebate u/s 87A limit", "Rs 12 Lakh - No tax", ["7L", "10L", "5L"]),("LTCG rate new Act", "12.5%", ["20%", "10%", "15%"]),("STCG equity rate", "20%", ["15%", "10%", "30%"]),("House Property SD", "30% of NAV", ["20%", "50%", "No"]),("80C in New Regime", "Not available", ["1.5L", "2L", "50k"]),("Cess rate", "4% Health & Education", ["3%", "5%", "2%"]),],
+        "Adv Acc": [("AS-1", "Disclosure of Accounting Policies", ["Inventory", "Depreciation", "Revenue"]),("AS-2", "Valuation of Inventory", ["Disclosure", "Depreciation", "Revenue"]),("AS-10", "Property Plant Equipment", ["Inventory", "Revenue", "Cash Flow"]),("AS-13", "Investments", ["Inventory", "Revenue", "PPE"]),("AS-19", "Leases", ["Revenue", "Inventory", "Cash Flow"]),("Buyback paid-up limit", "25% of paid-up", ["10%", "15%", "20%"]),("Buyback free reserves", "25%", ["10%", "15%", "50%"]),("Bonus from", "Free reserves only", ["Loan", "Bank", "Creditors"]),("DRR NBFC", "Not required", ["25%", "10%", "100%"]),("ESOP charge", "Employee compensation", ["Asset", "Liability", "Revenue"]),("Goodwill AS-14 excess", "Capital Reserve", ["P&L", "General Reserve", "Bank"]),("Consolidation AS-21 holding", "More than 50%", ["20%", "75%", "10%"]),("Minority Interest", "Liability side separate", ["Asset side", "P&L", "Reserve"]),("Pre-acquisition profit", "Capital Profit", ["Revenue Profit", "General", "P&L"]),],
+        "Law": [("Private company min members", "2 members", ["1", "7", "10"]),("Public company min members", "7 members", ["2", "5", "10"]),("OPC max turnover", "2 Crore", ["1 Cr", "5 Cr", "10 Cr"]),("MOA defines", "Scope of company", ["Internal rules", "Dividend", "Meetings"]),("AOA defines", "Internal management", ["Scope", "Capital", "Objects"]),("Prospectus Section", "Sec 23", ["32", "62", "40"]),("Minor agreement", "Void ab initio", ["Valid", "Voidable", "Legal"]),("Consideration Sec 2(d)", "At desire of promisor", ["Voluntary", "Past", "Future"]),("Free consent", "Not caused by coercion/undue influence", ["Offer", "Acceptance", "Proposal"]),("Contract without consideration", "Void", ["Valid", "Voidable", "Enforceable"]),("Quorum AGM public co", "5 members personally present", ["2", "7", "10"]),("Director max companies", "20 companies", ["10", "15", "25"]),("Independent director tenure", "2 terms of 5 years", ["1 term", "3 terms", "Unlimited"]),("CSR applicable net worth", "500 Cr or Turnover 1000 Cr or Profit 5 Cr", ["100 Cr", "200 Cr", "1000 Cr"]),],
+        "Costing": [("EOQ formula", "√(2DS/H)", ["DS/H", "2DS/H", "DS*H"]),("P/V Ratio", "Contribution/Sales*100", ["Profit/Sales", "Sales/Cont", "Fixed/Sales"]),("BEP units", "Fixed/Contribution per unit", ["Variable/Fixed", "Sales/Profit", "Profit/Sales"]),("Price Variance", "(SP-AP)*AQ", ["(SQ-AQ)*SP", "SP*SQ", "AP*AQ"]),("Material Usage Variance", "(SQ-AQ)*SP", ["(SP-AP)*AQ", "SP*SQ", "AP*AQ"]),("Labour Efficiency Variance", "(SH-AH)*SR", ["(SR-AR)*AH", "SR*SH", "AR*AH"]),("Marginal Costing", "Fixed cost is period cost", ["Variable is period", "Both product", "None"]),("Absorption Costing", "Fixed is product cost", ["Variable is period", "Both period", "None"]),("Activity Based Costing driver", "Cost driver", ["Cost object", "Cost pool", "None"]),("Budgetary Control", "Planning and control", ["Only planning", "Only control", "Only recording"]),],
+        "Audit": [("SA 200", "Overall Objectives of Independent Auditor", ["Documentation", "Planning", "Evidence"]),("SA 230", "Audit Documentation", ["Overall", "Planning", "Fraud"]),("SA 240", "Fraud and Error", ["Documentation", "Planning", "Evidence"]),("SA 315", "Identifying and Assessing Risk", ["Materiality", "Evidence", "Report"]),("SA 320", "Materiality", ["Risk", "Evidence", "Report"]),("SA 500", "Audit Evidence", ["Report", "Planning", "Risk"]),("SA 700", "Forming Opinion and Reporting", ["Evidence", "Planning", "Documentation"]),("SA 701", "Key Audit Matters", ["Evidence", "Planning", "Risk"]),("Internal Audit Section", "Sec 138", ["139", "143", "148"]),("Statutory Audit Sec", "Sec 139", ["138", "143", "148"]),("Auditor appointment first AGM", "Board appoints in 30 days", ["Shareholders", "Govt", "RBI"]),("CARO applicable", "All companies except small", ["Only listed", "Only big", "All"]),],
+        "FM-SM": [("WACC", "Weighted Avg Cost of Capital", ["Working Avg", "Both", "None"]),("CAPM formula", "Rf+Beta*(Rm-Rf)", ["Rf+Rm", "Rm-Rf", "Beta*Rm"]),("Beta >1", "Aggressive share", ["Defensive", "Neutral", "Risk-free"]),("Beta <1", "Defensive share", ["Aggressive", "Neutral", "Risk-free"]),("NPV>0", "Accept project", ["Reject", "Neutral", "None"]),("IRR > WACC", "Accept", ["Reject", "Neutral", "None"]),("Operating Leverage", "Contribution/EBIT", ["EBIT/Contribution", "Sales/Profit", "Profit/Sales"]),("Financial Leverage", "EBIT/EBT", ["EBT/EBIT", "Sales/EBIT", "EBIT/Sales"]),("BCG Star", "High growth High share", ["Low growth High share", "High low", "Low low"]),("Porter 5 Forces", "Supplier Buyer Rivalry New Entry Substitute", ["4 forces", "3 forces", "6 forces"]),("SWOT", "Strength Weakness Opportunity Threat", ["Strong Weak", "Sale Work", "None"]),("Ansoff Matrix", "Market Product diversification", ["Only market", "Only product", "None"]),],
+        "FR": [("Ind AS 115", "Revenue from Contracts", ["Leases", "Fin Inst", "Consolidation"]),("Ind AS 116", "Leases", ["Revenue", "Employee Benefits", "Consolidation"]),("Ind AS 103", "Business Combinations", ["Revenue", "Leases", "Employee"]),("Ind AS 110", "Consolidated Financial Statements", ["Revenue", "Leases", "PPE"]),("Ind AS 12", "Income Taxes", ["Revenue", "Leases", "PPE"]),("Ind AS 19", "Employee Benefits", ["Revenue", "Leases", "PPE"]),("Ind AS 109", "Financial Instruments", ["Revenue", "Leases", "PPE"]),("Subsidiary definition", "Control >50% voting power", ["20%", "75%", "10%"]),("Associate", "20% to 50%", ["50%", "75%", "10%"]),("Joint Venture", "Joint Control", ["Control", "Significant influence", "None"]),],
+        "AFM": [("Beta formula", "Cov(Rs,Rm)/Var(Rm)", ["Rm/Rs", "Rs/Rm", "Var/Cov"]),("WACC", "Ke*We + Kd*Wd", ["Ke+Kd", "Ke*Kd", "Ke/Kd"]),("Modigliani Miller", "Capital structure irrelevant", ["Relevant", "Both", "None"]),("Dividend Irrelevance", "MM Theory", ["Walter", "Gordon", "Lintner"]),("Black Scholes for", "Option pricing", ["Bond pricing", "Share pricing", "Future pricing"]),("Forwards vs Futures", "Forwards OTC Futures Exchange", ["Same", "Both OTC", "Both Exchange"]),("Currency Swap", "Exchange of principal and interest in different currencies", ["Only interest", "Only principal", "None"]),("Value at Risk", "Maximum loss with confidence", ["Minimum profit", "Average loss", "None"]),("Duration measures", "Interest rate sensitivity", ["Credit risk", "Liquidity", "None"]),],
+        "DT": [("LTCG new Act 2025", "12.5% without indexation", ["10%", "20%", "15%"]),("STCG equity new Act", "20% on STCG", ["15%", "10%", "30%"]),("80C in New Regime 2025", "Not available", ["1.5L", "2L", "50k"]),("Standard Deduction New", "Rs 75,000", ["50k", "40k", "60k"]),("Rebate 87A new limit", "12L - No tax upto 12L", ["7L", "10L", "5L"]),("House Property vacancy", "GAV is Nil", ["Full GAV", "Half", "Double"]),("Business 44AD limit", "3 Cr if cash <5%", ["2 Cr", "1 Cr", "5 Cr"]),("44ADA limit", "75L if cash <5%", ["50L", "60L", "100L"]),("TDS on salary Sec", "192", ["194J", "194C", "194I"]),],
+        "IDT": [("GST is", "Indirect Tax - One Nation One Tax", ["Direct Tax", "Both", "None"]),("IGST on", "Interstate supply", ["Intrastate", "Import", "Export"]),("CGST+SGST on", "Intrastate supply", ["Interstate", "Import", "Export"]),("GST Council head", "Union Finance Minister", ["PM", "President", "RBI Gov"]),("GST Compensation Cess on", "Sin and luxury goods", ["All goods", "Only services", "Only imports"]),("Input Tax Credit", "Tax paid on inputs allowed", ["Not allowed", "Partial", "None"]),("E-Way Bill limit", "50,000 Rs", ["10k", "20k", "1L"]),("GST Registration limit services", "20L (10L special)", ["40L", "50L", "10L"]),("Composition scheme limit goods", "1.5 Cr (75L special)", ["50L", "1 Cr", "2 Cr"]),],
+        "IBS": [("IBS full form", "Integrated Business Strategy", ["Indian Business System", "International", "None"]),("Strategy is", "Long term plan to achieve goals", ["Short term", "Daily", "None"]),("Vision is", "Future aspiration", ["Past", "Present", "None"]),("Mission is", "Purpose of existence", ["Future", "Profit only", "None"]),("Core Competence is", "Unique strength", ["Weakness", "Threat", "None"]),("Competitive Advantage", "Edge over competitors", ["Disadvantage", "Same", "None"]),("BCG Matrix developed by", "Boston Consulting Group", ["McKinsey", "BCG", "SWOT"]),],
+        "Accounting": [("Accounting Eq", "Assets = Liabilities + Capital", ["A=L-C", "L=A+C", "A+L=C"]),("Real Account rule", "Debit what comes in Credit what goes out", ["Debit receiver", "Debit expenses", "Credit incomes"]),("Personal Account rule", "Debit receiver Credit giver", ["Debit what comes in", "Debit expenses", "Credit incomes"]),("Nominal Account rule", "Debit expenses Credit incomes", ["Debit receiver", "Debit what comes in", "Debit assets"]),("Trial Balance shows", "All ledger balances", ["Only cash", "Only profit", "Only loss"]),("Current Ratio", "Current Assets/Current Liabilities", ["CL/CA", "CA+CL", "CA-CL"]),("Quick Ratio", "(CA-Inventory)/CL", ["CA/CL", "CL/CA", "Inventory/CL"]),("Gross Profit", "Sales - COGS", ["Sales+COGS", "COGS-Sales", "Sales*COGS"]),("Net Profit", "Gross Profit - Expenses", ["GP+Expenses", "Expenses-GP", "GP*Expenses"]),("Depreciation is", "Allocation of cost over useful life", ["Valuation", "Both", "None"]),("Going Concern", "Business will continue", ["Will close", "Short term", "None"]),("Accrual Concept", "Revenue and expense when earned/incurred", ["Only cash", "Only credit", "None"]),],
+        "QT": [("Mean", "Sum/n - Average", ["Sum*n", "Sum-n", "Sum+n"]),("Median", "Middle value when sorted", ["Most frequent", "Average", "Range"]),("Mode", "Most frequent value", ["Middle", "Average", "Range"]),("Correlation range", "-1 to +1", ["0 to 1", "0 to 100", "-100 to 100"]),("SD measures", "Dispersion - Spread", ["Central tendency", "Correlation", "Mean"]),("Variance is", "Square of SD", ["Root of SD", "SD*2", "SD/2"]),("Range is", "Max-Min", ["Max+Min", "Max*Min", "Max/Min"]),("Probability range", "0 to 1", ["-1 to 1", "0 to 100", "-100 to 100"]),("Binomial has", "2 outcomes - Success Failure", ["3", "4", "1"]),("P(A and B) independent", "P(A)*P(B)", ["P(A)+P(B)", "P(A)-P(B)", "P(A)/P(B)"]),("Normal distribution", "Bell shaped symmetric", ["Skewed", "U shaped", "None"]),("Sampling error", "Difference sample vs population", ["No error", "Calculation error", "None"]),],
+        "Economics": [("Demand Price up", "Demand Down - Inverse relation", ["Up", "Same", "Zero"]),("GDP formula", "C+I+G+NX - Expenditure method", ["C+G", "C+I", "G+NX"]),("Inflation measured by", "WPI/CPI - Price indices", ["GDP", "Repo", "Reverse Repo"]),("Repo Rate is", "Rate RBI lends to banks", ["Banks lend to RBI", "Banks to each other", "None"]),("Reverse Repo", "Banks lend to RBI", ["RBI lends to banks", "Banks to each other", "None"]),("Fiscal Deficit is", "Expenditure - Revenue (excl borrowing)", ["Revenue - Exp", "Both same", "None"]),("Monetary Policy by", "RBI - Controls money supply", ["Govt", "SEBI", "Finance Min"]),("Fiscal Policy by", "Govt - Tax and spending", ["RBI", "SEBI", "Bank"]),("Law of Supply Price up", "Supply up - Direct relation", ["Supply down", "Same", "Zero"]),("Elasticity >1 means", "Elastic - Sensitive", ["Inelastic", "Unitary", "Zero"]),("Budget full form", "Annual Financial Statement Art 112", ["Monthly", "Weekly", "Daily"]),("Multiplier", "Change in income due to investment", ["Price change", "Demand change", "None"]),],
     }
     for subj, base_list in FULL_BANK.items():
         questions = []
@@ -245,16 +54,82 @@ def generate_unique_bank():
 QUIZ_BANK = generate_unique_bank()
 user_data = {}
 global_leaderboard = {}
+all_users = {}
+total_quizzes_started = 0
 
+def track_user_for_stats(user):
+    import datetime
+    ts = datetime.datetime.now().strftime("%d-%m-%Y %H:%M")
+    if user.id not in all_users:
+        all_users[user.id] = {"name": user.first_name, "username": user.username, "last_seen": ts, "quizzes": 0}
+    else:
+        all_users[user.id]["last_seen"] = ts
+        all_users[user.id]["name"] = user.first_name
+        all_users[user.id]["username"] = user.username
+
+FORMULA_DB = {
+    "Foundation": {
+        "Accounting": {"Ch 1 - Meaning & Scope": "Accounting = Art of recording classifying summarizing","Ch 2 - Accounting Equation": "A = L + C","Ch 3 - Real Personal Nominal": "Real: Dr what comes in Cr what goes out","Ch 4 - Journal Ledger Trial": "Journal = Original entry, Ledger = Final entry","Ch 5 - Depreciation": "SLM = (Cost-Scrap)/Life, WDV = Book value * Rate","Ch 6 - Bills of Exchange": "Bills = Negotiable instrument, Grace 3 days","Ch 7 - Final Accounts": "GP = Sales - COGS, Current Ratio = CA/CL","Ch 8 - Rectification": "Errors = Omission Commission Principle Compensating",},
+        "Law": {"Ch 1 - Indian Contract Act": "Sec 2(h) Contract = Agreement enforceable by law","Ch 2 - Consideration": "Sec 2(d) At desire of promisor","Ch 3 - Sale of Goods": "Sec 4 Sale = Transfer of property","Ch 4 - Partnership": "Partnership = Relation sharing profits Min 2 Max 50","Ch 5 - Companies Act Basics": "Private min 2, Public min 7, OPC 1 person","Ch 6 - Prospectus & Shares": "Prospectus Sec 23, Quorum public 5 private 2","Ch 7 - Negotiable Instruments": "Promissory Sec 4, Bill Sec 5, Cheque Sec 6",},
+        "QT": {"Ch 1 - Ratio Proportion": "Ratio a:b = a/b","Ch 2 - Equations": "Linear ax+b=0, Quadratic formula","Ch 3 - Time Value Money": "SI = P*R*T/100, CI = P(1+R/100)^T","Ch 4 - Permutation Combination": "nPr = n!/(n-r)!","Ch 5 - Sequence Series": "AP Tn = a+(n-1)d","Ch 6 - Central Tendency": "Mean = Sum/n, Median = Middle, Mode = Most frequent","Ch 7 - Dispersion": "Range = Max-Min, Variance = SD^2","Ch 8 - Correlation Regression": "Correlation -1 to +1","Ch 9 - Probability": "P = 0 to 1","Ch 10 - Distributions": "Binomial 2 outcomes, Normal Bell shaped",},
+        "Economics": {"Ch 1 - Demand": "Demand Price up Demand down Inverse","Ch 2 - Supply": "Supply Price up Supply up Direct","Ch 3 - Production": "Q=f(L,K)","Ch 4 - Cost": "TC = TFC+TVC","Ch 5 - Market Forms": "Perfect Many, Monopoly Single, Oligopoly Few","Ch 6 - National Income": "GDP = C+I+G+NX","Ch 7 - Money & Banking": "Repo RBI lends to banks","Ch 8 - Inflation": "Measured WPI CPI","Ch 9 - Budget & Policy": "Budget Art 112 Annual Financial Statement",},
+    },
+    "Inter": {
+        "Adv Acc": {"Ch 1 - AS": "AS-1 Disclosure, AS-2 Inventory, AS-10 PPE, AS-13 Investments","Ch 2 - AS 19": "AS-19 Leases, AS-16 Borrowing Cost","Ch 3 - Bonus & Buyback": "Bonus Free Reserves Sec 63, Buyback 25% Sec 68","Ch 4 - Debentures": "Debenture = Loan acknowledgement","Ch 5 - Pre Incorporation": "Pre = Capital profit Post = Revenue","Ch 6 - ESOP": "ESOP charge Employee compensation","Ch 7 - Consolidation": "Subsidiary >50%, Associate 20-50%","Ch 8 - Goodwill": "Super Profit * Years purchase","Ch 9 - Amalgamation": "Pooling vs Purchase","Ch 10 - Reconstruction": "Capital Reduction Sec 66",},
+        "Law": {"Ch 1 - Preliminary": "Private min 2 max 200 Public min 7 OPC 1","Ch 2 - MOA AOA": "MOA Scope Sec 4 AOA Internal Sec 5","Ch 3 - Prospectus": "Prospectus Sec 23","Ch 4 - Share Capital": "Share Sec 2(84) Bonus Sec 63","Ch 5 - Membership": "Member Sec 2(55)","Ch 6 - Meetings": "AGM Sec 96 Quorum public 5 private 2","Ch 7 - Directors": "Director Sec 2(34) Max 20 companies","Ch 8 - CSR": "CSR Sec 135 500Cr OR 1000Cr OR 5Cr 2% avg",},
+        "Tax": {"Ch 1 - New Act Overview": "536 Sections 23 Chapters 16 Schedules Effective 1 April 2026","Ch 2 - Residential Status": "Resident 182 days India","Ch 3 - Salary": "Salary Sec 15-17 Standard 75k New","Ch 4 - House Property": "GAV Expected rent Vacancy Nil NAV GAV-Municipal 30% SD Interest 2L","Ch 5 - Business": "44AD 3Cr if cash <5% 44ADA 75L 44AE Goods carriage","Ch 6 - Capital Gains New": "LTCG 12.5% without indexation STCG equity 20%","Ch 7 - Other Sources": "Sec 56-59 Family pension 1/3 max 15k","Ch 8 - Deductions": "80C Old only 1.5L New Regime Not available","Ch 9 - Slab Rates 2025": "0-4L 0% 4-8L 5% 8-12L 10% 12-16L 15% 16-20L 20% 20-24L 25% 24L+ 30% Rebate 87A 12L Cess 4%","Ch 10 - TDS": "192 Salary 194J 10% 194C 1%/2% 194I 10%",},
+        "Costing": {"Ch 1 - Material": "EOQ = sqrt(2DS/H)","Ch 2 - Labour": "Time Rate Hours*Rate Halsey 50%","Ch 3 - Overheads": "Allocation Direct Apportionment Indirect","Ch 4 - Marginal vs Absorption": "Marginal Fixed period cost BEP Fixed/Cont","Ch 5 - ABC": "ABC Cost driver based","Ch 6 - Cost Sheet": "Prime Cost + Factory + Office + Selling","Ch 7 - Variances": "Price (SP-AP)*AQ Usage (SQ-AQ)*SP Rate (SR-AR)*AH Efficiency (SH-AH)*SR","Ch 8 - Budgeting": "Fixed vs Flexible Cash budget Zero base",},
+        "Audit": {"Ch 1 - Nature SA 200": "SA 200 Overall SA 230 Documentation SA 240 Fraud","Ch 2 - SA 315 320": "SA 315 Risk SA 320 Materiality SA 500 Evidence","Ch 3 - SA 700 Series": "SA 700 Opinion SA 701 KAM SA 705 Modifications","Ch 4 - Internal Control": "Internal Control Safeguard assets","Ch 5 - Vouching": "Vouching Checking voucher","Ch 6 - Company Audit": "Appointment Sec 139 CARO 2020","Ch 7 - Audit Report": "Unmodified Clean Modified Qualified Adverse Disclaimer","Ch 8 - Other Audits": "Internal Sec 138 Cost Sec 148",},
+        "FM-SM": {"Ch 1 - FM Overview": "Wealth maximization vs Profit maximization","Ch 2 - Cost of Capital": "Ke = (DPS/MPS)+g WACC = KeWe+KdWd","Ch 3 - Capital Structure": "NI NOO Traditional MM","Ch 4 - Leverage": "Operating Contribution/EBIT Financial EBIT/EBT","Ch 5 - Capital Budgeting": "NPV PV inflow - outflow >0 Accept IRR > WACC Accept","Ch 6 - Dividend": "Walter Gordon MM models","Ch 7 - Working Capital": "WC = CA-CL","Ch 8 - Strategy Intro": "Vision Future Mission Purpose","Ch 9 - BCG Porter": "BCG Star Cash Cow Question Dog Porter 5 Forces","Ch 10 - SWOT": "SWOT Strength Weakness Opportunity Threat",},
+    },
+    "Final": {
+        "FR": {"Ch 1 - Ind AS 115": "5 Steps Identify contract Performance obligation Transaction price Allocate Recognize","Ch 2 - Ind AS 116": "Lessee Right of use asset + Lease liability","Ch 3 - Ind AS 103": "Acquisition method Goodwill Consideration - Net assets","Ch 4 - Ind AS 110": "Control Power + Variable returns + Ability Subsidiary >50%","Ch 5 - Ind AS 12": "Current tax + Deferred tax","Ch 6 - Ind AS 19": "Short term Post employment Defined benefit","Ch 7 - Ind AS 109": "Classification Amortised FVTPL FVTOCI","Ch 8 - Ind AS 113": "Fair value Exit price Hierarchy Level 1 2 3","Ch 9 - Ind AS 36": "Impairment Carrying > Recoverable","Ch 10 - Ind AS 37": "Provision Present obligation probable outflow reliable estimate",},
+        "AFM": {"Ch 1 - Financial Policy": "Capital structure EBIT EPS analysis","Ch 2 - Sources": "Equity Debt Preference Hybrid","Ch 3 - Cost Advanced": "Beta Cov(Rs,Rm)/Var(Rm) CAPM Ke = Rf+Beta(Rm-Rf)","Ch 4 - Dividend Advanced": "Walter Gordon MM advanced Buyback vs Dividend","Ch 5 - Investment": "NPV IRR MIRR PI Payback","Ch 6 - Risk": "Sensitivity Scenario VaR Maximum loss Duration Interest rate","Ch 7 - Derivatives": "Forwards OTC Futures Exchange Options Call Put Black Scholes Swaps","Ch 8 - Forex": "Spot Forward Interest Rate Parity Hedging",},
+        "Audit": {"Ch 1 - Quality Control": "SQC 1 Quality control firm SA 220","Ch 2 - Risk Assessment": "SA 315 Risk SA 320 Materiality SA 330 Response","Ch 3 - Evidence": "SA 500 Evidence SA 505 External confirmations SA 530 Sampling","Ch 4 - Completion": "SA 560 Subsequent events SA 570 Going concern SA 700 Reporting","Ch 5 - Audit Committee": "Audit Committee Sec 177","Ch 6 - Liabilities": "Civil Criminal Professional misconduct","Ch 7 - Different Entities": "Government PSU Bank Insurance Non profit","Ch 8 - Investigation": "Investigation vs Audit Forensic Audit Due Diligence",},
+        "DT": {"Ch 1 - Basic Concepts": "536 Sections 23 Chapters 16 Schedules Person Sec 2 Residential 182 days","Ch 2 - Salary Detailed": "Sec 15-17 Allowances HRA TA Perquisites Standard 75k","Ch 3 - House Property": "GAV Expected rent Vacancy Nil NAV GAV-Municipal 30% SD Interest 2L self","Ch 4 - PGBP": "44AD 3Cr 8%/6% 44ADA 75L 50% 44AE Goods carriage","Ch 5 - Capital Gains New": "LTCG 12.5% without indexation STCG equity 20% Exemptions 54 54B 54EC 54F","Ch 6 - Other Sources": "Casual income 30% Family pension 1/3 max 15k","Ch 7 - Clubbing Setoff": "Clubbing spouse minor Setoff Intra-head Inter-head Carry forward 8 years","Ch 8 - Assessment TDS": "Return Sec 139 TDS 192 Salary 194J 10% 194C 1%/2% 194I 10% Advance tax 15% 45% 75% 100%",},
+        "IDT": {"Ch 1 - GST Overview": "GST One Nation One Tax Dual CGST SGST IGST Council Finance Minister head","Ch 2 - Supply": "Supply Sec 7 Sale Transfer Barter Exchange","Ch 3 - Levy Exemptions": "Levy Sec 9 CGST SGST Sec 5 IGST Reverse charge Sec 9(3) 9(4) Exemptions Sec 11","Ch 4 - Place of Supply": "Place Sec 10 Goods movement Sec 12-13 Services","Ch 5 - Time Value": "Time Sec 14 Value Sec 15 Transaction value","Ch 6 - ITC": "ITC Sec 16-21 Blocked credits Sec 17(5) Reversal Rule 42 43","Ch 7 - Registration": "Threshold 40L goods 20L services 10L special Composition Sec 10 1.5Cr","Ch 8 - Returns Payments": "Returns GSTR 1 3B 9 E-Way Bill 50k E-Invoicing 5Cr","Ch 9 - Customs": "Customs Act 1962 Types Basic CVD SAD Valuation Baggage",},
+        "IBS": {"Ch 1 - Introduction": "Strategy Long term plan Vision Future Mission Purpose","Ch 2 - Levels Types": "Corporate Business Functional Growth Stability Retrenchment Ansoff Matrix","Ch 3 - External Analysis": "PESTEL Political Economic Social Technological Ecological Legal Porter 5 Forces","Ch 4 - Internal Analysis": "SWOT Value Chain Resource Based View Core Competence","Ch 5 - BCG GE Matrix": "BCG Star Cash Cow Question Dog GE 9 cell","Ch 6 - Implementation": "Structure Functional Divisional Matrix Leadership Styles Culture Change Management",},
+    },
+}
+
+def get_formula_level_keyboard():
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Foundation", callback_data="formula_level|Foundation")],[InlineKeyboardButton("Inter", callback_data="formula_level|Inter")],[InlineKeyboardButton("Final", callback_data="formula_level|Final")],[InlineKeyboardButton("⬅ Back", callback_data="back_features")]])
+
+def get_formula_subject_keyboard(level):
+    subs = list(FORMULA_DB.get(level, {}).keys())
+    kb = [[InlineKeyboardButton(s, callback_data=f"formula_sub|{level}|{s}")] for s in subs]
+    kb.append([InlineKeyboardButton("⬅ Back to Levels", callback_data="formula_level|back")])
+    return InlineKeyboardMarkup(kb)
+
+def get_formula_chapter_keyboard(level, subject):
+    chaps = list(FORMULA_DB.get(level, {}).get(subject, {}).keys())
+    kb = []
+    for i, ch in enumerate(chaps):
+        kb.append([InlineKeyboardButton(ch, callback_data=f"formula_ch|{level}|{subject}|{i}")])
+    kb.append([InlineKeyboardButton("⬅ Back to Subjects", callback_data=f"formula_level|{level}")])
+    return InlineKeyboardMarkup(kb)
+
+def get_timetable_keyboard():
+    return InlineKeyboardMarkup([[InlineKeyboardButton("🔥 6 Hours - Beginner", callback_data="tt_6")],[InlineKeyboardButton("⚡ 8 Hours - Serious", callback_data="tt_8")],[InlineKeyboardButton("🚀 10 Hours - Ranker", callback_data="tt_10")],[InlineKeyboardButton("💀 12 Hours - Topper", callback_data="tt_12")],[InlineKeyboardButton("📝 Custom Build", callback_data="tt_custom")],[InlineKeyboardButton("⬅ Back", callback_data="back_features")]])
+
+def generate_timetable(level, hours, name):
+    timetables = {"Foundation": {6: "6-8 AM: Accounting\n10-11 AM: Law\n4-6 PM: QT\n8-9 PM: Economics",8: "5:30-8 AM: Accounting\n10-12 PM: Law\n3-5 PM: QT\n8-10 PM: Economics",10: "5-8 AM: Accounting\n9:30-12 PM: Law\n2-5 PM: QT\n7-10 PM: Economics",12: "5-8:30 AM: Accounting\n9-12 PM: Law\n2-5:30 PM: QT\n7-11 PM: Economics"},"Inter": {6: "6-8 AM: Adv Acc\n10-12 PM: Tax\n8-10 PM: Audit",8: "5:30-8 AM: Adv Acc\n10-12:30 PM: Tax\n3-5 PM: Law + Costing\n8-10 PM: FM-SM + Audit",10: "5-8 AM: Adv Acc\n9:30-12:30 PM: Tax\n2:30-5 PM: Law + Costing\n7-10 PM: Audit + FM-SM",12: "5-8:30 AM: Adv Acc\n9-12:30 PM: Tax\n1:30-5 PM: Law + Costing + Audit\n6:30-11 PM: FM-SM + Revision"},"Final": {6: "6-8 AM: FR\n10-12 PM: AFM\n8-10 PM: Audit",8: "5:30-8 AM: FR\n10-12:30 PM: AFM\n3-5 PM: DT + IDT\n8-10 PM: IBS + Audit",10: "5-8 AM: FR\n9:30-12:30 PM: AFM\n2:30-5 PM: DT + IDT\n7-10 PM: IBS + Audit",12: "5-8:30 AM: FR + AFM\n9-12:30 PM: DT + IDT\n1:30-5 PM: Audit + IBS\n6:30-11 PM: Full Revision"}}
+    tt_text = timetables.get(level, timetables["Inter"]).get(hours, timetables["Inter"][8])
+    return f"📅 Your {hours} Hours Time Table - {level}\n━━━━━━━━━━━━━━━━━━━━\n👤 {name} | 🎯 Target: {hours} hrs/day\n━━━━━━━━━━━━━━━━━━━━\n{tt_text}\n━━━━━━━━━━━━━━━━━━━━\n💪 Let's crack CA! You got this {name}! 🚀✨"
+
+def get_level_keyboard():
+    return InlineKeyboardMarkup([[InlineKeyboardButton(l, callback_data=f"level_{l}")] for l in LEVELS])
+def get_main_menu():
+    kb = [[InlineKeyboardButton(f, callback_data=f"feat_{f}")] for f in FEATURES_18]
+    kb.append([InlineKeyboardButton("⬅ Change Level", callback_data="change_level")])
+    return InlineKeyboardMarkup(kb)
+def get_subject_keyboard(level):
+    subs = SUBJECTS.get(level, [])
+    kb = [[InlineKeyboardButton(s, callback_data=f"sub_{s}")] for s in subs]
+    kb.append([InlineKeyboardButton("⬅ Back", callback_data="back_features")])
+    return InlineKeyboardMarkup(kb)
 def get_growth_keyboard():
-    return InlineKeyboardMarkup([
-        [InlineKeyboardButton("📊 Today vs Yesterday", callback_data="growth_today")],
-        [InlineKeyboardButton("📈 Weekly Growth", callback_data="growth_weekly")],
-        [InlineKeyboardButton("🏆 Monthly Growth", callback_data="growth_monthly")],
-        [InlineKeyboardButton("🔥 Streak Analysis", callback_data="growth_streak")],
-        [InlineKeyboardButton("⬅ Back", callback_data="back_features")]
-    ])
-
+    return InlineKeyboardMarkup([[InlineKeyboardButton("📊 Today vs Yesterday", callback_data="growth_today")],[InlineKeyboardButton("📈 Weekly Growth", callback_data="growth_weekly")],[InlineKeyboardButton("🏆 Monthly Growth", callback_data="growth_monthly")],[InlineKeyboardButton("🔥 Streak Analysis", callback_data="growth_streak")],[InlineKeyboardButton("⬅ Back", callback_data="back_features")]])
 def generate_growth_report(uid, period, name):
     d = user_data.get(uid, {})
     attempted = d.get("attempted", 0)
@@ -268,11 +143,10 @@ def generate_growth_report(uid, period, name):
     elif period == "weekly":
         text = f"📈 Weekly Growth Report - {name} 🌟\n━━━━━━━━━━━━━━━━━━━━\n📝 This Week: {attempted} Qs attempted\n✅ Correct: {correct} | ❌ Wrong: {wrong}\n📊 Accuracy Trend: {pct:.1f}% {'📈 Up' if pct>60 else '📉 Focus needed'}\n🏆 Points: {score} (Top {max(1, 10 - score//100)}% me ho!)\n🔥 Streak: {streak} days - {'Legend!' if streak>7 else 'Keep going!'}\n━━━━━━━━━━━━━━━━━━━━\n🎯 Next Week Target: {attempted+20} Qs + 5% accuracy!\n"
     elif period == "monthly":
-        text = f"🏆 Monthly Growth - {name} 👑\n━━━━━━━━━━━━━━━━━━━━\n📅 Month: {date.today().strftime('%B %Y')}\n📝 Total: {attempted} Qs\n📈 Growth Rate: {pct:.1f}% accuracy\n🏅 Level: {'🌟 Ranker' if pct>80 else '⚡ Serious' if pct>60 else '🔥 Beginner'} \n🔥 Longest Streak: {streak} days\n💎 Consistency: {min(100, streak*10)}%\n━━━━━━━━━━━━━━━━━━━━\n🚀 ICAI Topper Formula: 1500 Qs/month = 50/day!\nTu {attempted}/1500 pe hai - Keep going!\n"
+        text = f"🏆 Monthly Growth - {name} 👑\n━━━━━━━━━━━━━━━━━━━━\n📅 Month: {date.today().strftime('%B %Y')}\n📝 Total: {attempted} Qs\n📈 Growth Rate: {pct:.1f}% accuracy\n🏅 Level: {'🌟 Ranker' if pct>80 else '⚡ Serious' if pct>60 else '🔥 Beginner'} \n🔥 Longest Streak: {streak} days\n💎 Consistency: {min(100, streak*10)}%\n━━━━━━━━━━━━━━━━━━━━\n🚀 ICAI Topper Formula: 1500 Qs/month = 50/day!\nTu {attempted}/1500 pe hai - Lage raho!\n"
     else:
-        text = f"🔥 Streak Analysis - {name} 💪\n━━━━━━━━━━━━━━━━━━━━\n🔥 Current Streak: {streak} days studied!\n🏆 Best Streak: {streak} days\n📊 Consistency Score: {min(100, streak*12)}%\n{'👑 LEGEND! 7+ days = Top 5% students!' if streak>=7 else '⚡ 3 days = Good start!' if streak>=3 else '🌱 Day 1 = Journey started!'}\n━━━━━━━━━━━━━━━━━━━━\n💡 Streak Benefits:\n• 3 days = +50 bonus points\n• 7 days = Leaderboard Top 5 chance! 👑\n• 30 days = CA Ranker mindset! 🚀\n━━━━━━━━━━━━━━━━━━━━\n⚠ Kal miss kiya to streak 0! Daily ek Q bhi kar lo!\n"
+        text = f"🔥 Streak Analysis - {name} 💪\n━━━━━━━━━━━━━━━━━━━━\n🔥 Current Streak: {streak} days studied!\n🏆 Best Streak: {streak} days\n📊 Consistency Score: {min(100, streak*12)}%\n{'👑 LEGEND! 7+ days = Top 5% students!' if streak>=7 else '⚡ 3 days = Good start!' if streak>=3 else '🌱 Day 1 = Journey started!'}\n━━━━━━━━━━━━━━━━━━━━\n💡 Streak Benefits:\n• 3 days = +50 bonus points\n• 7 days = Leaderboard Top 5 chance! 👑\n• 30 days = CA Ranker mindset! 🚀\n━━━━━━━━━━━━━━━━━━━━\n⚠ Miss tomorrow then streak 0! Daily attempt at least one Q!\n"
     return text
-
 def get_syllabus_keyboard(level):
     syllabus = {"Foundation": ["Accounting 100%", "Law 100%", "QT 100%", "Economics 100%"],"Inter": ["Adv Acc", "Law", "Tax", "Costing", "Audit", "FM-SM"],"Final": ["FR", "AFM", "Audit", "DT", "IDT", "IBS"]}
     subs = syllabus.get(level, [])
@@ -282,7 +156,6 @@ def get_syllabus_keyboard(level):
         kb.append([InlineKeyboardButton(f"{s} - {pct}%", callback_data=f"syl_{s}")])
     kb.append([InlineKeyboardButton("⬅ Back", callback_data="back_features")])
     return InlineKeyboardMarkup(kb)
-
 def get_mock_test_keyboard(level):
     return InlineKeyboardMarkup([[InlineKeyboardButton("📝 Full Mock 100 Qs", callback_data="mock_100")],[InlineKeyboardButton("⚡ Quick Mock 25 Qs", callback_data="mock_25")],[InlineKeyboardButton("🎯 Subject Wise Mock", callback_data="mock_subject")],[InlineKeyboardButton("⬅ Back", callback_data="back_features")]])
 def get_revision_keyboard():
@@ -305,91 +178,6 @@ def get_doubt_keyboard():
     return InlineKeyboardMarkup([[InlineKeyboardButton("❓ Ask Doubt", callback_data="doubt_ask")],[InlineKeyboardButton("📚 My Doubts", callback_data="doubt_my")],[InlineKeyboardButton("⬅ Back", callback_data="back_features")]])
 def get_reminder_keyboard():
     return InlineKeyboardMarkup([[InlineKeyboardButton("⏰ Set Daily Reminder", callback_data="rem_daily")],[InlineKeyboardButton("📅 Set Weekly Reminder", callback_data="rem_weekly")],[InlineKeyboardButton("⬅ Back", callback_data="back_features")]])
-
-FORMULA_DB = {
-    "Foundation": {
-        "Accounting": {"Ch 1 - Meaning & Scope": "Accounting = Art of recording classifying summarizing\nGAAP = Generally Accepted Accounting Principles","Ch 2 - Accounting Equation": "A = L + C\nAssets = Liabilities + Capital\nIncrease in Asset = Debit","Ch 3 - Real Personal Nominal": "Real: Dr what comes in Cr what goes out\nPersonal: Dr receiver Cr giver\nNominal: Dr expenses losses Cr incomes gains","Ch 4 - Journal Ledger Trial": "Journal = Book of original entry\nLedger = Book of final entry\nTrial Balance = All ledger balances","Ch 5 - Depreciation": "Depreciation = Allocation of cost over useful life\nSLM = (Cost-Scrap)/Life\nWDV = Book value * Rate","Ch 6 - Bills of Exchange": "Bills = Negotiable instrument\nDays of grace = 3 days extra","Ch 7 - Final Accounts": "Gross Profit = Sales - COGS\nCOGS = Opening + Purchases - Closing\nNet Profit = GP - Expenses\nCurrent Ratio = CA/CL","Ch 8 - Rectification": "Errors = Omission Commission Principle Compensating\nSuspense Account for difference",},
-        "Law": {"Ch 1 - Indian Contract Act": "Sec 2(h) Contract = Agreement enforceable by law\nOffer + Acceptance = Agreement\nMinor agreement Void ab initio\nFree consent = Not by coercion undue influence fraud misrepresentation","Ch 2 - Consideration": "Sec 2(d) At desire of promisor\nNo consideration No contract - Exceptions: Natural love, Past voluntary service","Ch 3 - Sale of Goods": "Sec 4 Sale = Transfer of property\nAgreement to sell = Future transfer\nCaveat Emptor = Let buyer beware","Ch 4 - Partnership": "Partnership = Relation between persons sharing profits\nMin 2 Max 50\nRegistration optional but beneficial","Ch 5 - Companies Act Basics": "Private min 2 members 2L capital\nPublic min 7 members 5L capital\nOPC 1 person 1L capital\nMOA Scope AOA Internal","Ch 6 - Prospectus & Shares": "Prospectus Sec 23\nQuorum AGM public 5 members private 2\nDirector max 20 companies","Ch 7 - Negotiable Instruments": "Promissory Note Sec 4\nBill of Exchange Sec 5\nCheque Sec 6\nHolder and Holder in Due Course",},
-        "QT": {"Ch 1 - Ratio Proportion": "Ratio a:b = a/b\nProportion a:b::c:d => ad=bc","Ch 2 - Equations": "Linear ax+b=0 => x=-b/a\nQuadratic ax^2+bx+c=0 => x=[-b±√(b^2-4ac)]/2a","Ch 3 - Time Value Money": "Simple Interest = P*R*T/100\nCompound = P(1+R/100)^T","Ch 4 - Permutation Combination": "nPr = n!/(n-r)!\n nCr = n!/r!(n-r)!","Ch 5 - Sequence Series": "AP: Tn = a+(n-1)d, Sn=n/2[2a+(n-1)d]\nGP: Tn=ar^{n-1}","Ch 6 - Central Tendency": "Mean = Sum/n\nMedian = Middle value sorted\nMode = Most frequent","Ch 7 - Dispersion": "Range = Max-Min\nVariance = Square of SD\nSD = √Variance","Ch 8 - Correlation Regression": "Correlation = -1 to +1\nKarl Pearson r = Cov(x,y)/SDx SDy","Ch 9 - Probability": "P = 0 to 1\nP(A and B) independent = P(A)*P(B)","Ch 10 - Distributions": "Binomial = 2 outcomes\nPoisson = m=np\nNormal = Bell shaped symmetric",},
-        "Economics": {"Ch 1 - Demand": "Demand: Price up Demand down Inverse\nElasticity >1 Elastic","Ch 2 - Supply": "Supply: Price up Supply up Direct","Ch 3 - Production": "Production Function Q=f(L,K)\nLaw Variable Proportions","Ch 4 - Cost": "TC = TFC+TVC\nMC = Change TC/Change Q","Ch 5 - Market Forms": "Perfect: Many sellers\nMonopoly: Single seller\nOligopoly: Few sellers","Ch 6 - National Income": "GDP = C+I+G+NX\nGNP = GDP+Net factor abroad","Ch 7 - Money & Banking": "Money functions: Medium exchange Store value\nRepo = RBI lends to banks Reverse = Banks lend to RBI","Ch 8 - Inflation": "Inflation measured WPI CPI\nTypes: Demand pull Cost push","Ch 9 - Budget & Policy": "Budget Art 112 Annual Financial Statement\nFiscal Deficit = Expenditure - Revenue\nMonetary by RBI Fiscal by Govt",},
-    },
-    "Inter": {
-        "Adv Acc": {"Ch 1 - AS 1,2,10,13": "AS-1 Disclosure\nAS-2 Inventory FIFO Weighted Avg\nAS-10 PPE\nAS-13 Investments","Ch 2 - AS 19,16,12": "AS-19 Leases\nAS-16 Borrowing Cost\nAS-12 Govt Grants","Ch 3 - Bonus & Buyback": "Bonus from Free Reserves Sec 63\nBuyback limit 25% paid-up + 25% free reserves Sec 68\nDRR NBFC Not required","Ch 4 - Debentures": "Debenture = Loan acknowledgement\nDRR 25% debentures","Ch 5 - Pre Incorporation": "Pre = Capital profit\nPost = Revenue profit","Ch 6 - ESOP & Underwriting": "ESOP charge Employee compensation P&L\nUnderwriting commission 5% shares 2.5% debentures","Ch 7 - Consolidation AS 21": "Subsidiary >50%\nAssociate 20-50%\nMinority Interest Liability separate","Ch 8 - Goodwill": "Super Profit = Avg profit - Normal profit\nGoodwill = Super profit * Years purchase","Ch 9 - Amalgamation AS 14": "Pooling vs Purchase\nGoodwill Capital Reserve","Ch 10 - Internal Reconstruction": "Capital Reduction Sec 66\nSurrender shares",},
-        "Law": {"Ch 1 - Preliminary": "Company Sec 2(20)\nPrivate min 2 max 200\nPublic min 7\nOPC 1 person","Ch 2 - MOA AOA": "MOA Scope Sec 4\nAOA Internal Sec 5\nDoctrine Ultra Vires Indoor Management","Ch 3 - Prospectus": "Prospectus Sec 23\nMisstatement Sec 34-35","Ch 4 - Share Capital": "Share Sec 2(84)\nBonus Sec 63","Ch 5 - Membership": "Member Sec 2(55)\nTransfer Sec 56","Ch 6 - Meetings": "AGM Sec 96\nQuorum public 5 private 2\nProxy Sec 105","Ch 7 - Directors": "Director Sec 2(34)\nMax 20 companies\nIndependent 2 terms 5 yrs Sec 149","Ch 8 - CSR": "CSR Sec 135: 500Cr net worth OR 1000Cr turnover OR 5Cr profit\n2% avg profit",},
-        "Tax": {"Ch 1 - New Act Overview": "536 Sections 23 Chapters 16 Schedules\nEffective 1st April 2026\nDefault New Regime","Ch 2 - Residential Status": "Resident = 182 days India OR 60 days + 365 days 4 years","Ch 3 - Salary": "Salary Sec 15-17\nStandard 75k New 50k Old","Ch 4 - House Property": "GAV Expected rent\nVacancy GAV Nil\nNAV GAV - Municipal taxes\nStandard Deduction 30% NAV\nInterest 2L self","Ch 5 - Business": "44AD 3Cr if cash <5% 8%/6%\n44ADA 75L if cash <5% 50%\n44AE Goods carriage","Ch 6 - Capital Gains New": "LTCG new Act 12.5% without indexation\nSTCG equity 20%","Ch 7 - Other Sources": "Sec 56-59\nFamily pension 1/3 max 15k","Ch 8 - Deductions": "80C Old only 1.5L\n80D Medical 25k\nNew Regime 80C Not available","Ch 9 - Slab Rates 2025": "0-4L 0%\n4-8L 5%\n8-12L 10%\n12-16L 15%\n16-20L 20%\n20-24L 25%\n24L+ 30%\nRebate 87A 12L\nCess 4%","Ch 10 - TDS": "TDS Sec 192 Salary\n194J 10%\n194C 1%/2%\n194I 10%",},
-        "Costing": {"Ch 1 - Material": "EOQ = √(2DS/H)\nReorder = Max consumption*Max time","Ch 2 - Labour": "Time Rate = Hours*Rate\nHalsey 50% bonus\nRowan = Time saved/Time allowed","Ch 3 - Overheads": "Allocation Direct\nApportionment Indirect\nAbsorption Overhead rate * Base","Ch 4 - Marginal vs Absorption": "Marginal Fixed period cost BEP Fixed/Cont\nAbsorption Fixed product cost","Ch 5 - ABC": "ABC Cost driver based\nCost pool + Cost driver rate","Ch 6 - Cost Sheet": "Prime Cost + Factory + Office + Selling","Ch 7 - Variances": "Material Price (SP-AP)*AQ\nUsage (SQ-AQ)*SP\nLabour Rate (SR-AR)*AH Efficiency (SH-AH)*SR","Ch 8 - Budgeting": "Fixed vs Flexible\nCash budget\nZero base budgeting",},
-        "Audit": {"Ch 1 - Nature SA 200": "SA 200 Overall\nSA 230 Documentation\nSA 240 Fraud","Ch 2 - SA 315 320": "SA 315 Risk Assessment\nSA 320 Materiality\nSA 500 Evidence","Ch 3 - SA 700 Series": "SA 700 Opinion Reporting\nSA 701 KAM\nSA 705 Modifications","Ch 4 - Internal Control": "Internal Control Safeguard assets\nSA 265 Deficiencies","Ch 5 - Vouching": "Vouching Checking voucher\nVerification Physical existence","Ch 6 - Company Audit": "Appointment Sec 139\nCARO 2020","Ch 7 - Audit Report": "Unmodified Clean\nModified Qualified Adverse Disclaimer","Ch 8 - Other Audits": "Internal Sec 138\nCost Sec 148\nManagement Operational",},
-        "FM-SM": {"Ch 1 - FM Overview": "Wealth maximization vs Profit maximization","Ch 2 - Cost of Capital": "Ke = (DPS/MPS)+g\nWACC = KeWe+KdWd","Ch 3 - Capital Structure": "NI NOO Traditional MM\nMM irrelevant with tax debt beneficial","Ch 4 - Leverage": "Operating = Contribution/EBIT\nFinancial = EBIT/EBT\nCombined = OL*FL","Ch 5 - Capital Budgeting": "NPV = PV inflow - outflow >0 Accept\nIRR > WACC Accept","Ch 6 - Dividend": "Walter Gordon MM models","Ch 7 - Working Capital": "WC = CA-CL\nOperating cycle Inventory + Receivable - Payable","Ch 8 - Strategy Intro": "Vision Future Mission Purpose\n3 levels Corporate Business Functional","Ch 9 - BCG Porter": "BCG Star Cash Cow Question Dog\nPorter 5 Forces Supplier Buyer Rivalry New entry Substitute","Ch 10 - SWOT": "SWOT Strength Weakness Opportunity Threat",},
-    },
-    "Final": {
-        "FR": {"Ch 1 - Ind AS 115": "5 Steps: Identify contract, Performance obligation, Transaction price, Allocate, Recognize","Ch 2 - Ind AS 116": "Lessee: Right of use asset + Lease liability\nLessor: Operating vs Finance","Ch 3 - Ind AS 103": "Acquisition method\nGoodwill = Consideration - Net assets","Ch 4 - Ind AS 110": "Control = Power + Variable returns + Ability\nSubsidiary >50%","Ch 5 - Ind AS 12": "Current tax + Deferred tax\nDT = Temporary difference * Tax rate","Ch 6 - Ind AS 19": "Short term Post employment Defined contribution Defined benefit","Ch 7 - Ind AS 109": "Classification Amortised FVTPL FVTOCI\nImpairment Expected credit loss","Ch 8 - Ind AS 113": "Fair value = Exit price\nHierarchy Level 1 quoted Level 2 observable Level 3 unobservable","Ch 9 - Ind AS 36": "Impairment = Carrying > Recoverable","Ch 10 - Ind AS 37": "Provision = Present obligation probable outflow reliable estimate",},
-        "AFM": {"Ch 1 - Financial Policy": "Capital structure EBIT EPS analysis\nIndifference point","Ch 2 - Sources": "Equity Debt Preference Hybrid\nVenture Capital","Ch 3 - Cost Advanced": "Beta = Cov(Rs,Rm)/Var(Rm)\nCAPM Ke = Rf+Beta(Rm-Rf)","Ch 4 - Dividend Advanced": "Walter Gordon MM advanced\nBuyback vs Dividend","Ch 5 - Investment": "NPV IRR MIRR PI Payback\nInflation in capital budgeting","Ch 6 - Risk": "Sensitivity Scenario Simulation\nVaR Maximum loss with confidence\nDuration Interest rate sensitivity","Ch 7 - Derivatives": "Forwards OTC\nFutures Exchange\nOptions Call Put\nBlack Scholes Option pricing\nSwaps Interest Currency","Ch 8 - Forex": "Spot Forward\nInterest Rate Parity\nHedging Forward Futures Options",},
-        "Audit": {"Ch 1 - Quality Control": "SQC 1 Quality control firm\nSA 220 Quality control audit","Ch 2 - Risk Assessment": "SA 315 Risk\nSA 320 Materiality\nSA 330 Response","Ch 3 - Evidence": "SA 500 Evidence\nSA 505 External confirmations\nSA 530 Sampling","Ch 4 - Completion": "SA 560 Subsequent events\nSA 570 Going concern\nSA 700 Reporting","Ch 5 - Audit Committee": "Audit Committee Sec 177\nCorporate Governance LODR","Ch 6 - Liabilities": "Civil Criminal\nProfessional misconduct","Ch 7 - Different Entities": "Government PSU Bank Insurance Non profit","Ch 8 - Investigation": "Investigation vs Audit\nForensic Audit\nDue Diligence",},
-        "DT": {"Ch 1 - Basic Concepts": "536 Sections 23 Chapters 16 Schedules\nPerson Sec 2\nResidential Status 182 days","Ch 2 - Salary Detailed": "Sec 15-17\nAllowances HRA TA\nPerquisites Rent free car ESOP\nStandard 75k","Ch 3 - House Property": "GAV Expected rent\nVacancy GAV Nil\nNAV GAV - Municipal taxes\n30% SD\nInterest 2L self","Ch 4 - PGBP": "44AD 3Cr 8%/6%\n44ADA 75L 50%\n44AE Goods carriage","Ch 5 - Capital Gains New": "LTCG 12.5% without indexation\nSTCG equity 20%\nExemptions 54 54B 54EC 54F","Ch 6 - Other Sources": "Casual income 30%\nFamily pension 1/3 max 15k","Ch 7 - Clubbing Setoff": "Clubbing spouse minor\nSetoff Intra-head Inter-head\nCarry forward 8 years","Ch 8 - Assessment TDS": "Return Sec 139\nTDS 192 Salary 194J 10% 194C 1%/2% 194I 10%\nAdvance tax 15% 45% 75% 100%",},
-        "IDT": {"Ch 1 - GST Overview": "GST Goods Services Tax One Nation One Tax\nDual CGST SGST IGST\nCouncil Finance Minister head","Ch 2 - Supply": "Supply Sec 7 Sale Transfer Barter Exchange\nComposite Mixed supply","Ch 3 - Levy Exemptions": "Levy Sec 9 CGST SGST Sec 5 IGST\nReverse charge Sec 9(3) 9(4)\nExemptions Sec 11","Ch 4 - Place of Supply": "Place Sec 10 Goods movement\nSec 12-13 Services","Ch 5 - Time Value": "Time Sec 14\nValue Sec 15 Transaction value","Ch 6 - ITC": "ITC Sec 16-21\nBlocked credits Sec 17(5)\nReversal Rule 42 43","Ch 7 - Registration": "Threshold 40L goods 20L services 10L special\nComposition Sec 10 1.5Cr","Ch 8 - Returns Payments": "Returns GSTR 1 3B 9\nE-Way Bill 50k\nE-Invoicing 5Cr","Ch 9 - Customs": "Customs Act 1962\nTypes Basic CVD SAD\nValuation Baggage",},
-        "IBS": {"Ch 1 - Introduction": "Strategy Long term plan\nVision Future Mission Purpose","Ch 2 - Levels Types": "Corporate Business Functional\nGrowth Stability Retrenchment\nAnsoff Matrix","Ch 3 - External Analysis": "PESTEL Political Economic Social Technological Ecological Legal\nPorter 5 Forces","Ch 4 - Internal Analysis": "SWOT\nValue Chain\nResource Based View\nCore Competence","Ch 5 - BCG GE Matrix": "BCG Star Cash Cow Question Dog\nGE 9 cell","Ch 6 - Implementation": "Structure Functional Divisional Matrix\nLeadership Styles\nCulture Change Management",},
-    },
-}
-
-# ===== FIXED FORMULA FUNCTIONS - ADDED =====
-def get_formula_level_keyboard():
-    return InlineKeyboardMarkup([
-        [InlineKeyboardButton("Foundation", callback_data="formula_level|Foundation")],
-        [InlineKeyboardButton("Inter", callback_data="formula_level|Inter")],
-        [InlineKeyboardButton("Final", callback_data="formula_level|Final")],
-        [InlineKeyboardButton("⬅ Back", callback_data="back_features")]
-    ])
-
-def get_formula_subject_keyboard(level):
-    subs = list(FORMULA_DB.get(level, {}).keys())
-    kb = [[InlineKeyboardButton(s, callback_data=f"formula_sub|{level}|{s}")] for s in subs]
-    kb.append([InlineKeyboardButton("⬅ Back to Levels", callback_data="formula_level|back")])
-    return InlineKeyboardMarkup(kb)
-
-def get_formula_chapter_keyboard(level, subject):
-    chaps = list(FORMULA_DB.get(level, {}).get(subject, {}).keys())
-    kb = []
-    for i, ch in enumerate(chaps):
-        kb.append([InlineKeyboardButton(ch, callback_data=f"formula_ch|{level}|{subject}|{i}")])
-    kb.append([InlineKeyboardButton("⬅ Back to Subjects", callback_data=f"formula_level|{level}")])
-    return InlineKeyboardMarkup(kb)
-
-def get_formula_sheets(level):
-    return f"{level} Formulas - Select Subject"
-# ===== END FIX =====
-
-def get_timetable_keyboard():
-    return InlineKeyboardMarkup([
-        [InlineKeyboardButton("🔥 6 Hours - Beginner", callback_data="tt_6")],
-        [InlineKeyboardButton("⚡ 8 Hours - Serious", callback_data="tt_8")],
-        [InlineKeyboardButton("🚀 10 Hours - Ranker", callback_data="tt_10")],
-        [InlineKeyboardButton("💀 12 Hours - Topper", callback_data="tt_12")],
-        [InlineKeyboardButton("📝 Custom - Custom Build", callback_data="tt_custom")],
-        [InlineKeyboardButton("⬅ Back", callback_data="back_features")]
-    ])
-
-def generate_timetable(level, hours, name):
-    timetables = {
-        "Foundation": {6: "🌅 6-8 AM: Accounting\n☀ 10-11 AM: Law\n🌆 4-6 PM: QT\n🌙 8-9 PM: Economics",8: "🌅 5:30-8 AM: Accounting\n☀ 10-12 PM: Law\n🌆 3-5 PM: QT\n🌙 8-10 PM: Economics",10: "🌅 5-8 AM: Accounting\n☀ 9:30-12 PM: Law\n🌆 2-5 PM: QT\n🌙 7-10 PM: Economics",12: "🌅 5-8:30 AM: Accounting\n☀ 9-12 PM: Law\n🌆 2-5:30 PM: QT\n🌙 7-11 PM: Economics"},
-        "Inter": {6: "🌅 6-8 AM: Adv Acc\n☀ 10-12 PM: Tax\n🌙 8-10 PM: Audit",8: "🌅 5:30-8 AM: Adv Acc\n☀ 10-12:30 PM: Tax\n🌆 3-5 PM: Law + Costing\n🌙 8-10 PM: FM-SM + Audit",10: "🌅 5-8 AM: Adv Acc\n☀ 9:30-12:30 PM: Tax\n🌆 2:30-5 PM: Law + Costing\n🌙 7-10 PM: Audit + FM-SM",12: "🌅 5-8:30 AM: Adv Acc\n☀ 9-12:30 PM: Tax\n🌆 1:30-5 PM: Law + Costing + Audit\n🌙 6:30-11 PM: FM-SM + Revision"},
-        "Final": {6: "🌅 6-8 AM: FR\n☀ 10-12 PM: AFM\n🌙 8-10 PM: Audit",8: "🌅 5:30-8 AM: FR\n☀ 10-12:30 PM: AFM\n🌆 3-5 PM: DT + IDT\n🌙 8-10 PM: IBS + Audit",10: "🌅 5-8 AM: FR\n☀ 9:30-12:30 PM: AFM\n🌆 2:30-5 PM: DT + IDT\n🌙 7-10 PM: IBS + Audit",12: "🌅 5-8:30 AM: FR + AFM\n☀ 9-12:30 PM: DT + IDT\n🌆 1:30-5 PM: Audit + IBS\n🌙 6:30-11 PM: Full Revision"}
-    }
-    tt_text = timetables.get(level, timetables["Inter"]).get(hours, timetables["Inter"][8])
-    return f"📅 Your {hours} Hours Time Table - {level} 🔥\n━━━━━━━━━━━━━━━━━━━━\n👤 {name} | 🎯 Target: {hours} hrs/day\n━━━━━━━━━━━━━━━━━━━━\n{tt_text}\n━━━━━━━━━━━━━━━━━━━━\n💪 Let's crack CA! You got this {name}! 🚀✨"
-
-def get_level_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton(l, callback_data=f"level_{l}")] for l in LEVELS])
-
-def get_main_menu():
-    kb = [[InlineKeyboardButton(f, callback_data=f"feat_{f}")] for f in FEATURES_18]
-    kb.append([InlineKeyboardButton("⬅ Change Level", callback_data="change_level")])
-    return InlineKeyboardMarkup(kb)
-
-def get_subject_keyboard(level):
-    subs = SUBJECTS.get(level, [])
-    kb = [[InlineKeyboardButton(s, callback_data=f"sub_{s}")] for s in subs]
-    kb.append([InlineKeyboardButton("⬅ Back", callback_data="back_features")])
-    return InlineKeyboardMarkup(kb)
 
 def update_streak(uid):
     today = date.today()
@@ -416,47 +204,49 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     streak = update_streak(uid)
     global_leaderboard[uid] = global_leaderboard.get(uid, {"name": name, "score": 0})
     global_leaderboard[uid]["name"] = name
-    welcome_text = f"🎉✨ Welcome {name}! ✨🎉\n\n📚 Welcome to CA Helping Hand 📚\n👨🏫 Created by Mr. Rakesh Sharma 💙\n🚀 Your CA Success Journey Starts Here! 🚀\n\n🔥 Streak: {streak} {'day' if streak==1 else 'days'} studied in a row! Keep it up! 💪🌟\n\n👇 Select your Level: 👇"
-    contact_kb = InlineKeyboardMarkup([
-        [InlineKeyboardButton("📩 Contact Rakesh Sharma", url="https://www.instagram.com/rakeshsharma_100")],
-        [InlineKeyboardButton("Foundation", callback_data="level_Foundation")],
-        [InlineKeyboardButton("Inter", callback_data="level_Inter")],
-        [InlineKeyboardButton("Final", callback_data="level_Final")],
-    ])
     track_user_for_stats(update.effective_user)
+    welcome_text = f"🎉✨ Welcome {name}! ✨🎉\n\n📚 Welcome to CA Helping Hand 📚\n👨🏫 Created by Mr. Rakesh Sharma 💙\n🚀 Your CA Success Journey Starts Here! 🚀\n\n🔥 Streak: {streak} {'day' if streak==1 else 'days'} studied in a row! Keep it up! 💪🌟\n\n👇 Select your Level: 👇"
+    contact_kb = InlineKeyboardMarkup([[InlineKeyboardButton("📩 Contact Rakesh Sharma", url="https://www.instagram.com/rakeshsharma_100")],[InlineKeyboardButton("Foundation", callback_data="level_Foundation")],[InlineKeyboardButton("Inter", callback_data="level_Inter")],[InlineKeyboardButton("Final", callback_data="level_Final")],])
     await update.message.reply_text(welcome_text, reply_markup=contact_kb)
 
 async def stats_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    track_user_for_stats(update.effective_user)
-    uid = update.effective_user.id
-    if ADMIN_ID != 0 and uid != ADMIN_ID:
-        await update.message.reply_text("⛔ You are not authorized! Only admin can view stats.")
-        return
-    total = len(all_users)
-    total_q = total_quizzes_started
-    msg = f"📊 *My CA Buddy - Bot Stats*\n\n👥 Total Users: {total}\n📝 Total Quizzes Started: {total_q}\n📅 Last 24H: {total} users\n\n"
-    if total > 0:
-        msg += "👤 Recent Users:\n"
-        for u_id, info in list(all_users.items())[-10:]:
-            uname = f"@{info['username']}" if info['username'] else info['name']
-            msg += f"• {uname} - {info['last_seen']}\n"
-    msg += f"\n🔗 Bot: @ca_withrakesh_bot\n🤖 My CA Buddy\n👨‍💻 By Mr. Rakesh Sharma"
-    await update.message.reply_text(msg, parse_mode="Markdown")
+    try:
+        track_user_for_stats(update.effective_user)
+        uid = update.effective_user.id
+        if ADMIN_ID != 0 and uid != ADMIN_ID:
+            await update.message.reply_text("⛔ You are not authorized! Only admin can view stats.")
+            return
+        total = len(all_users)
+        total_q = total_quizzes_started
+        msg = f"📊 My CA Buddy - Bot Stats\n\nTotal Users: {total}\nTotal Quizzes Started: {total_q}\nLast 24H: {total} users\n\n"
+        if total > 0:
+            msg += "Recent Users:\n"
+            for u_id, info in list(all_users.items())[-10:]:
+                uname = f"@{info['username']}" if info['username'] else info['name']
+                uname = str(uname).replace("_", " ")
+                msg += f"• {uname} - {info['last_seen']}\n"
+        msg += f"\nBot: @ca_withrakesh_bot\nMy CA Buddy\nBy Mr. Rakesh Sharma"
+        await update.message.reply_text(msg)
+    except Exception as e:
+        await update.message.reply_text(f"Stats error: {e}")
 
 async def users_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    track_user_for_stats(update.effective_user)
-    uid = update.effective_user.id
-    if ADMIN_ID != 0 and uid != ADMIN_ID:
-        await update.message.reply_text("⛔ Only admin can view this!")
-        return
-    if not all_users:
-        await update.message.reply_text("No users yet!")
-        return
-    msg = f"👥 Total {len(all_users)} Users:\n\n"
-    for u_id, info in list(all_users.items())[:20]:
-        uname = f"@{info['username']}" if info['username'] else "No username"
-        msg += f"{info['name']} ({uname}) - {info['last_seen']}\n"
-    await update.message.reply_text(msg)
+    try:
+        track_user_for_stats(update.effective_user)
+        uid = update.effective_user.id
+        if ADMIN_ID != 0 and uid != ADMIN_ID:
+            await update.message.reply_text("⛔ Only admin can view this!")
+            return
+        if not all_users:
+            await update.message.reply_text("No users yet!")
+            return
+        msg = f"Total {len(all_users)} Users:\n\n"
+        for u_id, info in list(all_users.items())[:20]:
+            uname = f"@{info['username']}" if info['username'] else "No username"
+            msg += f"{info['name']} ({uname}) - {info['last_seen']}\n"
+        await update.message.reply_text(msg)
+    except Exception as e:
+        await update.message.reply_text(f"Error: {e}")
 
 async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
@@ -487,7 +277,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif data.startswith("tt_start_"):
         hours = data.split("_")[2]
         user_data[uid]["timetable_hours"] = hours
-        await query.message.reply_text(f"🔥 {hours} Hours Challenge Started! 💪\n\n✅ {name}, aaj ka target set!\n⏰ Reminder: Har ghante update dunga!\n📊 Evening report dekhna - View Report pe!\n\n🚀 Let's go {name}! All the best! 🌟", reply_markup=get_main_menu())
+        await query.message.reply_text(f"🔥 {hours} Hours Challenge Started! 💪\n\n✅ {name}, today's target set!\n⏰ Reminder: Update every hour!\n📊 Check report in evening - View Report!\n\n🚀 Let's go {name}! All the best! 🌟", reply_markup=get_main_menu())
     elif data.startswith("growth_"):
         period = data.split("_")[1]
         report = generate_growth_report(uid, period, name)
@@ -503,7 +293,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await query.message.reply_text(f"📚 {sub} - {new_pct}% Complete! {'🎉 Completed!' if new_pct==100 else 'Keep going! 💪'}", reply_markup=get_syllabus_keyboard(user_data[uid].get("level","Inter")))
     elif data.startswith("rev_"):
         typ = data.split("_")[1]
-        await query.message.reply_text(f"🔁 {typ} Revision Plan:\n• Wrong Qs revise karo\n• Flashcards dekho\n• Formula Sheets revise\n✅ Done!", reply_markup=get_main_menu())
+        await query.message.reply_text(f"🔁 {typ} Revision Plan:\n• Wrong Qs revise\n• Flashcards\n• Formula Sheets revise\n✅ Done!", reply_markup=get_main_menu())
     elif data.startswith("target_"):
         if "set" in data:
             user_data[uid]["daily_target"] = 50
@@ -513,17 +303,17 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await query.message.reply_text(f"📊 Target Progress: {attempted}/50 Qs today ({attempted*2}%)", reply_markup=get_main_menu())
     elif data.startswith("pomo_"):
         if "25" in data:
-            await query.message.reply_text(f"⏱ Pomodoro 25 min Started {name}! 🎯\nFocus karo - Phone side me! 📵\n25 min baad break!", reply_markup=get_main_menu())
+            await query.message.reply_text(f"⏱ Pomodoro 25 min Started {name}! 🎯\nFocus - Phone aside! 📵\nBreak after 25 min!", reply_markup=get_main_menu())
         elif "50" in data:
             await query.message.reply_text(f"⏱ Deep Focus 50 min Started! 🚀\nRanker mode ON!", reply_markup=get_main_menu())
         else:
             await query.message.reply_text(f"📊 Pomodoro Stats: {user_data[uid].get('attempted',0)//25} sessions completed!", reply_markup=get_main_menu())
     elif data.startswith("mock_"):
-        await query.message.reply_text(f"📝 Mock Test Started! Real exam jaisa - 100 Qs, 2 hrs! Best of luck {name}! 🚀", reply_markup=get_main_menu())
+        await query.message.reply_text(f"📝 Mock Test Started! Real exam - 100 Qs, 2 hrs! Best of luck {name}! 🚀", reply_markup=get_main_menu())
     elif data.startswith("pyq_"):
-        await query.message.reply_text(f"📜 PYQ {data} - Download link: ICAI official site pe available hai! Practice karo!", reply_markup=get_main_menu())
+        await query.message.reply_text(f"📜 PYQ {data} - Download link: ICAI official site available! Practice!", reply_markup=get_main_menu())
     elif data.startswith("imp_"):
-        await query.message.reply_text(f"❓ Important Qs - Top 50 most asked Qs from {user_data[uid].get('level','Inter')} - Quiz me practice karo!", reply_markup=get_main_menu())
+        await query.message.reply_text(f"❓ Important Qs - Top 50 most asked Qs from {user_data[uid].get('level','Inter')} - Practice in Quiz!", reply_markup=get_main_menu())
     elif data.startswith("flash_"):
         if "start" in data:
             await query.message.reply_text(f"🧠 Flashcards:\nQ: What is Accounting Eq?\nA: A=L+C\n\nSwipe Next!", reply_markup=get_flashcard_keyboard())
@@ -541,22 +331,22 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await query.message.reply_text(f"📅 ICAI Exam: May 2026 - Forms Jan, Nov 2026 - Forms July", reply_markup=get_main_menu())
     elif data.startswith("doubt_"):
         if "ask" in data:
-            await query.message.reply_text(f"❓ Doubt pucho {name}: Type your doubt - Admin will reply! Ya Instagram pe DM karo 📩 @rakeshsharma_100", reply_markup=get_main_menu())
+            await query.message.reply_text(f"❓ Doubt: Type your doubt - Admin will reply! Or DM on Instagram 📩 @rakeshsharma_100", reply_markup=get_main_menu())
         else:
             await query.message.reply_text(f"📚 No doubts yet!", reply_markup=get_main_menu())
     elif data.startswith("rem_"):
-        await query.message.reply_text(f"⏰ Reminder Set {name}! Daily 6 AM pe notification aayega! 🔔", reply_markup=get_main_menu())
+        await query.message.reply_text(f"⏰ Reminder Set {name}! Daily 6 AM notification! 🔔", reply_markup=get_main_menu())
     elif data.startswith("formula_level|"):
         if "back" in data:
             await query.message.reply_text(f"📄 Formula Sheets - Select Level {name}:", reply_markup=get_formula_level_keyboard())
         else:
             level = data.split("|")[1]
-            await query.message.reply_text(f"📄 {level} - Select Subject 📚\n\n👇 Choose subject {name}:", reply_markup=get_formula_subject_keyboard(level))
+            await query.message.reply_text(f"📄 {level} - Select Subject 📚\n\nChoose subject {name}:", reply_markup=get_formula_subject_keyboard(level))
     elif data.startswith("formula_sub|"):
         parts = data.split("|")
         level = parts[1] if len(parts)>1 else "Inter"
         subject = parts[2] if len(parts)>2 else ""
-        await query.message.reply_text(f"📄 {level} - {subject} - Select Chapter 📑\n\n👇 Choose chapter:", reply_markup=get_formula_chapter_keyboard(level, subject))
+        await query.message.reply_text(f"📄 {level} - {subject} - Select Chapter 📑\n\nChoose chapter:", reply_markup=get_formula_chapter_keyboard(level, subject))
     elif data.startswith("formula_ch|"):
         try:
             parts = data.split("|")
@@ -568,23 +358,9 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             if idx < len(chapters):
                 ch_name = chapters[idx]
                 ch_formulas = formulas[idx]
-                # Page-like formatted formula sheet - Full English
-                page_text = (
-                    f"📄 FORMULA SHEET\n"
-                    f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-                    f"📚 Level: {level}\n"
-                    f"📖 Subject: {subject}\n"
-                    f"📑 Chapter: {ch_name}\n"
-                    f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
-                    f"{ch_formulas}\n\n"
-                    f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-                    f"💡 Tip: Take screenshot & revise daily!\n"
-                    f"📸 Save this page for quick revision\n"
-                    f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-                )
-                text = page_text
+                page_text = f"📄 FORMULA SHEET\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📚 Level: {level}\n📖 Subject: {subject}\n📑 Chapter: {ch_name}\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n{ch_formulas}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n💡 Tip: Take screenshot & revise daily!\n📸 Save this page for quick revision\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
                 kb = [[InlineKeyboardButton("⬅ Back to Chapters", callback_data=f"formula_sub|{level}|{subject}")],[InlineKeyboardButton("📚 Other Subjects", callback_data=f"formula_level|{level}")],[InlineKeyboardButton("🏠 Main Menu", callback_data="back_features")]]
-                await query.message.reply_text(text, reply_markup=InlineKeyboardMarkup(kb))
+                await query.message.reply_text(page_text, reply_markup=InlineKeyboardMarkup(kb))
         except Exception as e:
             await query.message.reply_text(f"Error loading formulas: {e}", reply_markup=get_main_menu())
     elif data == "change_level":
@@ -607,9 +383,9 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 text += "━━━━━━━━━━━━━━\nKeep grinding! 💪📚"
             await query.message.reply_text(text, reply_markup=get_main_menu())
         elif "Time Table" in feat or "Time" in feat:
-            await query.message.reply_text(f"📅 Time Table - {level} 🕐\n\n👇 Select your daily study hours {name}:", reply_markup=get_timetable_keyboard())
+            await query.message.reply_text(f"📅 Time Table - {level} 🕐\n\nSelect your daily study hours {name}:", reply_markup=get_timetable_keyboard())
         elif "Study Growth" in feat or "Growth" in feat:
-            await query.message.reply_text(f"📈 Study Growth - {level} 🚀\n\n👇 Dekho tum kitna grow kiye {name}:", reply_markup=get_growth_keyboard())
+            await query.message.reply_text(f"📈 Study Growth - {level} 🚀\n\nSee your growth {name}:", reply_markup=get_growth_keyboard())
         elif "Syllabus Tracker" in feat or "Syllabus" in feat:
             await query.message.reply_text(f"📚 Syllabus Tracker - {level}\n\nTap to update %:", reply_markup=get_syllabus_keyboard(level))
         elif "Revision Planner" in feat or "Revision" in feat:
@@ -619,9 +395,9 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         elif "Pomodoro Timer" in feat or "Pomodoro" in feat:
             await query.message.reply_text(f"⏱ Pomodoro Timer - Focus Mode 🎯\n\n25 min study + 5 min break = Best for CA!", reply_markup=get_pomodoro_keyboard())
         elif "Formula Sheets" in feat or "Formula" in feat:
-            await query.message.reply_text(f"📄 Formula Sheets - Select Level 📚\n\nLevel chuno {name}:", reply_markup=get_formula_level_keyboard())
+            await query.message.reply_text(f"📄 Formula Sheets - Select Level 📚\n\nChoose level {name}:", reply_markup=get_formula_level_keyboard())
         elif "Mock Test" in feat or "Mock" in feat:
-            await query.message.reply_text(f"📝 Mock Test - {level}\n\nReal exam jaisa test:", reply_markup=get_mock_test_keyboard(level))
+            await query.message.reply_text(f"📝 Mock Test - {level}\n\nReal exam test:", reply_markup=get_mock_test_keyboard(level))
         elif "PYQ Papers" in feat or "PYQ" in feat:
             await query.message.reply_text(f"📜 PYQ Papers - {level}\n\nPrevious Year Questions:", reply_markup=get_pyq_keyboard(level))
         elif "Important Ques" in feat or "Important" in feat:
@@ -642,7 +418,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         elif "ICAI Updates" in feat or "ICAI" in feat or "Updates" in feat:
             await query.message.reply_text(f"🔔 ICAI Updates\n\nLatest info:", reply_markup=get_icai_keyboard())
         elif "Doubt Section" in feat or "Doubt" in feat:
-            await query.message.reply_text(f"❓ Doubt Section - {name}\n\nPucho jo doubt hai:", reply_markup=get_doubt_keyboard())
+            await query.message.reply_text(f"❓ Doubt Section - {name}\n\nAsk your doubt:", reply_markup=get_doubt_keyboard())
         elif "Reminder" in feat or "Remind" in feat:
             await query.message.reply_text(f"⏰ Reminder - {name}\n\nSet reminders:", reply_markup=get_reminder_keyboard())
         else:
@@ -736,5 +512,5 @@ if __name__ == "__main__":
     app.add_handler(CommandHandler("stats", stats_command))
     app.add_handler(CommandHandler("users", users_command))
     app.add_handler(CallbackQueryHandler(button_handler))
-    print("100% Audited bot started - All levels fixed")
+    print("100% Audited bot started - All levels fixed - Stats fixed")
     app.run_polling(drop_pending_updates=True)
