@@ -8,7 +8,7 @@ import datetime
 from datetime import date
 from flask import Flask
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
-from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes, MessageHandler, filters
+from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes
 
 TOKEN = os.getenv("TOKEN")
 ADMIN_ID = int(os.getenv("ADMIN_ID", "0"))
@@ -261,63 +261,7 @@ def get_icai_keyboard():
 def get_doubt_keyboard():
     return InlineKeyboardMarkup([[InlineKeyboardButton("Ask Doubt", callback_data="doubt_ask")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_reminder_keyboard():
-    kb = [
-        [InlineKeyboardButton("🌅 Morning Study - 6:00 AM", callback_data="rem_set|06:00|Morning Study")],
-        [InlineKeyboardButton("☀️ Afternoon Study - 2:00 PM", callback_data="rem_set|14:00|Afternoon Study")],
-        [InlineKeyboardButton("🌙 Evening Study - 8:00 PM", callback_data="rem_set|20:00|Evening Study")],
-        [InlineKeyboardButton("📝 Daily Quiz - 7:00 AM", callback_data="rem_set|07:00|Daily Quiz")],
-        [InlineKeyboardButton("⏰ Custom Reminder", callback_data="rem_custom")],
-        [InlineKeyboardButton("📋 My Reminders", callback_data="rem_my")],
-        [InlineKeyboardButton("❌ Clear All", callback_data="rem_clear")],
-        [InlineKeyboardButton("🔙 Back", callback_data="back_features")]
-    ]
-    return InlineKeyboardMarkup(kb)
-
-def get_reminder_set_success_keyboard():
-    return InlineKeyboardMarkup([
-        [InlineKeyboardButton("📋 My Reminders", callback_data="rem_my")],
-        [InlineKeyboardButton("🔙 Back to Reminders", callback_data="rem_back")],
-        [InlineKeyboardButton("🏠 Main Menu", callback_data="back_features")]
-    ])
-
-async def send_reminder_alarm(context: ContextTypes.DEFAULT_TYPE):
-    job = context.job
-    uid = job.data['uid']
-    label = job.data['label']
-    try:
-        await context.bot.send_message(
-            chat_id=uid,
-            text=f"⏰🔔 REMINDER ALARM! 🔔⏰\n\n📚 {label}\n\n🔥 Time to Study! Let's crack CA! 💪🚀\n\n👉 /start to open My CA Buddy"
-        )
-    except Exception as e:
-        print(f"Failed to send reminder to {uid}: {e}")
-
-def schedule_user_reminder(application, uid, time_str, label):
-    """Schedule daily reminder at time_str HH:MM"""
-    try:
-        h, m = map(int, time_str.split(':'))
-        # Remove old jobs for this uid+label
-        try:
-            if application.job_queue:
-                current_jobs = application.job_queue.get_jobs_by_name(f"rem_{uid}_{label}")
-                for job in current_jobs:
-                    job.schedule_removal()
-        except:
-            pass
-        
-        # Schedule daily
-        if application.job_queue:
-            application.job_queue.run_daily(
-                send_reminder_alarm,
-                time=datetime.time(hour=h, minute=m),
-                data={'uid': uid, 'label': label},
-                name=f"rem_{uid}_{label}"
-            )
-        return True
-    except Exception as e:
-        print(f"Schedule error: {e}")
-        return False
-
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Set Daily", callback_data="rem_daily")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def update_streak(uid):
     today = date.today()
     d = user_data.get(uid, {})
@@ -334,65 +278,6 @@ def update_streak(uid):
     user_data[uid]["last_date"] = today
     user_data[uid]["streak"] = streak
     return streak
-
-async def handle_custom_reminder_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    txt = update.message.text.strip()
-    # Check if looks like time format or awaiting flag is set
-    is_time_format = False
-    try:
-        first = txt.split(" ",1)[0]
-        if ":" in first:
-            h_str, m_str = first.split(":")
-            int(h_str); int(m_str)
-            is_time_format = True
-    except:
-        pass
-    
-    if context.user_data.get("awaiting_reminder") or is_time_format:
-        # If not awaiting but looks like time, still try to set
-        if not is_time_format and context.user_data.get("awaiting_reminder"):
-            # User sent something that is not time format while awaiting
-            await update.message.reply_text(
-                f"❌ Invalid format! Use HH:MM Message\nExample: 06:30 Morning Revision\nYou sent: {txt}",
-                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🔙 Back", callback_data="rem_back")]])
-            )
-            return
-        try:
-            parts = txt.split(" ", 1)
-            time_str = parts[0]
-            label = parts[1] if len(parts)>1 else "Study Reminder"
-            # Validate time HH:MM
-            if ":" not in time_str:
-                raise ValueError("Use HH:MM format")
-            h, m = map(int, time_str.split(":"))
-            if not (0 <= h <= 23 and 0 <= m <= 59):
-                raise ValueError("Hour 0-23, Minute 0-59")
-            # Normalize time
-            time_str = f"{h:02d}:{m:02d}"
-            uid = update.effective_user.id
-            if uid not in user_data:
-                user_data[uid] = {"score": 0, "attempted": 0, "correct": 0, "wrong": 0, "streak": 0, "last_date": None}
-            if "reminders" not in user_data[uid]:
-                user_data[uid]["reminders"] = []
-            user_data[uid]["reminders"].append({"time": time_str, "label": label, "active": True})
-            try:
-                schedule_user_reminder(context.application, uid, time_str, label)
-            except Exception as se:
-                print(f"Schedule error in custom: {se}")
-            context.user_data["awaiting_reminder"] = False
-            await update.message.reply_text(
-                f"✅ CUSTOM REMINDER SET! 🔔\n\n⏰ Time: {time_str}\n📚 For: {label}\n\n🔔 Daily alarm active! 🚀\n\n⏰ At {time_str} you will get alarm! 🔔",
-                reply_markup=get_reminder_set_success_keyboard()
-            )
-            print(f"Custom reminder set for {uid} at {time_str} - {label}")
-        except Exception as e:
-            await update.message.reply_text(
-                f"❌ Invalid format! Use HH:MM Message\nExample: 06:30 Morning Revision\nError: {e}",
-                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🔙 Back", callback_data="rem_back")]])
-            )
-            print(f"Custom reminder error: {e} for text {txt}")
-        return
-    return
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     uid = update.effective_user.id
@@ -984,70 +869,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             pct = (correct/attempted*100) if attempted>0 else 0
             report = f"Full Report - {name} Attempted: {attempted} Correct: {correct} Accuracy: {pct:.1f}% Points: {global_leaderboard.get(uid, {}).get('score',0)}"
             await query.message.reply_text(report, reply_markup=get_main_menu())
-        elif "Reminder" in feat:
-            await query.message.reply_text(
-                f"⏰ REMINDER SETUP - {name} ⏰\n\nSelect a reminder to set alarm!\nAt that time bot will send you alarm notification! 🔔\n\n👇 Choose:",
-                reply_markup=get_reminder_keyboard()
-            )
         else:
-            await query.message.reply_text(f"{feat} - Coming Soon! 🚀\nAdmin will add soon!", reply_markup=get_main_menu())
-    elif data.startswith("rem_set|"):
-        # Set reminder with time|label
-        try:
-            _, time_str, label = data.split("|")
-            if uid not in user_data:
-                user_data[uid] = {"score": 0, "attempted": 0, "correct": 0, "wrong": 0, "streak": 0, "last_date": None}
-            if "reminders" not in user_data[uid]:
-                user_data[uid]["reminders"] = []
-            # Add to list
-            user_data[uid]["reminders"].append({"time": time_str, "label": label, "active": True})
-            # Schedule it
-            try:
-                schedule_user_reminder(context.application, uid, time_str, label)
-            except:
-                pass
-            await query.message.reply_text(
-                f"✅ REMINDER SET! 🔔\n\n⏰ Time: {time_str}\n📚 For: {label}\n\n🔔 Daily alarm set! Bot will send you notification daily at {time_str}!\n\n💪 Stay consistent! 🚀",
-                reply_markup=get_reminder_set_success_keyboard()
-            )
-        except Exception as e:
-            await query.message.reply_text(f"❌ Failed to set reminder: {e}", reply_markup=get_reminder_keyboard())
-
-    elif data == "rem_custom":
-        context.user_data["awaiting_reminder"] = True
-        await query.message.reply_text(
-            "⏰ CUSTOM REMINDER ⏰\n\nSend time in format:\n`HH:MM Your Message`\n\nExample:\n`06:30 Morning Revision`\n`21:00 Tax Revision`\n\n👇 Send now:",
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🔙 Back", callback_data="rem_back")]])
-        )
-
-    elif data == "rem_my":
-        rems = user_data.get(uid, {}).get("reminders", [])
-        if not rems:
-            txt = "📋 No reminders set yet!\n\nSet a reminder from below:"
-            await query.message.reply_text(txt, reply_markup=get_reminder_keyboard())
-        else:
-            txt = f"📋 YOUR REMINDERS - {name} ({len(rems)})\n━━━━━━━━━━━━━━\n"
-            for i, r in enumerate(rems, 1):
-                txt += f"{i}. ⏰ {r['time']} - {r['label']}\n"
-            txt += "\n🔔 Daily alarms active! 🚀"
-            await query.message.reply_text(txt, reply_markup=get_reminder_keyboard())
-
-    elif data == "rem_clear":
-        if uid in user_data and "reminders" in user_data[uid]:
-            user_data[uid]["reminders"] = []
-        # Clear jobs
-        try:
-            if context.application.job_queue:
-                for job in context.application.job_queue.jobs():
-                    if job.name and job.name.startswith(f"rem_{uid}_"):
-                        job.schedule_removal()
-        except:
-            pass
-        await query.message.reply_text("🗑️ All reminders cleared! ✅", reply_markup=get_reminder_keyboard())
-
-    elif data == "rem_back":
-        await query.message.reply_text("⏰ REMINDER SETUP\n\nSelect a reminder:", reply_markup=get_reminder_keyboard())
-
+            await query.message.reply_text(f"{feat} - Coming Soon!", reply_markup=get_main_menu())
     elif data == "back_features":
         await query.message.reply_text("Select Feature:", reply_markup=get_main_menu())
     elif data.startswith("sub_"):
@@ -1169,7 +992,6 @@ if __name__ == "__main__":
     app.add_handler(CommandHandler("checkpremium", checkpremium_command))
     app.add_handler(CommandHandler("myid", myid_command))
     app.add_handler(CommandHandler("getid", getid_command))
-    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_custom_reminder_text), group=0)
     app.add_handler(CallbackQueryHandler(button_handler))
     scheduler_thread = threading.Thread(target=schedule_daily_goodmorning, args=(app,), daemon=True)
     scheduler_thread.start()
