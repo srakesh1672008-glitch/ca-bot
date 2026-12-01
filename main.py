@@ -955,8 +955,50 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             txt = f"📚 {note['subject']} - {note['title']}\n━━━━━━━━━━━━━━\n{note['content']}\n━━━━━━━━━━━━━━\n💡 Tip: {note['tip']}\n📅 {note['date']}"
             current_level = user_data.get(uid, {}).get("level", None)
             await query.message.reply_text(txt, reply_markup=get_notes_keyboard(current_level))
+    elif data == "icai_latest":
+        await query.message.reply_text(
+            f"🔔 LATEST ICAI NOTIFICATIONS 🔔\n━━━━━━━━━━━━━━\n📅 Latest Updates:\n• CA Final Nov 2024 Results Declared!\n• Foundation June 2025 Registration Open\n• Inter Audit New Amendments\n• ICAI BOS New Study Material Released\n\n💡 Check icai.org for official updates!\n🔗 https://www.icai.org",
+            reply_markup=get_icai_keyboard()
+        )
+    elif data == "icai_dates":
+        await query.message.reply_text(
+            f"📅 ICAI EXAM DATES 📅\n━━━━━━━━━━━━━━\n• Foundation: June 2025\n• Inter: May 2025\n• Final: May 2025\n• Results: Expected July 2025\n\n⏰ Prepare well! 🔥",
+            reply_markup=get_icai_keyboard()
+        )
+    elif data == "flash_start":
+        # Start flashcards - show first flashcard
+        flash_q = "What is Accounting Equation?"
+        flash_a = "Assets = Liabilities + Capital"
+        kb = [[InlineKeyboardButton("Show Answer", callback_data="flash_answer")],[InlineKeyboardButton("Next", callback_data="flash_next")],[InlineKeyboardButton("Back", callback_data="back_features")]]
+        await query.message.reply_text(f"🧠 FLASHCARD 1\n━━━━━━━━━━━━━━\nQ: {flash_q}\n\nTap Show Answer!", reply_markup=InlineKeyboardMarkup(kb))
+    elif data == "flash_answer":
+        await query.message.reply_text(f"🧠 ANSWER:\nAssets = Liabilities + Capital\n\n💡 Tip: Assets = What company owns!", reply_markup=get_flashcard_keyboard())
+    elif data == "flash_next":
+        await query.message.reply_text(f"🧠 FLASHCARD 2\n━━━━━━━━━━━━━━\nQ: What is GAAP?\nA: Generally Accepted Accounting Principles", reply_markup=get_flashcard_keyboard())
+    elif data == "flash_add":
+        await query.message.reply_text(f"➕ Add Flashcard - Coming Soon! Use /addnote to add notes for now! 📚", reply_markup=get_main_menu())
+    elif data == "doubt_ask":
+        await query.message.reply_text(
+            f"❓ ASK YOUR DOUBT ❓\n━━━━━━━━━━━━━━\n📝 Type your doubt here and send!\n👨‍🏫 Mr. Rakesh Sharma will reply!\n\nExample: Sir, What is difference between Provision and Reserve?",
+            reply_markup=get_doubt_keyboard()
+        )
+    elif data == "doubt_my":
+        await query.message.reply_text(
+            f"📚 MY DOUBTS - {name}\n━━━━━━━━━━━━━━\nNo doubts asked yet!\n❓ Ask your first doubt from Ask Doubt button! 🚀",
+            reply_markup=get_doubt_keyboard()
+        )
+    elif data == "imp_50":
+        await query.message.reply_text(f"❓ IMPORTANT QUESTIONS - {level}\n━━━━━━━━━━━━━━\n📚 Top 50 Most Asked Questions:\n1. Accounting Equation\n2. Golden Rules\n3. Bank Reconciliation\n4. Depreciation Methods\n5. Trial Balance\n\n💡 Full list in Notes Vault! 📓", reply_markup=get_main_menu())
+    elif data == "notes_view":
+        await query.message.reply_text(f"📓 NOTES VAULT - {level}\nSelect subject to view notes:", reply_markup=get_notes_keyboard(level))
+    elif data == "notes_add":
+        await query.message.reply_text(f"➕ Add Note - Use /addnote command!\nFormat: /addnote Subject | Title | Content | Tip", reply_markup=get_main_menu())
+    elif data == "mock_start":
+        await query.message.reply_text(f"📝 MOCK TEST - {level}\n━━━━━━━━━━━━━━\n📝 Starting Mock Test! 10 Questions, 20 mins!\nReady? Let's go! 🚀", reply_markup=get_subject_keyboard(level))
+    elif data == "pyq_view":
+        await query.message.reply_text(f"📜 PYQ PAPERS - {level}\n━━━━━━━━━━━━━━\n📚 Previous Year Questions:\n• 2024 Papers Available\n• 2023 Papers Available\n• Chapter-wise PYQ\n\nCheck Notes Vault for PYQ! 📓", reply_markup=get_main_menu())
     else:
-        await query.message.reply_text(f"{data} - Coming Soon!", reply_markup=get_main_menu())
+        await query.message.reply_text(f"{data} - Coming Soon! Admin will add soon! 🚀", reply_markup=get_main_menu())
 
 def run_flask():
     port = int(os.environ.get("PORT", 10000))
