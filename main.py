@@ -329,7 +329,8 @@ def get_syllabus_keyboard(level):
     kb.append([InlineKeyboardButton("⬅️ Back", callback_data="back_features")])
     return InlineKeyboardMarkup(kb)
 
-def get_formula_sheets(level):
+#OLD_REMOVED
+def get_formula_sheets_old(level):
     formulas = {
         "Foundation": "📄 Accounting: A=L+C, CA/CL, GP=Sales-COGS\n📄 QT: Mean=Sum/n, SD=√Variance, Range=Max-Min",
         "Inter": "📄 Adv Acc: Buyback 25% limit, Bonus from Free Reserves\n📄 Tax: 0-4L 0%, 4-8L 5%, 8-12L 10%, 12-16L 15%, 16-20L 20%, 20-24L 25%, 24L+ 30%\n📄 Costing: EOQ=√(2DS/H), P/V=Cont/Sales, BEP=Fixed/Cont\n📄 FM: WACC, CAPM=Rf+Beta(Rm-Rf)",
@@ -655,6 +656,58 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     elif data.startswith("rem_"):
         await query.message.reply_text(f"⏰ Reminder Set {name}! Daily 6 AM pe notification aayega! 🔔", reply_markup=get_main_menu())
+
+
+
+    elif data.startswith("formula_level_"):
+        if "back" in data:
+            await query.message.reply_text(f"📄 Formula Sheets - Select Level {name}:", reply_markup=get_formula_level_keyboard())
+        else:
+            level = data.split("formula_level_")[1]
+            await query.message.reply_text(f"📄 {level} - Select Subject 📚\n\n👇 Subject chuno {name}:", reply_markup=get_formula_subject_keyboard(level))
+
+    elif data.startswith("formula_sub_"):
+        # formula_sub_Inter_Adv Acc
+        parts = data.replace("formula_sub_", "").split("_", 1)
+        level = parts[0]
+        subject = parts[1] if len(parts)>1 else ""
+        if not subject:
+            # Handle case where split failed due to underscore in level? level has no underscore
+            # Actually format is formula_sub_{level}_{subject} - subject may have space
+            # Re-parse: after formula_sub_, first _ separates level
+            # So level is first token, rest is subject
+            pass
+        await query.message.reply_text(f"📄 {level} - {subject} - Select Chapter 📑\n\n👇 Chapter chuno:", reply_markup=get_formula_chapter_keyboard(level, subject))
+
+    elif data.startswith("formula_ch_"):
+        # formula_ch_Inter_Adv Acc_0
+        rest = data.replace("formula_ch_", "")
+        # rest = Level_Subject_Index
+        # Level is first part before _
+        # Subject is middle, index is last after _
+        try:
+            # Split from right for index
+            idx = int(rest.split("_")[-1])
+            # Remove idx
+            rest_without_idx = "_".join(rest.split("_")[:-1])
+            # Now rest_without_idx = Level_Subject
+            level = rest_without_idx.split("_")[0]
+            subject = "_".join(rest_without_idx.split("_")[1:])
+            # Get chapter
+            chapters = list(FORMULA_DB.get(level, {}).get(subject, {}).keys())
+            formulas = list(FORMULA_DB.get(level, {}).get(subject, {}).values())
+            if idx < len(chapters):
+                ch_name = chapters[idx]
+                ch_formulas = formulas[idx]
+                text = f"📄 {level} - {subject}\n📑 {ch_name}\n━━━━━━━━━━━━━━\n{ch_formulas}\n━━━━━━━━━━━━━━\n💡 Tip: Daily revise karo! Screenshot le lo! 📸"
+                kb = [
+                    [InlineKeyboardButton("⬅️ Back to Chapters", callback_data=f"formula_sub_{level}_{subject}")],
+                    [InlineKeyboardButton("📚 Other Subjects", callback_data=f"formula_level_{level}")],
+                    [InlineKeyboardButton("🏠 Main Menu", callback_data="back_features")]
+                ]
+                await query.message.reply_text(text, reply_markup=InlineKeyboardMarkup(kb))
+        except Exception as e:
+            await query.message.reply_text(f"Error loading formulas: {e}", reply_markup=get_main_menu())
 
 
     elif data == "change_level":
