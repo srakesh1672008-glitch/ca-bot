@@ -572,10 +572,42 @@ async def checkpremium_command(update: Update, context: ContextTypes.DEFAULT_TYP
 async def admin_help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     uid = update.effective_user.id
     if ADMIN_ID != 0 and uid != ADMIN_ID:
-        await update.message.reply_text("Only admin!")
+        await update.message.reply_text("⛔ Only admin!")
         return
-    msg = "ADMIN COMMANDS\n/stats\n/users\n/broadcast <msg>\n/announce <msg>\n/addq Subject | Q | Correct | W1 | W2 | W3\n/listq\n/addnote Subject | Title | Content | Tip\n/listnotes\n/goodmorning\n/setdaily\n/givepoints\n/ban\n/exportusers\n/adminhelp"
+    msg = (
+        "🔐 ADMIN COMMANDS - Only for Rakesh Sharma 💙\n"
+        "━━━━━━━━━━━━━━\n\n"
+        "📊 STATS:\n"
+        "📊 /stats - Bot stats\n"
+        "👥 /users - User list\n"
+        "📈 /analytics - Advanced analytics\n"
+        "📤 /exportusers - Export users\n\n"
+        "📢 BROADCAST:\n"
+        "📢 /broadcast <text> - Text to all\n"
+        "📸 /photobroadcast - Photo to all (reply to photo) 📸\n"
+        "📄 /sendpdf - PDF to all (reply to PDF)\n"
+        "🎉 /announce <text> - Announcement\n"
+        "🌅 /goodmorning - Send Good Morning now 🔥\n"
+        "⏰ /setdaily - ON/OFF Daily 6 AM auto ⏰\n\n"
+        "📝 QUESTIONS:\n"
+        "📝 /addq Subject | Q | Correct | W1 | W2 | W3\n"
+        "📊 /listq - List Qs count\n\n"
+        "📚 NOTES:\n"
+        "📚 /addnote Subject | Title | Content | Tip\n"
+        "📚 /listnotes - List notes\n\n"
+        "👑 PREMIUM:\n"
+        "👑 /makepremium <id> - Make premium\n"
+        "❌ /removepremium <id> - Remove premium\n"
+        "👑 /premiumusers - List premium users\n"
+        "🔍 /checkpremium - Check premium\n\n"
+        "🎁 POINTS & BAN:\n"
+        "🎁 /givepoints <id> <pts>\n"
+        "🔄 /resetpoints <id>\n"
+        "⛔ /ban <id> - Ban user\n\n"
+        "🔐 /adminhelp - This help list"
+    )
     await update.message.reply_text(msg)
+
 
 async def broadcast_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     uid = update.effective_user.id
