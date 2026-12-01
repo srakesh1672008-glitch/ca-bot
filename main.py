@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 import os
 import json
 import threading
@@ -290,8 +291,8 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     global_leaderboard[uid] = global_leaderboard.get(uid, {"name": name, "score": 0})
     global_leaderboard[uid]["name"] = name
     track_user_for_stats(update.effective_user)
-    welcome_text = f"Welcome {name}! My CA Buddy - Mr Rakesh Sharma - Streak {streak} days! Select Level:"
-    contact_kb = InlineKeyboardMarkup([[InlineKeyboardButton("Contact Rakesh Sharma", url="https://www.instagram.com/rakeshsharma_100")],[InlineKeyboardButton("Foundation", callback_data="level_Foundation")],[InlineKeyboardButton("Inter", callback_data="level_Inter")],[InlineKeyboardButton("Final", callback_data="level_Final")],])
+    welcome_text = f"🎉✨ Welcome {name}! ✨🎉\n\n📚 Welcome to My CA Buddy - Your CA Success Partner! 📚\n👨‍🏫 Created by Mr. Rakesh Sharma 💙\n🚀 Your CA Success Journey Starts Here! 🚀\n\n🔥 Streak: {streak} days! Keep it up! 💪🌟\n\n👇 Select your Level: 👇"
+    contact_kb = InlineKeyboardMarkup([[InlineKeyboardButton("📩 Contact Rakesh Sharma", url="https://www.instagram.com/rakeshsharma_100")],[InlineKeyboardButton("📚 Foundation", callback_data="level_Foundation")],[InlineKeyboardButton("🎯 Inter", callback_data="level_Inter")],[InlineKeyboardButton("🎓 Final", callback_data="level_Final")],])
     await update.message.reply_text(welcome_text, reply_markup=contact_kb)
 
 async def stats_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
