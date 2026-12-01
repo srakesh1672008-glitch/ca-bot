@@ -191,7 +191,7 @@ FORMULA_DB = {
 }
 
 def get_formula_level_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton("Foundation", callback_data="formula_level|Foundation")],[InlineKeyboardButton("Inter", callback_data="formula_level|Inter")],[InlineKeyboardButton("Final", callback_data="formula_level|Final")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Foundation", callback_data="formula_level|Foundation")],[InlineKeyboardButton("Inter", callback_data="formula_level|Inter")],[InlineKeyboardButton("Final", callback_data="formula_level|Final")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_formula_subject_keyboard(level):
     subs = list(FORMULA_DB.get(level, {}).keys())
     kb = [[InlineKeyboardButton(s, callback_data=f"formula_sub|{level}|{s}")] for s in subs]
@@ -215,10 +215,10 @@ def get_main_menu():
 def get_subject_keyboard(level):
     subs = SUBJECTS.get(level, [])
     kb = [[InlineKeyboardButton(s, callback_data=f"sub_{s}")] for s in subs]
-    kb.append([InlineKeyboardButton("⬅️ Back", callback_data="back_features")])
+    kb.append([InlineKeyboardButton("Back", callback_data="back_features")])
     return InlineKeyboardMarkup(kb)
 def get_growth_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton("Today", callback_data="growth_today")],[InlineKeyboardButton("Weekly", callback_data="growth_weekly")],[InlineKeyboardButton("Monthly", callback_data="growth_monthly")],[InlineKeyboardButton("Streak", callback_data="growth_streak")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Today", callback_data="growth_today")],[InlineKeyboardButton("Weekly", callback_data="growth_weekly")],[InlineKeyboardButton("Monthly", callback_data="growth_monthly")],[InlineKeyboardButton("Streak", callback_data="growth_streak")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def generate_growth_report(uid, period, name):
     d = user_data.get(uid, {})
     attempted = d.get("attempted", 0)
@@ -227,21 +227,21 @@ def generate_growth_report(uid, period, name):
     pct = (correct/attempted*100) if attempted>0 else 0
     return f"{period} Report - {name} - Attempted: {attempted} Correct: {correct} Accuracy: {pct:.1f}% Streak: {streak} days"
 def get_syllabus_keyboard(level):
-    return InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_mock_test_keyboard(level):
-    return InlineKeyboardMarkup([[InlineKeyboardButton("Full Mock 100 Qs", callback_data="mock_100")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Full Mock 100 Qs", callback_data="mock_100")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_revision_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton("Today", callback_data="rev_today")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Today", callback_data="rev_today")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_daily_target_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton("Set Target", callback_data="target_set")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Set Target", callback_data="target_set")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_pomodoro_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton("25 min", callback_data="pomo_25")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("25 min", callback_data="pomo_25")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_pyq_keyboard(level):
-    return InlineKeyboardMarkup([[InlineKeyboardButton("May 2024", callback_data="pyq_may24")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("May 2024", callback_data="pyq_may24")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_important_keyboard(level):
-    return InlineKeyboardMarkup([[InlineKeyboardButton("Most Asked", callback_data="imp_50")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Most Asked", callback_data="imp_50")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_flashcard_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton("Start", callback_data="flash_start")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Start", callback_data="flash_start")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_notes_keyboard(level=None):
     kb = []
     # Filter by level if provided
@@ -254,14 +254,14 @@ def get_notes_keyboard(level=None):
         kb.append([InlineKeyboardButton(f"{note['subject']} - {note['title']}", callback_data=f"note_view|{nid}")])
     if not filtered_notes:
         kb.append([InlineKeyboardButton("No notes for this level yet!", callback_data="back_features")])
-    kb.append([InlineKeyboardButton("⬅️ Back", callback_data="back_features")])
+    kb.append([InlineKeyboardButton("Back", callback_data="back_features")])
     return InlineKeyboardMarkup(kb)
 def get_icai_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton("Latest", callback_data="icai_latest")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Latest", callback_data="icai_latest")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_doubt_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton("Ask Doubt", callback_data="doubt_ask")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Ask Doubt", callback_data="doubt_ask")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_reminder_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton("Set Daily", callback_data="rem_daily")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Set Daily", callback_data="rem_daily")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def update_streak(uid):
     today = date.today()
     d = user_data.get(uid, {})
@@ -291,7 +291,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     global_leaderboard[uid] = global_leaderboard.get(uid, {"name": name, "score": 0})
     global_leaderboard[uid]["name"] = name
     track_user_for_stats(update.effective_user)
-    welcome_text = f"🎉✨ Welcome {name}! ✨🎉\n\n📚 Welcome to My CA Buddy - Your CA Success Partner! 📚 📚\n👨‍🏫 Created by Mr. Rakesh Sharma 💙\n🚀 Your CA Success Journey Starts Here! 🚀\n\n🔥 Streak: {streak} days! Keep it up! 💪🌟\n\n👇 Select your Level: 👇"
+    welcome_text = f"🎉✨ Welcome {name}! ✨🎉\n\n📚 Welcome to My CA Buddy - Your CA Success Partner! 📚\n👨‍🏫 Created by Mr. Rakesh Sharma 💙\n🚀 Your CA Success Journey Starts Here! 🚀\n\n🔥 Streak: {streak} days! Keep it up! 💪🌟\n\n👇 Select your Level: 👇"
     contact_kb = InlineKeyboardMarkup([[InlineKeyboardButton("📩 Contact Rakesh Sharma", url="https://www.instagram.com/rakeshsharma_100?lqvp=MTNqam80OXV0cmp2MA==")],[InlineKeyboardButton("📚 Foundation", callback_data="level_Foundation")],[InlineKeyboardButton("🎯 Inter", callback_data="level_Inter")],[InlineKeyboardButton("🎓 Final", callback_data="level_Final")],])
     await update.message.reply_text(welcome_text, reply_markup=contact_kb)
 
@@ -790,7 +790,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         else:
             hours = int(data.split("_")[1])
             tt = generate_timetable(level, hours, name)
-            kb = [[InlineKeyboardButton(f"Start {hours}H Challenge!", callback_data=f"tt_start_{hours}")],[InlineKeyboardButton("Change Hours", callback_data="feat_Time Table")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]]
+            kb = [[InlineKeyboardButton(f"Start {hours}H Challenge!", callback_data=f"tt_start_{hours}")],[InlineKeyboardButton("Change Hours", callback_data="feat_Time Table")],[InlineKeyboardButton("Back", callback_data="back_features")]]
             await query.message.reply_text(tt, reply_markup=InlineKeyboardMarkup(kb))
     elif data.startswith("tt_start_"):
         hours = data.split("_")[2]
@@ -823,7 +823,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 ch_name = chapters[idx]
                 ch_formulas = formulas[idx]
                 page_text = f"FORMULA SHEET Level: {level} Subject: {subject} Chapter: {ch_name} {ch_formulas} Tip: Screenshot lele!"
-                kb = [[InlineKeyboardButton("⬅️ Back", callback_data=f"formula_sub|{level}|{subject}")],[InlineKeyboardButton("Main Menu", callback_data="back_features")]]
+                kb = [[InlineKeyboardButton("Back", callback_data=f"formula_sub|{level}|{subject}")],[InlineKeyboardButton("Main Menu", callback_data="back_features")]]
                 await query.message.reply_text(page_text, reply_markup=InlineKeyboardMarkup(kb))
         except Exception as e:
             await query.message.reply_text(f"Error: {e}", reply_markup=get_main_menu())
@@ -885,7 +885,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         bank = QUIZ_BANK.get(sub, [])
         q, opts, _ = bank[0]
         kb = [[InlineKeyboardButton(o, callback_data=f"ans_{sub}_0_{i}")] for i, o in enumerate(opts)]
-        await query.message.reply_text(f"📝 Q1 [{sub}] ❓\n\n❓ {q} 📚", reply_markup=InlineKeyboardMarkup(kb))
+        await query.message.reply_text(f"Q1 [{sub}]\n\n{q}", reply_markup=InlineKeyboardMarkup(kb))
     elif data.startswith("ans_"):
         parts = data.split("_")
         if "FM-SM" in data:
@@ -913,14 +913,14 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             result = "Correct! Amazing! +10 Points!"
         else:
             user_data[uid]["wrong"] = user_data[uid].get("wrong",0) + 1
-            result = f"❌ Oops! Wrong! 😔\n✅ Correct Answer: {bank[q_idx][1][correct]} 📚\n💪 Keep learning! 💪🔥 🔥"
+            result = f"Oops! Wrong! Correct Answer: {bank[q_idx][1][correct]} Keep learning!"
         await query.message.reply_text(f"{result}\n\nQ{q_idx+1} was: {q_text}")
         next_idx = q_idx + 1
         user_data[uid]["q_index"] = next_idx
         if next_idx < len(bank):
             streak = user_data[uid].get("streak",1)
-            kb = [[InlineKeyboardButton("⬅️ Back", callback_data="back_subjects"),InlineKeyboardButton("📊 View Report", callback_data=f"report_{sub}")],[InlineKeyboardButton(f"➡️ Next (Q{next_idx+1}) Streak {streak}", callback_data=f"next_{sub}_{next_idx}")]]
-            await query.message.reply_text("🎯 What next? 🚀", reply_markup=InlineKeyboardMarkup(kb))
+            kb = [[InlineKeyboardButton("Back", callback_data="back_subjects"),InlineKeyboardButton("View Report", callback_data=f"report_{sub}")],[InlineKeyboardButton(f"Next (Q{next_idx+1}) Streak {streak}", callback_data=f"next_{sub}_{next_idx}")]]
+            await query.message.reply_text("What next?", reply_markup=InlineKeyboardMarkup(kb))
         else:
             await query.message.reply_text(f"Quiz Completed! Score: {user_data[uid]['score']}/{user_data[uid]['attempted']}", reply_markup=get_main_menu())
     elif data.startswith("next_"):
@@ -933,7 +933,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         bank = QUIZ_BANK.get(sub, [])
         q, opts, _ = bank[idx]
         kb = [[InlineKeyboardButton(o, callback_data=f"ans_{sub}_{idx}_{i}")] for i, o in enumerate(opts)]
-        await query.message.reply_text(f"📝 Q{idx+1} [{sub}] ❓\n\n❓ {q} 📚", reply_markup=InlineKeyboardMarkup(kb))
+        await query.message.reply_text(f"Q{idx+1} [{sub}]\n\n{q}", reply_markup=InlineKeyboardMarkup(kb))
     elif data == "back_subjects":
         level = user_data.get(uid, {}).get("level", "Inter")
         await query.message.reply_text("Select Subject:", reply_markup=get_subject_keyboard(level))
@@ -946,7 +946,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         streak = d.get("streak", 0)
         pct = (correct/attempted*100) if attempted>0 else 0
         report_text = f"Your Report - {sub} Name: {name} Streak: {streak} days Attempted: {attempted} Correct: {correct} Wrong: {wrong} Accuracy: {pct:.1f}%"
-        kb = [[InlineKeyboardButton("Back to Subjects", callback_data="back_subjects")],[InlineKeyboardButton(f"➡️ Next (Q{d.get('q_index',0)+1})", callback_data=f"next_{sub}_{d.get('q_index',0)}")]]
+        kb = [[InlineKeyboardButton("Back to Subjects", callback_data="back_subjects")],[InlineKeyboardButton(f"Next (Q{d.get('q_index',0)+1})", callback_data=f"next_{sub}_{d.get('q_index',0)}")]]
         await query.message.reply_text(report_text, reply_markup=InlineKeyboardMarkup(kb))
     elif data.startswith("note_view|"):
         nid = data.split("|")[1]
@@ -969,7 +969,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         # Start flashcards - show first flashcard
         flash_q = "What is Accounting Equation?"
         flash_a = "Assets = Liabilities + Capital"
-        kb = [[InlineKeyboardButton("Show Answer", callback_data="flash_answer")],[InlineKeyboardButton("Next", callback_data="flash_next")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]]
+        kb = [[InlineKeyboardButton("Show Answer", callback_data="flash_answer")],[InlineKeyboardButton("Next", callback_data="flash_next")],[InlineKeyboardButton("Back", callback_data="back_features")]]
         await query.message.reply_text(f"🧠 FLASHCARD 1\n━━━━━━━━━━━━━━\nQ: {flash_q}\n\nTap Show Answer!", reply_markup=InlineKeyboardMarkup(kb))
     elif data == "flash_answer":
         await query.message.reply_text(f"🧠 ANSWER:\nAssets = Liabilities + Capital\n\n💡 Tip: Assets = What company owns!", reply_markup=get_flashcard_keyboard())
