@@ -57,15 +57,47 @@ global_leaderboard = {}
 all_users = {}
 total_quizzes_started = 0
 
+import json
+USERS_FILE = "users_data.json"
+
+def load_users():
+    global all_users, total_quizzes_started, global_leaderboard, user_data
+    try:
+        if os.path.exists(USERS_FILE):
+            with open(USERS_FILE, 'r') as f:
+                data = json.load(f)
+                all_users = {int(k): v for k, v in data.get('all_users', {}).items()}
+                total_quizzes_started = data.get('total_quizzes_started', 0)
+                # leaderboard and user_data also load if exists
+                gl = data.get('global_leaderboard', {})
+                global_leaderboard.update({int(k): v for k, v in gl.items()})
+                print(f"Loaded {len(all_users)} users from file!")
+    except Exception as e:
+        print(f"Load error: {e}")
+
+def save_users():
+    try:
+        data = {
+            'all_users': all_users,
+            'total_quizzes_started': total_quizzes_started,
+            'global_leaderboard': global_leaderboard
+        }
+        with open(USERS_FILE, 'w') as f:
+            json.dump(data, f)
+    except Exception as e:
+        print(f"Save error: {e}")
+
 def track_user_for_stats(user):
     import datetime
     ts = datetime.datetime.now().strftime("%d-%m-%Y %H:%M")
     if user.id not in all_users:
         all_users[user.id] = {"name": user.first_name, "username": user.username, "last_seen": ts, "quizzes": 0}
+        print(f"New user added: {user.id} - {user.first_name}")
     else:
         all_users[user.id]["last_seen"] = ts
         all_users[user.id]["name"] = user.first_name
         all_users[user.id]["username"] = user.username
+    save_users()
 
 FORMULA_DB = {
     "Foundation": {
@@ -276,7 +308,10 @@ async def broadcast_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
             sent += 1
         except:
             pass
-    await update.message.reply_text(f"✅ Broadcast done!\n📤 Sent to: {sent} users\n\nMessage: {text}")
+    if sent == 0:
+        await update.message.reply_text(f"⚠️ No users found!\nReason: Users data was empty (server restarted).\n\nFix: Ask users to /start again, then try broadcast.\nCurrent saved users: {len(all_users)}")
+    else:
+        await update.message.reply_text(f"✅ Broadcast done!\n📤 Sent to: {sent} users\n\nMessage: {text}")
 
 async def announce_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     uid = update.effective_user.id
@@ -295,7 +330,10 @@ async def announce_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
             sent += 1
         except:
             pass
-    await update.message.reply_text(f"✅ Announcement sent to {sent} users!")
+    if sent == 0:
+        await update.message.reply_text(f"⚠️ No users found! Users data empty. Ask users to /start again. Saved: {len(all_users)}")
+    else:
+        await update.message.reply_text(f"✅ Announcement sent to {sent} users!\nMessage: {text}")
 
 async def givepoints_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     uid = update.effective_user.id
@@ -544,6 +582,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         total_quizzes_started += 1
         if uid in all_users:
             all_users[uid]["quizzes"] += 1
+        save_users()
         bank = QUIZ_BANK.get(sub, [])
         q, opts, _ = bank[0]
         kb = [[InlineKeyboardButton(o, callback_data=f"ans_{sub}_0_{i}")] for i, o in enumerate(opts)]
@@ -616,6 +655,7 @@ def run_flask():
     flask_app.run(host="0.0.0.0", port=port)
 
 if __name__ == "__main__":
+    load_users()
     t = threading.Thread(target=run_flask, daemon=True)
     t.start()
     app = Application.builder().token(TOKEN).build()
