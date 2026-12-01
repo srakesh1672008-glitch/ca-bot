@@ -252,7 +252,7 @@ def generate_growth_report(uid, period, name):
     elif period == "weekly":
         text = f"📈 Weekly Growth Report - {name} 🌟\n━━━━━━━━━━━━━━━━━━━━\n📝 This Week: {attempted} Qs attempted\n✅ Correct: {correct} | ❌ Wrong: {wrong}\n📊 Accuracy Trend: {pct:.1f}% {'📈 Up' if pct>60 else '📉 Focus needed'}\n🏆 Points: {score} (Top {max(1, 10 - score//100)}% me ho!)\n🔥 Streak: {streak} days - {'Legend!' if streak>7 else 'Keep going!'}\n━━━━━━━━━━━━━━━━━━━━\n🎯 Next Week Target: {attempted+20} Qs + 5% accuracy!\n"
     elif period == "monthly":
-        text = f"🏆 Monthly Growth - {name} 👑\n━━━━━━━━━━━━━━━━━━━━\n📅 Month: {date.today().strftime('%B %Y')}\n📝 Total: {attempted} Qs\n📈 Growth Rate: {pct:.1f}% accuracy\n🏅 Level: {'🌟 Ranker' if pct>80 else '⚡ Serious' if pct>60 else '🔥 Beginner'} \n🔥 Longest Streak: {streak} days\n💎 Consistency: {min(100, streak*10)}%\n━━━━━━━━━━━━━━━━━━━━\n🚀 ICAI Topper Formula: 1500 Qs/month = 50/day!\nTu {attempted}/1500 pe hai - Lage raho!\n"
+        text = f"🏆 Monthly Growth - {name} 👑\n━━━━━━━━━━━━━━━━━━━━\n📅 Month: {date.today().strftime('%B %Y')}\n📝 Total: {attempted} Qs\n📈 Growth Rate: {pct:.1f}% accuracy\n🏅 Level: {'🌟 Ranker' if pct>80 else '⚡ Serious' if pct>60 else '🔥 Beginner'} \n🔥 Longest Streak: {streak} days\n💎 Consistency: {min(100, streak*10)}%\n━━━━━━━━━━━━━━━━━━━━\n🚀 ICAI Topper Formula: 1500 Qs/month = 50/day!\nTu {attempted}/1500 pe hai - Keep going!\n"
     else:
         text = f"🔥 Streak Analysis - {name} 💪\n━━━━━━━━━━━━━━━━━━━━\n🔥 Current Streak: {streak} days studied!\n🏆 Best Streak: {streak} days\n📊 Consistency Score: {min(100, streak*12)}%\n{'👑 LEGEND! 7+ days = Top 5% students!' if streak>=7 else '⚡ 3 days = Good start!' if streak>=3 else '🌱 Day 1 = Journey started!'}\n━━━━━━━━━━━━━━━━━━━━\n💡 Streak Benefits:\n• 3 days = +50 bonus points\n• 7 days = Leaderboard Top 5 chance! 👑\n• 30 days = CA Ranker mindset! 🚀\n━━━━━━━━━━━━━━━━━━━━\n⚠ Kal miss kiya to streak 0! Daily ek Q bhi kar lo!\n"
     return text
@@ -348,7 +348,7 @@ def get_timetable_keyboard():
         [InlineKeyboardButton("⚡ 8 Hours - Serious", callback_data="tt_8")],
         [InlineKeyboardButton("🚀 10 Hours - Ranker", callback_data="tt_10")],
         [InlineKeyboardButton("💀 12 Hours - Topper", callback_data="tt_12")],
-        [InlineKeyboardButton("📝 Custom - Khud Banao", callback_data="tt_custom")],
+        [InlineKeyboardButton("📝 Custom - Custom Build", callback_data="tt_custom")],
         [InlineKeyboardButton("⬅ Back", callback_data="back_features")]
     ])
 
@@ -429,7 +429,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif data.startswith("tt_"):
         level = user_data.get(uid, {}).get("level", "Inter")
         if data == "tt_custom":
-            await query.message.reply_text(f"📝 Custom Time Table\n\n{name}, apne hisab se batao:\n• Kitne ghante padhna hai? (6/8/10/12)\n• Subah kab uthta hai?\n\nFilhal ke liye ye options use karo 👇", reply_markup=get_timetable_keyboard())
+            await query.message.reply_text(f"📝 Custom Time Table\n\n{name}, tell us:\n• How many hours to study? (6/8/10/12)\n• What time do you wake up?\n\nFor now use these options 👇", reply_markup=get_timetable_keyboard())
         else:
             hours = int(data.split("_")[1])
             tt = generate_timetable(level, hours, name)
@@ -438,7 +438,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif data.startswith("tt_start_"):
         hours = data.split("_")[2]
         user_data[uid]["timetable_hours"] = hours
-        await query.message.reply_text(f"🔥 {hours} Hours Challenge Started! 💪\n\n✅ {name}, aaj ka target set!\n⏰ Reminder: Har ghante update dunga!\n📊 Sham ko report dekhna - View Report pe!\n\n🚀 Let's go {name}! All the best! 🌟", reply_markup=get_main_menu())
+        await query.message.reply_text(f"🔥 {hours} Hours Challenge Started! 💪\n\n✅ {name}, aaj ka target set!\n⏰ Reminder: Har ghante update dunga!\n📊 Evening report dekhna - View Report pe!\n\n🚀 Let's go {name}! All the best! 🌟", reply_markup=get_main_menu())
     elif data.startswith("growth_"):
         period = data.split("_")[1]
         report = generate_growth_report(uid, period, name)
@@ -458,7 +458,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif data.startswith("target_"):
         if "set" in data:
             user_data[uid]["daily_target"] = 50
-            await query.message.reply_text(f"🎯 Target Set: 50 Qs/day for {name}! 💪\nAbhi tak: {user_data[uid].get('attempted',0)}/50", reply_markup=get_main_menu())
+            await query.message.reply_text(f"🎯 Target Set: 50 Qs/day for {name}! 💪\nSo far: {user_data[uid].get('attempted',0)}/50", reply_markup=get_main_menu())
         else:
             attempted = user_data[uid].get("attempted",0)
             await query.message.reply_text(f"📊 Target Progress: {attempted}/50 Qs today ({attempted*2}%)", reply_markup=get_main_menu())
@@ -482,7 +482,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await query.message.reply_text(f"➕ Flashcard Added! Keep revising!", reply_markup=get_main_menu())
     elif data.startswith("notes_"):
         if "view" in data:
-            await query.message.reply_text(f"📓 Your Notes: No notes yet - Add karo!", reply_markup=get_notes_keyboard())
+            await query.message.reply_text(f"📓 Your Notes: No notes yet - Add your notes!", reply_markup=get_notes_keyboard())
         else:
             await query.message.reply_text(f"📝 Note Added for {name}!", reply_markup=get_main_menu())
     elif data.startswith("icai_"):
@@ -502,12 +502,12 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await query.message.reply_text(f"📄 Formula Sheets - Select Level {name}:", reply_markup=get_formula_level_keyboard())
         else:
             level = data.split("|")[1]
-            await query.message.reply_text(f"📄 {level} - Select Subject 📚\n\n👇 Subject chuno {name}:", reply_markup=get_formula_subject_keyboard(level))
+            await query.message.reply_text(f"📄 {level} - Select Subject 📚\n\n👇 Choose subject {name}:", reply_markup=get_formula_subject_keyboard(level))
     elif data.startswith("formula_sub|"):
         parts = data.split("|")
         level = parts[1] if len(parts)>1 else "Inter"
         subject = parts[2] if len(parts)>2 else ""
-        await query.message.reply_text(f"📄 {level} - {subject} - Select Chapter 📑\n\n👇 Chapter chuno:", reply_markup=get_formula_chapter_keyboard(level, subject))
+        await query.message.reply_text(f"📄 {level} - {subject} - Select Chapter 📑\n\n👇 Choose chapter:", reply_markup=get_formula_chapter_keyboard(level, subject))
     elif data.startswith("formula_ch|"):
         try:
             parts = data.split("|")
@@ -519,7 +519,21 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             if idx < len(chapters):
                 ch_name = chapters[idx]
                 ch_formulas = formulas[idx]
-                text = f"📄 {level} - {subject}\n📑 {ch_name}\n━━━━━━━━━━━━━━\n{ch_formulas}\n━━━━━━━━━━━━━━\n💡 Tip: Daily revise karo! Screenshot le lo! 📸"
+                # Page-like formatted formula sheet - Full English
+                page_text = (
+                    f"📄 FORMULA SHEET\n"
+                    f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+                    f"📚 Level: {level}\n"
+                    f"📖 Subject: {subject}\n"
+                    f"📑 Chapter: {ch_name}\n"
+                    f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
+                    f"{ch_formulas}\n\n"
+                    f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+                    f"💡 Tip: Take screenshot & revise daily!\n"
+                    f"📸 Save this page for quick revision\n"
+                    f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+                )
+                text = page_text
                 kb = [[InlineKeyboardButton("⬅ Back to Chapters", callback_data=f"formula_sub|{level}|{subject}")],[InlineKeyboardButton("📚 Other Subjects", callback_data=f"formula_level|{level}")],[InlineKeyboardButton("🏠 Main Menu", callback_data="back_features")]]
                 await query.message.reply_text(text, reply_markup=InlineKeyboardMarkup(kb))
         except Exception as e:
