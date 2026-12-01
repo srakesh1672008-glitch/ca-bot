@@ -241,10 +241,18 @@ def get_important_keyboard(level):
     return InlineKeyboardMarkup([[InlineKeyboardButton("Most Asked", callback_data="imp_50")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_flashcard_keyboard():
     return InlineKeyboardMarkup([[InlineKeyboardButton("Start", callback_data="flash_start")],[InlineKeyboardButton("Back", callback_data="back_features")]])
-def get_notes_keyboard():
+def get_notes_keyboard(level=None):
     kb = []
-    for nid, note in list(NOTES_DB.items())[:10]:
+    # Filter by level if provided
+    if level:
+        allowed_subjects = SUBJECTS.get(level, [])
+        filtered_notes = {nid: note for nid, note in NOTES_DB.items() if note['subject'] in allowed_subjects}
+    else:
+        filtered_notes = NOTES_DB
+    for nid, note in list(filtered_notes.items())[:15]:
         kb.append([InlineKeyboardButton(f"{note['subject']} - {note['title']}", callback_data=f"note_view|{nid}")])
+    if not filtered_notes:
+        kb.append([InlineKeyboardButton("No notes for this level yet!", callback_data="back_features")])
     kb.append([InlineKeyboardButton("Back", callback_data="back_features")])
     return InlineKeyboardMarkup(kb)
 def get_icai_keyboard():
@@ -839,10 +847,18 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         elif "Study Growth" in feat:
             await query.message.reply_text(f"Study Growth - {level}", reply_markup=get_growth_keyboard())
         elif "Notes Vault" in feat:
+            # Filter notes by current level
+            current_level = user_data.get(uid, {}).get("level", None)
             if not NOTES_DB:
-                await query.message.reply_text("Notes Vault empty! Admin will add notes soon!", reply_markup=get_main_menu())
+                await query.message.reply_text("📓 Notes Vault empty! Admin will add notes soon! Use /addnote", reply_markup=get_main_menu())
             else:
-                await query.message.reply_text(f"Notes Vault - {len(NOTES_DB)} notes:", reply_markup=get_notes_keyboard())
+                # Count notes for this level
+                if current_level:
+                    allowed = SUBJECTS.get(current_level, [])
+                    count = len([n for n in NOTES_DB.values() if n['subject'] in allowed])
+                    await query.message.reply_text(f"📓 Notes Vault - {current_level} - {count} notes (out of {len(NOTES_DB)} total):", reply_markup=get_notes_keyboard(current_level))
+                else:
+                    await query.message.reply_text(f"📓 Notes Vault - {len(NOTES_DB)} notes:", reply_markup=get_notes_keyboard())
         elif "Formula Sheets" in feat:
             await query.message.reply_text(f"Formula Sheets - Select Level:", reply_markup=get_formula_level_keyboard())
         elif "Progress Report" in feat:
