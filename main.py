@@ -952,8 +952,9 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         nid = data.split("|")[1]
         note = NOTES_DB.get(nid)
         if note:
-            txt = f"{note['subject']} - {note['title']}\n{note['content']}\nTip: {note['tip']}\n{note['date']}"
-            await query.message.reply_text(txt, reply_markup=get_notes_keyboard())
+            txt = f"📚 {note['subject']} - {note['title']}\n━━━━━━━━━━━━━━\n{note['content']}\n━━━━━━━━━━━━━━\n💡 Tip: {note['tip']}\n📅 {note['date']}"
+            current_level = user_data.get(uid, {}).get("level", None)
+            await query.message.reply_text(txt, reply_markup=get_notes_keyboard(current_level))
     else:
         await query.message.reply_text(f"{data} - Coming Soon!", reply_markup=get_main_menu())
 
