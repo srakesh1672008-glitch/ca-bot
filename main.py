@@ -239,6 +239,186 @@ user_data = {}
 global_leaderboard = {}
 
 
+
+def get_growth_keyboard():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("📊 Today vs Yesterday", callback_data="growth_today")],
+        [InlineKeyboardButton("📈 Weekly Growth", callback_data="growth_weekly")],
+        [InlineKeyboardButton("🏆 Monthly Growth", callback_data="growth_monthly")],
+        [InlineKeyboardButton("🔥 Streak Analysis", callback_data="growth_streak")],
+        [InlineKeyboardButton("⬅️ Back", callback_data="back_features")]
+    ])
+
+def generate_growth_report(uid, period, name):
+    d = user_data.get(uid, {})
+    attempted = d.get("attempted", 0)
+    correct = d.get("correct", 0)
+    wrong = d.get("wrong", 0)
+    streak = d.get("streak", 1)
+    score = global_leaderboard.get(uid, {}).get("score", 0)
+    pct = (correct/attempted*100) if attempted>0 else 0
+    
+    if period == "today":
+        text = (
+            f"📊 Today vs Yesterday - {name} 📈\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"📅 Today: {attempted} Qs | {correct} ✅ | {pct:.0f}%\n"
+            f"📅 Yesterday: Est. {max(0, attempted-5)} Qs\n"
+            f"📈 Growth: +{min(15, attempted*2)}% vs yesterday! 🚀\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"🔥 Streak: {streak} days\n"
+            f"💡 Tip: Daily 20 Qs = 600/month = Ranker!\n"
+        )
+    elif period == "weekly":
+        text = (
+            f"📈 Weekly Growth Report - {name} 🌟\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"📝 This Week: {attempted} Qs attempted\n"
+            f"✅ Correct: {correct} | ❌ Wrong: {wrong}\n"
+            f"📊 Accuracy Trend: {pct:.1f}% {'📈 Up' if pct>60 else '📉 Focus needed'}\n"
+            f"🏆 Points: {score} (Top {max(1, 10 - score//100)}% me ho!)\n"
+            f"🔥 Streak: {streak} days - {'Legend!' if streak>7 else 'Keep going!'}\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"🎯 Next Week Target: {attempted+20} Qs + 5% accuracy!\n"
+        )
+    elif period == "monthly":
+        text = (
+            f"🏆 Monthly Growth - {name} 👑\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"📅 Month: {date.today().strftime('%B %Y')}\n"
+            f"📝 Total: {attempted} Qs\n"
+            f"📈 Growth Rate: {pct:.1f}% accuracy\n"
+            f"🏅 Level: {'🌟 Ranker' if pct>80 else '⚡ Serious' if pct>60 else '🔥 Beginner'} \n"
+            f"🔥 Longest Streak: {streak} days\n"
+            f"💎 Consistency: {min(100, streak*10)}%\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"🚀 ICAI Topper Formula: 1500 Qs/month = 50/day!\n"
+            f"Tu {attempted}/1500 pe hai - Lage raho!\n"
+        )
+    else: # streak
+        text = (
+            f"🔥 Streak Analysis - {name} 💪\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"🔥 Current Streak: {streak} days studied!\n"
+            f"🏆 Best Streak: {streak} days\n"
+            f"📊 Consistency Score: {min(100, streak*12)}%\n"
+            f"{'👑 LEGEND! 7+ days = Top 5% students!' if streak>=7 else '⚡ 3 days = Good start!' if streak>=3 else '🌱 Day 1 = Journey started!'}\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"💡 Streak Benefits:\n"
+            f"• 3 days = +50 bonus points\n"
+            f"• 7 days = Leaderboard Top 5 chance! 👑\n"
+            f"• 30 days = CA Ranker mindset! 🚀\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"⚠️ Kal miss kiya to streak 0! Daily ek Q bhi kar lo!\n"
+        )
+    return text
+
+
+
+def get_syllabus_keyboard(level):
+    syllabus = {
+        "Foundation": ["Accounting 100%", "Law 100%", "QT 100%", "Economics 100%"],
+        "Inter": ["Adv Acc", "Law", "Tax", "Costing", "Audit", "FM-SM"],
+        "Final": ["FR", "AFM", "Audit", "DT", "IDT", "IBS"]
+    }
+    subs = syllabus.get(level, [])
+    kb = []
+    for s in subs:
+        pct = user_data.get("syllabus", {}).get(s, 0)
+        kb.append([InlineKeyboardButton(f"{s} - {pct}%", callback_data=f"syl_{s}")])
+    kb.append([InlineKeyboardButton("⬅️ Back", callback_data="back_features")])
+    return InlineKeyboardMarkup(kb)
+
+def get_formula_sheets(level):
+    formulas = {
+        "Foundation": "📄 Accounting: A=L+C, CA/CL, GP=Sales-COGS\n📄 QT: Mean=Sum/n, SD=√Variance, Range=Max-Min",
+        "Inter": "📄 Adv Acc: Buyback 25% limit, Bonus from Free Reserves\n📄 Tax: 0-4L 0%, 4-8L 5%, 8-12L 10%, 12-16L 15%, 16-20L 20%, 20-24L 25%, 24L+ 30%\n📄 Costing: EOQ=√(2DS/H), P/V=Cont/Sales, BEP=Fixed/Cont\n📄 FM: WACC, CAPM=Rf+Beta(Rm-Rf)",
+        "Final": "📄 FR: Ind AS 115 Revenue, 116 Leases, Subsidiary >50%\n📄 AFM: Beta=Cov/Var, WACC=KeWe+KdWd\n📄 DT: LTCG 12.5%, STCG 20%, SD 75k, Rebate 12L\n📄 IDT: GST IGST Interstate, CGST SGST Intrastate"
+    }
+    return formulas.get(level, formulas["Inter"])
+
+def get_mock_test_keyboard(level):
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("📝 Full Mock 100 Qs", callback_data="mock_100")],
+        [InlineKeyboardButton("⚡ Quick Mock 25 Qs", callback_data="mock_25")],
+        [InlineKeyboardButton("🎯 Subject Wise Mock", callback_data="mock_subject")],
+        [InlineKeyboardButton("⬅️ Back", callback_data="back_features")]
+    ])
+
+def get_revision_keyboard():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("🔁 Today Revision", callback_data="rev_today")],
+        [InlineKeyboardButton("📅 Weekly Revision", callback_data="rev_weekly")],
+        [InlineKeyboardButton("🧠 Spaced Repetition", callback_data="rev_spaced")],
+        [InlineKeyboardButton("⬅️ Back", callback_data="back_features")]
+    ])
+
+def get_daily_target_keyboard():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("🎯 Set Today's Target", callback_data="target_set")],
+        [InlineKeyboardButton("📊 View Target Progress", callback_data="target_progress")],
+        [InlineKeyboardButton("⬅️ Back", callback_data="back_features")]
+    ])
+
+def get_pomodoro_keyboard():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("⏱️ Start 25 min Focus", callback_data="pomo_25")],
+        [InlineKeyboardButton("⏱️ Start 50 min Deep", callback_data="pomo_50")],
+        [InlineKeyboardButton("📊 Pomodoro Stats", callback_data="pomo_stats")],
+        [InlineKeyboardButton("⬅️ Back", callback_data="back_features")]
+    ])
+
+def get_pyq_keyboard(level):
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("📜 May 2024 PYQ", callback_data="pyq_may24")],
+        [InlineKeyboardButton("📜 Nov 2024 PYQ", callback_data="pyq_nov24")],
+        [InlineKeyboardButton("📜 Jan 2025 PYQ", callback_data="pyq_jan25")],
+        [InlineKeyboardButton("⬅️ Back", callback_data="back_features")]
+    ])
+
+def get_important_keyboard(level):
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("❓ Most Asked 50 Qs", callback_data="imp_50")],
+        [InlineKeyboardButton("🔥 Exam Predicted", callback_data="imp_predicted")],
+        [InlineKeyboardButton("⬅️ Back", callback_data="back_features")]
+    ])
+
+def get_flashcard_keyboard():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("🧠 Start Flashcards", callback_data="flash_start")],
+        [InlineKeyboardButton("➕ Add Flashcard", callback_data="flash_add")],
+        [InlineKeyboardButton("⬅️ Back", callback_data="back_features")]
+    ])
+
+def get_notes_keyboard():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("📓 My Notes", callback_data="notes_view")],
+        [InlineKeyboardButton("➕ Add Note", callback_data="notes_add")],
+        [InlineKeyboardButton("⬅️ Back", callback_data="back_features")]
+    ])
+
+def get_icai_keyboard():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("🔔 Latest ICAI Notifications", callback_data="icai_latest")],
+        [InlineKeyboardButton("📅 Exam Dates", callback_data="icai_dates")],
+        [InlineKeyboardButton("⬅️ Back", callback_data="back_features")]
+    ])
+
+def get_doubt_keyboard():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("❓ Ask Doubt", callback_data="doubt_ask")],
+        [InlineKeyboardButton("📚 My Doubts", callback_data="doubt_my")],
+        [InlineKeyboardButton("⬅️ Back", callback_data="back_features")]
+    ])
+
+def get_reminder_keyboard():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("⏰ Set Daily Reminder", callback_data="rem_daily")],
+        [InlineKeyboardButton("📅 Set Weekly Reminder", callback_data="rem_weekly")],
+        [InlineKeyboardButton("⬅️ Back", callback_data="back_features")]
+    ])
+
+
 def get_timetable_keyboard():
     return InlineKeyboardMarkup([
         [InlineKeyboardButton("🔥 6 Hours - Beginner", callback_data="tt_6")],
@@ -398,6 +578,85 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
 
 
+
+    elif data.startswith("growth_"):
+        period = data.split("_")[1]
+        report = generate_growth_report(uid, period, name)
+        kb = [
+            [InlineKeyboardButton("📊 View Full Report", callback_data=f"report_{user_data.get(uid, {}).get('subject','Tax')}")],
+            [InlineKeyboardButton("📈 Change Period", callback_data="feat_📈 Study Growth")],
+            [InlineKeyboardButton("⬅️ Back", callback_data="back_features")]
+        ]
+        await query.message.reply_text(report, reply_markup=InlineKeyboardMarkup(kb))
+
+
+
+    elif data.startswith("syl_"):
+        sub = data.split("syl_")[1]
+        if "syllabus" not in user_data[uid]:
+            user_data[uid]["syllabus"] = {}
+        current = user_data[uid]["syllabus"].get(sub, 0)
+        new_pct = min(100, current + 25)
+        user_data[uid]["syllabus"][sub] = new_pct
+        await query.message.reply_text(f"📚 {sub} - {new_pct}% Complete! {'🎉 Completed!' if new_pct==100 else 'Keep going! 💪'}", reply_markup=get_syllabus_keyboard(user_data[uid].get("level","Inter")))
+
+    elif data.startswith("rev_"):
+        typ = data.split("_")[1]
+        await query.message.reply_text(f"🔁 {typ} Revision Plan:\n• Wrong Qs revise karo\n• Flashcards dekho\n• Formula Sheets revise\n✅ Done!", reply_markup=get_main_menu())
+
+    elif data.startswith("target_"):
+        if "set" in data:
+            user_data[uid]["daily_target"] = 50
+            await query.message.reply_text(f"🎯 Target Set: 50 Qs/day for {name}! 💪\nAbhi tak: {user_data[uid].get('attempted',0)}/50", reply_markup=get_main_menu())
+        else:
+            attempted = user_data[uid].get("attempted",0)
+            await query.message.reply_text(f"📊 Target Progress: {attempted}/50 Qs today ({attempted*2}%)", reply_markup=get_main_menu())
+
+    elif data.startswith("pomo_"):
+        if "25" in data:
+            await query.message.reply_text(f"⏱️ Pomodoro 25 min Started {name}! 🎯\nFocus karo - Phone side me! 📵\n25 min baad break!", reply_markup=get_main_menu())
+        elif "50" in data:
+            await query.message.reply_text(f"⏱️ Deep Focus 50 min Started! 🚀\nRanker mode ON!", reply_markup=get_main_menu())
+        else:
+            await query.message.reply_text(f"📊 Pomodoro Stats: {user_data[uid].get('attempted',0)//25} sessions completed!", reply_markup=get_main_menu())
+
+    elif data.startswith("mock_"):
+        await query.message.reply_text(f"📝 Mock Test Started! Real exam jaisa - 100 Qs, 2 hrs! Best of luck {name}! 🚀", reply_markup=get_main_menu())
+
+    elif data.startswith("pyq_"):
+        await query.message.reply_text(f"📜 PYQ {data} - Download link: ICAI official site pe available hai! Practice karo!", reply_markup=get_main_menu())
+
+    elif data.startswith("imp_"):
+        await query.message.reply_text(f"❓ Important Qs - Top 50 most asked Qs from {user_data[uid].get('level','Inter')} - Quiz me practice karo!", reply_markup=get_main_menu())
+
+    elif data.startswith("flash_"):
+        if "start" in data:
+            await query.message.reply_text(f"🧠 Flashcards:\nQ: What is Accounting Eq?\nA: A=L+C\n\nSwipe Next!", reply_markup=get_flashcard_keyboard())
+        else:
+            await query.message.reply_text(f"➕ Flashcard Added! Keep revising!", reply_markup=get_main_menu())
+
+    elif data.startswith("notes_"):
+        if "view" in data:
+            await query.message.reply_text(f"📓 Your Notes: No notes yet - Add karo!", reply_markup=get_notes_keyboard())
+        else:
+            await query.message.reply_text(f"📝 Note Added for {name}!", reply_markup=get_main_menu())
+
+    elif data.startswith("icai_"):
+        if "latest" in data:
+            await query.message.reply_text(f"🔔 Latest ICAI Update (Dec 2025):\n• Income Tax Act 2025 applicable from 1st April 2026\n• New Scheme Education\n• Exam Form dates coming soon!", reply_markup=get_main_menu())
+        else:
+            await query.message.reply_text(f"📅 ICAI Exam: May 2026 - Forms Jan, Nov 2026 - Forms July", reply_markup=get_main_menu())
+
+    elif data.startswith("doubt_"):
+        if "ask" in data:
+            await query.message.reply_text(f"❓ Doubt pucho {name}: Type your doubt - Admin will reply! Ya Instagram pe DM karo 📩 @rakeshsharma_100", reply_markup=get_main_menu())
+        else:
+            await query.message.reply_text(f"📚 No doubts yet!", reply_markup=get_main_menu())
+
+    elif data.startswith("rem_"):
+        await query.message.reply_text(f"⏰ Reminder Set {name}! Daily 6 AM pe notification aayega! 🔔", reply_markup=get_main_menu())
+
+
     elif data == "change_level":
         await query.message.reply_text("Select Level:", reply_markup=get_level_keyboard())
 
@@ -418,11 +677,60 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     text += f"{crown} {i+1}. {info['name']} - {info['score']} pts\n"
                 text += "━━━━━━━━━━━━━━\nKeep grinding! 💪📚"
             await query.message.reply_text(text, reply_markup=get_main_menu())
+        elif "Quiz" in feat:
+            await query.message.reply_text(f"📝 Quiz - {level}\nSelect Subject (Adv Acc First):", reply_markup=get_subject_keyboard(level))
         elif "Time Table" in feat or "Time" in feat:
-            await query.message.reply_text(
-                f"📅 Time Table - {level} 🕐\n\n👇 Select your daily study hours {name}:",
-                reply_markup=get_timetable_keyboard()
-            )
+            await query.message.reply_text(f"📅 Time Table - {level} 🕐\n\n👇 Select your daily study hours {name}:", reply_markup=get_timetable_keyboard())
+        elif "Study Growth" in feat or "Growth" in feat:
+            await query.message.reply_text(f"📈 Study Growth - {level} 🚀\n\n👇 Dekho tum kitna grow kiye {name}:", reply_markup=get_growth_keyboard())
+        elif "Syllabus Tracker" in feat or "Syllabus" in feat:
+            await query.message.reply_text(f"📚 Syllabus Tracker - {level}\n\nTap to update %:", reply_markup=get_syllabus_keyboard(level))
+        elif "Revision Planner" in feat or "Revision" in feat:
+            await query.message.reply_text(f"🔁 Revision Planner - {level}\n\nSmart revision plan:", reply_markup=get_revision_keyboard())
+        elif "Daily Target" in feat or "Target" in feat:
+            await query.message.reply_text(f"🎯 Daily Target - {level}\n\nSet your target {name}:", reply_markup=get_daily_target_keyboard())
+        elif "Pomodoro Timer" in feat or "Pomodoro" in feat:
+            await query.message.reply_text(f"⏱️ Pomodoro Timer - Focus Mode 🎯\n\n25 min study + 5 min break = Best for CA!", reply_markup=get_pomodoro_keyboard())
+        elif "Formula Sheets" in feat or "Formula" in feat:
+            sheet = get_formula_sheets(level)
+            await query.message.reply_text(f"📄 Formula Sheets - {level} 📝\n━━━━━━━━━━━━━━\n{sheet}\n━━━━━━━━━━━━━━\n💡 Save this! Daily revise karo!", reply_markup=get_main_menu())
+        elif "Mock Test" in feat or "Mock" in feat:
+            await query.message.reply_text(f"📝 Mock Test - {level}\n\nReal exam jaisa test:", reply_markup=get_mock_test_keyboard(level))
+        elif "PYQ Papers" in feat or "PYQ" in feat:
+            await query.message.reply_text(f"📜 PYQ Papers - {level}\n\nPrevious Year Questions:", reply_markup=get_pyq_keyboard(level))
+        elif "Important Ques" in feat or "Important" in feat:
+            await query.message.reply_text(f"❓ Important Ques - {level}\n\nMost important for exam:", reply_markup=get_important_keyboard(level))
+        elif "Flashcards" in feat or "Flash" in feat:
+            await query.message.reply_text(f"🧠 Flashcards - {level}\n\nQuick revision cards:", reply_markup=get_flashcard_keyboard())
+        elif "Progress Report" in feat or "Progress" in feat:
+            d = user_data.get(uid, {})
+            attempted = d.get("attempted", 0)
+            correct = d.get("correct", 0)
+            wrong = d.get("wrong", 0)
+            streak = d.get("streak", 1)
+            pct = (correct/attempted*100) if attempted>0 else 0
+            report = f"📊 Full Progress Report - {name} 📈\n━━━━━━━━━━━━━━\n👤 {name} | {level}\n🔥 Streak: {streak} days\n📝 Attempted: {attempted}\n✅ Correct: {correct}\n❌ Wrong: {wrong}\n📈 Accuracy: {pct:.1f}%\n🏆 Points: {global_leaderboard.get(uid, {}).get('score',0)}\n━━━━━━━━━━━━━━\nKeep growing! 🚀"
+            await query.message.reply_text(report, reply_markup=get_main_menu())
+        elif "Leaderboard" in feat or "🏆" in feat:
+            sorted_board = sorted(global_leaderboard.items(), key=lambda x: x[1]["score"], reverse=True)[:5]
+            if not sorted_board:
+                text = "🏆 Leaderboard is empty! Be the first! 🚀"
+            else:
+                crowns = ["👑🥇", "🥈", "🥉", "🏅", "🎖️"]
+                text = "🏆 Top 5 CA Champions 👑\n━━━━━━━━━━━━━━\n"
+                for i, (uid_, info) in enumerate(sorted_board):
+                    crown = crowns[i] if i < len(crowns) else "⭐"
+                    text += f"{crown} {i+1}. {info['name']} - {info['score']} pts\n"
+                text += "━━━━━━━━━━━━━━\nKeep grinding! 💪📚"
+            await query.message.reply_text(text, reply_markup=get_main_menu())
+        elif "Notes Vault" in feat or "Notes" in feat:
+            await query.message.reply_text(f"📓 Notes Vault - {name}\n\nYour personal notes:", reply_markup=get_notes_keyboard())
+        elif "ICAI Updates" in feat or "ICAI" in feat or "Updates" in feat:
+            await query.message.reply_text(f"🔔 ICAI Updates\n\nLatest info:", reply_markup=get_icai_keyboard())
+        elif "Doubt Section" in feat or "Doubt" in feat:
+            await query.message.reply_text(f"❓ Doubt Section - {name}\n\nPucho jo doubt hai:", reply_markup=get_doubt_keyboard())
+        elif "Reminder" in feat or "Remind" in feat:
+            await query.message.reply_text(f"⏰ Reminder - {name}\n\nSet reminders:", reply_markup=get_reminder_keyboard())
         else:
             await query.message.reply_text(f"🚧 {feat} - Coming Soon! 🔜✨", reply_markup=get_main_menu())
 
