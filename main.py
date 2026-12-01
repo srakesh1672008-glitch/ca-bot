@@ -19,7 +19,7 @@ def home():
     return "CA Bot Live - Full English with Emojis - All Features + Notes + Daily GM!"
 
 LEVELS = ["Foundation", "Inter", "Final"]
-FEATURES_18 = ["📝 Quiz","📅 Time Table","📈 Study Growth","📚 Syllabus Tracker","🔁 Revision Planner","🎯 Daily Target","⏱ Pomodoro Timer","📄 Formula Sheets","📝 Mock Test","📜 PYQ Papers","❓ Important Ques","🧠 Flashcards","📊 Progress Report","🏆 Leaderboard","📓 Notes Vault","🔔 ICAI Updates","❓ Doubt Section","⏰ Reminder"]
+FEATURES_18 = ["📝 Quiz","📅 Time Table","📈 Study Growth","📚 Syllabus Tracker","🔁 Revision Planner","🎯 Daily Target","⏱ Pomodoro Timer","📄 Formula Sheets","📝 Mock Test","📜 PYQ Papers","❓ Important Ques","🧠 Flashcards","📊 Progress Report","🏆 Leaderboard","📓 Notes Vault","🔔 ICAI Updates","❓ Doubt Section"]
 SUBJECTS = {"Foundation":["Accounting","Law","QT","Economics"],"Inter":["Adv Acc","Law","Tax","Costing","Audit","FM-SM"],"Final":["FR","AFM","Audit","DT","IDT","IBS"]}
 
 GOOD_MORNING_MSGS = [
@@ -292,7 +292,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     global_leaderboard[uid]["name"] = name
     track_user_for_stats(update.effective_user)
     welcome_text = f"🎉✨ Welcome {name}! ✨🎉\n\n📚 Welcome to My CA Buddy - Your CA Success Partner! 📚\n👨‍🏫 Created by Mr. Rakesh Sharma 💙\n🚀 Your CA Success Journey Starts Here! 🚀\n\n🔥 Streak: {streak} days! Keep it up! 💪🌟\n\n👇 Select your Level: 👇"
-    contact_kb = InlineKeyboardMarkup([[InlineKeyboardButton("📩 Contact Rakesh Sharma", url="https://www.instagram.com/rakeshsharma_100")],[InlineKeyboardButton("📚 Foundation", callback_data="level_Foundation")],[InlineKeyboardButton("🎯 Inter", callback_data="level_Inter")],[InlineKeyboardButton("🎓 Final", callback_data="level_Final")],])
+    contact_kb = InlineKeyboardMarkup([[InlineKeyboardButton("📩 Contact Rakesh Sharma", url="https://www.instagram.com/rakeshsharma_100?lqvp=MTNqam80OXV0cmp2MA==")],[InlineKeyboardButton("📚 Foundation", callback_data="level_Foundation")],[InlineKeyboardButton("🎯 Inter", callback_data="level_Inter")],[InlineKeyboardButton("🎓 Final", callback_data="level_Final")],])
     await update.message.reply_text(welcome_text, reply_markup=contact_kb)
 
 async def stats_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
