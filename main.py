@@ -8,7 +8,7 @@ import datetime
 from datetime import date
 from flask import Flask
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
-from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes
+from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes, MessageHandler, filters
 
 TOKEN = os.getenv("TOKEN")
 ADMIN_ID = int(os.getenv("ADMIN_ID", "0"))
@@ -19,7 +19,7 @@ def home():
     return "CA Bot Live - Full English with Emojis - All Features + Notes + Daily GM!"
 
 LEVELS = ["Foundation", "Inter", "Final"]
-FEATURES_18 = ["📝 Quiz","📅 Time Table","📈 Study Growth","📚 Syllabus Tracker","🔁 Revision Planner","🎯 Daily Target","⏱ Pomodoro Timer","📄 Formula Sheets","📝 Mock Test","📜 PYQ Papers","❓ Important Ques","🧠 Flashcards","📊 Progress Report","🏆 Leaderboard","📓 Notes Vault","🔔 ICAI Updates","❓ Doubt Section"]
+FEATURES_18 = ["📝 Quiz","📅 Time Table","📈 Study Growth","📚 Syllabus Tracker","🔁 Revision Planner","🎯 Daily Target","⏱ Pomodoro Timer","📄 Formula Sheets","📝 Mock Test","📜 PYQ Papers","❓ Important Ques","🧠 Flashcards","📊 Progress Report","🏆 Leaderboard","📓 Notes Vault","🔔 ICAI Updates","❓ Doubt Section","⏰ Reminder"]
 SUBJECTS = {"Foundation":["Accounting","Law","QT","Economics"],"Inter":["Adv Acc","Law","Tax","Costing","Audit","FM-SM"],"Final":["FR","AFM","Audit","DT","IDT","IBS"]}
 
 GOOD_MORNING_MSGS = [
@@ -191,7 +191,7 @@ FORMULA_DB = {
 }
 
 def get_formula_level_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton("Foundation", callback_data="formula_level|Foundation")],[InlineKeyboardButton("Inter", callback_data="formula_level|Inter")],[InlineKeyboardButton("Final", callback_data="formula_level|Final")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Foundation", callback_data="formula_level|Foundation")],[InlineKeyboardButton("Inter", callback_data="formula_level|Inter")],[InlineKeyboardButton("Final", callback_data="formula_level|Final")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_formula_subject_keyboard(level):
     subs = list(FORMULA_DB.get(level, {}).keys())
     kb = [[InlineKeyboardButton(s, callback_data=f"formula_sub|{level}|{s}")] for s in subs]
@@ -215,10 +215,10 @@ def get_main_menu():
 def get_subject_keyboard(level):
     subs = SUBJECTS.get(level, [])
     kb = [[InlineKeyboardButton(s, callback_data=f"sub_{s}")] for s in subs]
-    kb.append([InlineKeyboardButton("⬅️ Back", callback_data="back_features")])
+    kb.append([InlineKeyboardButton("Back", callback_data="back_features")])
     return InlineKeyboardMarkup(kb)
 def get_growth_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton("Today", callback_data="growth_today")],[InlineKeyboardButton("Weekly", callback_data="growth_weekly")],[InlineKeyboardButton("Monthly", callback_data="growth_monthly")],[InlineKeyboardButton("Streak", callback_data="growth_streak")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Today", callback_data="growth_today")],[InlineKeyboardButton("Weekly", callback_data="growth_weekly")],[InlineKeyboardButton("Monthly", callback_data="growth_monthly")],[InlineKeyboardButton("Streak", callback_data="growth_streak")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def generate_growth_report(uid, period, name):
     d = user_data.get(uid, {})
     attempted = d.get("attempted", 0)
@@ -227,21 +227,21 @@ def generate_growth_report(uid, period, name):
     pct = (correct/attempted*100) if attempted>0 else 0
     return f"{period} Report - {name} - Attempted: {attempted} Correct: {correct} Accuracy: {pct:.1f}% Streak: {streak} days"
 def get_syllabus_keyboard(level):
-    return InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_mock_test_keyboard(level):
-    return InlineKeyboardMarkup([[InlineKeyboardButton("Full Mock 100 Qs", callback_data="mock_100")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Full Mock 100 Qs", callback_data="mock_100")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_revision_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton("Today", callback_data="rev_today")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Today", callback_data="rev_today")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_daily_target_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton("Set Target", callback_data="target_set")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Set Target", callback_data="target_set")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_pomodoro_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton("25 min", callback_data="pomo_25")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("25 min", callback_data="pomo_25")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_pyq_keyboard(level):
-    return InlineKeyboardMarkup([[InlineKeyboardButton("May 2024", callback_data="pyq_may24")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("May 2024", callback_data="pyq_may24")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_important_keyboard(level):
-    return InlineKeyboardMarkup([[InlineKeyboardButton("Most Asked", callback_data="imp_50")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Most Asked", callback_data="imp_50")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_flashcard_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton("Start", callback_data="flash_start")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Start", callback_data="flash_start")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_notes_keyboard(level=None):
     kb = []
     # Filter by level if provided
@@ -254,14 +254,70 @@ def get_notes_keyboard(level=None):
         kb.append([InlineKeyboardButton(f"{note['subject']} - {note['title']}", callback_data=f"note_view|{nid}")])
     if not filtered_notes:
         kb.append([InlineKeyboardButton("No notes for this level yet!", callback_data="back_features")])
-    kb.append([InlineKeyboardButton("⬅️ Back", callback_data="back_features")])
+    kb.append([InlineKeyboardButton("Back", callback_data="back_features")])
     return InlineKeyboardMarkup(kb)
 def get_icai_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton("Latest", callback_data="icai_latest")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Latest", callback_data="icai_latest")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_doubt_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton("Ask Doubt", callback_data="doubt_ask")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("Ask Doubt", callback_data="doubt_ask")],[InlineKeyboardButton("Back", callback_data="back_features")]])
 def get_reminder_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton("Set Daily", callback_data="rem_daily")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
+    kb = [
+        [InlineKeyboardButton("🌅 Morning Study - 6:00 AM", callback_data="rem_set|06:00|Morning Study")],
+        [InlineKeyboardButton("☀️ Afternoon Study - 2:00 PM", callback_data="rem_set|14:00|Afternoon Study")],
+        [InlineKeyboardButton("🌙 Evening Study - 8:00 PM", callback_data="rem_set|20:00|Evening Study")],
+        [InlineKeyboardButton("📝 Daily Quiz - 7:00 AM", callback_data="rem_set|07:00|Daily Quiz")],
+        [InlineKeyboardButton("⏰ Custom Reminder", callback_data="rem_custom")],
+        [InlineKeyboardButton("📋 My Reminders", callback_data="rem_my")],
+        [InlineKeyboardButton("❌ Clear All", callback_data="rem_clear")],
+        [InlineKeyboardButton("🔙 Back", callback_data="back_features")]
+    ]
+    return InlineKeyboardMarkup(kb)
+
+def get_reminder_set_success_keyboard():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("📋 My Reminders", callback_data="rem_my")],
+        [InlineKeyboardButton("🔙 Back to Reminders", callback_data="rem_back")],
+        [InlineKeyboardButton("🏠 Main Menu", callback_data="back_features")]
+    ])
+
+async def send_reminder_alarm(context: ContextTypes.DEFAULT_TYPE):
+    job = context.job
+    uid = job.data['uid']
+    label = job.data['label']
+    try:
+        await context.bot.send_message(
+            chat_id=uid,
+            text=f"⏰🔔 REMINDER ALARM! 🔔⏰\n\n📚 {label}\n\n🔥 Time to Study! Let's crack CA! 💪🚀\n\n👉 /start to open My CA Buddy"
+        )
+    except Exception as e:
+        print(f"Failed to send reminder to {uid}: {e}")
+
+def schedule_user_reminder(application, uid, time_str, label):
+    """Schedule daily reminder at time_str HH:MM"""
+    try:
+        h, m = map(int, time_str.split(':'))
+        # Remove old jobs for this uid+label
+        try:
+            if application.job_queue:
+                current_jobs = application.job_queue.get_jobs_by_name(f"rem_{uid}_{label}")
+                for job in current_jobs:
+                    job.schedule_removal()
+        except:
+            pass
+        
+        # Schedule daily
+        if application.job_queue:
+            application.job_queue.run_daily(
+                send_reminder_alarm,
+                time=datetime.time(hour=h, minute=m),
+                data={'uid': uid, 'label': label},
+                name=f"rem_{uid}_{label}"
+            )
+        return True
+    except Exception as e:
+        print(f"Schedule error: {e}")
+        return False
+
 def update_streak(uid):
     today = date.today()
     d = user_data.get(uid, {})
@@ -279,6 +335,40 @@ def update_streak(uid):
     user_data[uid]["streak"] = streak
     return streak
 
+async def handle_custom_reminder_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if context.user_data.get("awaiting_reminder"):
+        txt = update.message.text.strip()
+        try:
+            parts = txt.split(" ", 1)
+            time_str = parts[0]
+            label = parts[1] if len(parts)>1 else "Study Reminder"
+            # Validate time
+            h, m = map(int, time_str.split(":"))
+            if not (0 <= h <= 23 and 0 <= m <= 59):
+                raise ValueError
+            uid = update.effective_user.id
+            if uid not in user_data:
+                user_data[uid] = {"score": 0, "attempted": 0, "correct": 0, "wrong": 0, "streak": 0, "last_date": None}
+            if "reminders" not in user_data[uid]:
+                user_data[uid]["reminders"] = []
+            user_data[uid]["reminders"].append({"time": time_str, "label": label, "active": True})
+            try:
+                schedule_user_reminder(context.application, uid, time_str, label)
+            except:
+                pass
+            context.user_data["awaiting_reminder"] = False
+            await update.message.reply_text(
+                f"✅ CUSTOM REMINDER SET! 🔔\n\n⏰ Time: {time_str}\n📚 For: {label}\n\n🔔 Daily alarm active! 🚀",
+                reply_markup=get_reminder_set_success_keyboard()
+            )
+        except Exception as e:
+            await update.message.reply_text(
+                f"❌ Invalid format! Use HH:MM Message\nExample: 06:30 Morning Revision\nError: {e}",
+                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🔙 Back", callback_data="rem_back")]])
+            )
+        return
+    return
+
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     uid = update.effective_user.id
     name = update.effective_user.first_name or "CA Aspirant"
@@ -291,8 +381,8 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     global_leaderboard[uid] = global_leaderboard.get(uid, {"name": name, "score": 0})
     global_leaderboard[uid]["name"] = name
     track_user_for_stats(update.effective_user)
-    welcome_text = f"🎉✨ Welcome {name}! ✨🎉\n\n📚 Welcome to My CA Buddy - Your CA Success Partner! 📚\n👨‍🏫 Created by Mr. Rakesh Sharma 💙\n🚀 Your CA Success Journey Starts Here! 🚀\n\n🔥 Streak: {streak} days! Keep it up! 💪🌟\n✅ v1000 - No Reminder - All Active - Emoji Quiz\n\n👇 Select your Level: 👇"
-    contact_kb = InlineKeyboardMarkup([[InlineKeyboardButton("📩 Contact Rakesh Sharma", url="https://www.instagram.com/rakeshsharma_100?lqvp=MTNqam80OXV0cmp2MA==")],[InlineKeyboardButton("📚 Foundation", callback_data="level_Foundation")],[InlineKeyboardButton("🎯 Inter", callback_data="level_Inter")],[InlineKeyboardButton("🎓 Final", callback_data="level_Final")],])
+    welcome_text = f"🎉✨ Welcome {name}! ✨🎉\n\n📚 Welcome to My CA Buddy - Your CA Success Partner! 📚\n👨‍🏫 Created by Mr. Rakesh Sharma 💙\n🚀 Your CA Success Journey Starts Here! 🚀\n\n🔥 Streak: {streak} days! Keep it up! 💪🌟\n\n👇 Select your Level: 👇"
+    contact_kb = InlineKeyboardMarkup([[InlineKeyboardButton("📩 Contact Rakesh Sharma", url="https://www.instagram.com/rakeshsharma_100")],[InlineKeyboardButton("📚 Foundation", callback_data="level_Foundation")],[InlineKeyboardButton("🎯 Inter", callback_data="level_Inter")],[InlineKeyboardButton("🎓 Final", callback_data="level_Final")],])
     await update.message.reply_text(welcome_text, reply_markup=contact_kb)
 
 async def stats_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -790,7 +880,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         else:
             hours = int(data.split("_")[1])
             tt = generate_timetable(level, hours, name)
-            kb = [[InlineKeyboardButton(f"Start {hours}H Challenge!", callback_data=f"tt_start_{hours}")],[InlineKeyboardButton("Change Hours", callback_data="feat_Time Table")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]]
+            kb = [[InlineKeyboardButton(f"Start {hours}H Challenge!", callback_data=f"tt_start_{hours}")],[InlineKeyboardButton("Change Hours", callback_data="feat_Time Table")],[InlineKeyboardButton("Back", callback_data="back_features")]]
             await query.message.reply_text(tt, reply_markup=InlineKeyboardMarkup(kb))
     elif data.startswith("tt_start_"):
         hours = data.split("_")[2]
@@ -823,7 +913,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 ch_name = chapters[idx]
                 ch_formulas = formulas[idx]
                 page_text = f"FORMULA SHEET Level: {level} Subject: {subject} Chapter: {ch_name} {ch_formulas} Tip: Screenshot lele!"
-                kb = [[InlineKeyboardButton("⬅️ Back", callback_data=f"formula_sub|{level}|{subject}")],[InlineKeyboardButton("Main Menu", callback_data="back_features")]]
+                kb = [[InlineKeyboardButton("Back", callback_data=f"formula_sub|{level}|{subject}")],[InlineKeyboardButton("Main Menu", callback_data="back_features")]]
                 await query.message.reply_text(page_text, reply_markup=InlineKeyboardMarkup(kb))
         except Exception as e:
             await query.message.reply_text(f"Error: {e}", reply_markup=get_main_menu())
@@ -834,62 +924,104 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         level = user_data.get(uid, {}).get("level", "Inter")
         if "Quiz" in feat:
             await query.message.reply_text(f"Quiz - {level} Select Subject:", reply_markup=get_subject_keyboard(level))
-        elif "Quiz" in feat:
-            await query.message.reply_text(f"📝 Quiz - {level}\nSelect Subject (Adv Acc First):", reply_markup=get_subject_keyboard(level))
-        elif "Time Table" in feat or "Time" in feat:
-            await query.message.reply_text(f"📅 Time Table - {level} 🕐\n\n👇 Select your daily study hours {name}:", reply_markup=get_timetable_keyboard())
-        elif "Study Growth" in feat or "Growth" in feat:
-            await query.message.reply_text(f"📈 Study Growth - {level} 🚀\n\n👇 Dekho tum kitna grow kiye {name}:", reply_markup=get_growth_keyboard())
-        elif "Syllabus Tracker" in feat or "Syllabus" in feat:
-            await query.message.reply_text(f"📚 Syllabus Tracker - {level}\n\nTap to update %:", reply_markup=get_syllabus_keyboard(level))
-        elif "Revision Planner" in feat or "Revision" in feat:
-            await query.message.reply_text(f"🔁 Revision Planner - {level}\n\nSmart revision plan:", reply_markup=get_revision_keyboard())
-        elif "Daily Target" in feat or "Target" in feat:
-            await query.message.reply_text(f"🎯 Daily Target - {level}\n\nSet your target {name}:", reply_markup=get_daily_target_keyboard())
-        elif "Pomodoro Timer" in feat or "Pomodoro" in feat:
-            await query.message.reply_text(f"⏱️ Pomodoro Timer - Focus Mode 🎯\n\n25 min study + 5 min break = Best for CA!", reply_markup=get_pomodoro_keyboard())
-        elif "Formula Sheets" in feat or "Formula" in feat:
-            sheet = get_formula_sheets(level)
-            await query.message.reply_text(f"📄 Formula Sheets - {level} 📝\n━━━━━━━━━━━━━━\n{sheet}\n━━━━━━━━━━━━━━\n💡 Save this! Daily revise karo!", reply_markup=get_main_menu())
-        elif "Mock Test" in feat or "Mock" in feat:
-            await query.message.reply_text(f"📝 Mock Test - {level}\n\nReal exam jaisa test:", reply_markup=get_mock_test_keyboard(level))
-        elif "PYQ Papers" in feat or "PYQ" in feat:
-            await query.message.reply_text(f"📜 PYQ Papers - {level}\n\nPrevious Year Questions:", reply_markup=get_pyq_keyboard(level))
-        elif "Important Ques" in feat or "Important" in feat:
-            await query.message.reply_text(f"❓ Important Ques - {level}\n\nMost important for exam:", reply_markup=get_important_keyboard(level))
-        elif "Flashcards" in feat or "Flash" in feat:
-            await query.message.reply_text(f"🧠 Flashcards - {level}\n\nQuick revision cards:", reply_markup=get_flashcard_keyboard())
-        elif "Progress Report" in feat or "Progress" in feat:
+        elif "Leaderboard" in feat:
+            sorted_board = sorted(global_leaderboard.items(), key=lambda x: x[1]["score"], reverse=True)[:5]
+            if not sorted_board:
+                text = "Leaderboard empty! Be first!"
+            else:
+                text = "Top 5 CA Champions\n"
+                for i, (uid_, info) in enumerate(sorted_board):
+                    text += f"{i+1}. {info['name']} - {info['score']} pts\n"
+            await query.message.reply_text(text, reply_markup=get_main_menu())
+        elif "Time Table" in feat:
+            await query.message.reply_text(f"Time Table - {level}", reply_markup=get_timetable_keyboard())
+        elif "Study Growth" in feat:
+            await query.message.reply_text(f"Study Growth - {level}", reply_markup=get_growth_keyboard())
+        elif "Notes Vault" in feat:
+            # Filter notes by current level
+            current_level = user_data.get(uid, {}).get("level", None)
+            if not NOTES_DB:
+                await query.message.reply_text("📓 Notes Vault empty! Admin will add notes soon! Use /addnote", reply_markup=get_main_menu())
+            else:
+                # Count notes for this level
+                if current_level:
+                    allowed = SUBJECTS.get(current_level, [])
+                    count = len([n for n in NOTES_DB.values() if n['subject'] in allowed])
+                    await query.message.reply_text(f"📓 Notes Vault - {current_level} - {count} notes (out of {len(NOTES_DB)} total):", reply_markup=get_notes_keyboard(current_level))
+                else:
+                    await query.message.reply_text(f"📓 Notes Vault - {len(NOTES_DB)} notes:", reply_markup=get_notes_keyboard())
+        elif "Formula Sheets" in feat:
+            await query.message.reply_text(f"Formula Sheets - Select Level:", reply_markup=get_formula_level_keyboard())
+        elif "Progress Report" in feat:
             d = user_data.get(uid, {})
             attempted = d.get("attempted", 0)
             correct = d.get("correct", 0)
-            wrong = d.get("wrong", 0)
-            streak = d.get("streak", 1)
             pct = (correct/attempted*100) if attempted>0 else 0
-            report = f"📊 Full Progress Report - {name} 📈\n━━━━━━━━━━━━━━\n👤 {name} | {level}\n🔥 Streak: {streak} days\n📝 Attempted: {attempted}\n✅ Correct: {correct}\n❌ Wrong: {wrong}\n📈 Accuracy: {pct:.1f}%\n🏆 Points: {global_leaderboard.get(uid, {}).get('score',0)}\n━━━━━━━━━━━━━━\nKeep growing! 🚀"
+            report = f"Full Report - {name} Attempted: {attempted} Correct: {correct} Accuracy: {pct:.1f}% Points: {global_leaderboard.get(uid, {}).get('score',0)}"
             await query.message.reply_text(report, reply_markup=get_main_menu())
-        elif "Leaderboard" in feat or "🏆" in feat:
-            sorted_board = sorted(global_leaderboard.items(), key=lambda x: x[1]["score"], reverse=True)[:5]
-            if not sorted_board:
-                text = "🏆 Leaderboard is empty! Be the first! 🚀"
-            else:
-                crowns = ["👑🥇", "🥈", "🥉", "🏅", "🎖️"]
-                text = "🏆 Top 5 CA Champions 👑\n━━━━━━━━━━━━━━\n"
-                for i, (uid_, info) in enumerate(sorted_board):
-                    crown = crowns[i] if i < len(crowns) else "⭐"
-                    text += f"{crown} {i+1}. {info['name']} - {info['score']} pts\n"
-                text += "━━━━━━━━━━━━━━\nKeep grinding! 💪📚"
-            await query.message.reply_text(text, reply_markup=get_main_menu())
-        elif "Notes Vault" in feat or "Notes" in feat:
-            await query.message.reply_text(f"📓 Notes Vault - {name}\n\nYour personal notes:", reply_markup=get_notes_keyboard())
-        elif "ICAI Updates" in feat or "ICAI" in feat or "Updates" in feat:
-            await query.message.reply_text(f"🔔 ICAI Updates\n\nLatest info:", reply_markup=get_icai_keyboard())
-        elif "Doubt Section" in feat or "Doubt" in feat:
-            await query.message.reply_text(f"❓ Doubt Section - {name}\n\nPucho jo doubt hai:", reply_markup=get_doubt_keyboard())
-        elif "Reminder" in feat or "Remind" in feat:
-            await query.message.reply_text(f"⏰ Reminder - {name}\n\nSet reminders:", reply_markup=get_reminder_keyboard())
+        elif "Reminder" in feat:
+            await query.message.reply_text(
+                f"⏰ REMINDER SETUP - {name} ⏰\n\nSelect a reminder to set alarm!\nAt that time bot will send you alarm notification! 🔔\n\n👇 Choose:",
+                reply_markup=get_reminder_keyboard()
+            )
         else:
-            await query.message.reply_text(f"🚧 {feat} - Coming Soon! 🔜✨", reply_markup=get_main_menu())
+            await query.message.reply_text(f"{feat} - Coming Soon! 🚀\nAdmin will add soon!", reply_markup=get_main_menu())
+    elif data.startswith("rem_set|"):
+        # Set reminder with time|label
+        try:
+            _, time_str, label = data.split("|")
+            if uid not in user_data:
+                user_data[uid] = {"score": 0, "attempted": 0, "correct": 0, "wrong": 0, "streak": 0, "last_date": None}
+            if "reminders" not in user_data[uid]:
+                user_data[uid]["reminders"] = []
+            # Add to list
+            user_data[uid]["reminders"].append({"time": time_str, "label": label, "active": True})
+            # Schedule it
+            try:
+                schedule_user_reminder(context.application, uid, time_str, label)
+            except:
+                pass
+            await query.message.reply_text(
+                f"✅ REMINDER SET! 🔔\n\n⏰ Time: {time_str}\n📚 For: {label}\n\n🔔 Daily alarm set! Bot will send you notification daily at {time_str}!\n\n💪 Stay consistent! 🚀",
+                reply_markup=get_reminder_set_success_keyboard()
+            )
+        except Exception as e:
+            await query.message.reply_text(f"❌ Failed to set reminder: {e}", reply_markup=get_reminder_keyboard())
+
+    elif data == "rem_custom":
+        context.user_data["awaiting_reminder"] = True
+        await query.message.reply_text(
+            "⏰ CUSTOM REMINDER ⏰\n\nSend time in format:\n`HH:MM Your Message`\n\nExample:\n`06:30 Morning Revision`\n`21:00 Tax Revision`\n\n👇 Send now:",
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🔙 Back", callback_data="rem_back")]])
+        )
+
+    elif data == "rem_my":
+        rems = user_data.get(uid, {}).get("reminders", [])
+        if not rems:
+            txt = "📋 No reminders set yet!\n\nSet a reminder from below:"
+            await query.message.reply_text(txt, reply_markup=get_reminder_keyboard())
+        else:
+            txt = f"📋 YOUR REMINDERS - {name} ({len(rems)})\n━━━━━━━━━━━━━━\n"
+            for i, r in enumerate(rems, 1):
+                txt += f"{i}. ⏰ {r['time']} - {r['label']}\n"
+            txt += "\n🔔 Daily alarms active! 🚀"
+            await query.message.reply_text(txt, reply_markup=get_reminder_keyboard())
+
+    elif data == "rem_clear":
+        if uid in user_data and "reminders" in user_data[uid]:
+            user_data[uid]["reminders"] = []
+        # Clear jobs
+        try:
+            if context.application.job_queue:
+                for job in context.application.job_queue.jobs():
+                    if job.name and job.name.startswith(f"rem_{uid}_"):
+                        job.schedule_removal()
+        except:
+            pass
+        await query.message.reply_text("🗑️ All reminders cleared! ✅", reply_markup=get_reminder_keyboard())
+
+    elif data == "rem_back":
+        await query.message.reply_text("⏰ REMINDER SETUP\n\nSelect a reminder:", reply_markup=get_reminder_keyboard())
 
     elif data == "back_features":
         await query.message.reply_text("Select Feature:", reply_markup=get_main_menu())
@@ -905,7 +1037,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         bank = QUIZ_BANK.get(sub, [])
         q, opts, _ = bank[0]
         kb = [[InlineKeyboardButton(o, callback_data=f"ans_{sub}_0_{i}")] for i, o in enumerate(opts)]
-        await query.message.reply_text(f"📝 Q1 [{sub}] ❓\n\n❓ {q} 📚✨", reply_markup=InlineKeyboardMarkup(kb))
+        await query.message.reply_text(f"Q1 [{sub}]\n\n{q}", reply_markup=InlineKeyboardMarkup(kb))
     elif data.startswith("ans_"):
         parts = data.split("_")
         if "FM-SM" in data:
@@ -930,16 +1062,16 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 global_leaderboard[uid] = {"name": name, "score": 0}
             global_leaderboard[uid]["score"] = global_leaderboard[uid].get("score",0) + 10
             global_leaderboard[uid]["name"] = name
-            result = "✅ Correct! Amazing! 🎉 +10 Points! 🔥💪"
+            result = "Correct! Amazing! +10 Points!"
         else:
             user_data[uid]["wrong"] = user_data[uid].get("wrong",0) + 1
-            result = f"❌ Oops! Wrong! 😔\n✅ Correct: {bank[q_idx][1][correct]} 📚\n💪 Keep learning! 🔥"
+            result = f"Oops! Wrong! Correct Answer: {bank[q_idx][1][correct]} Keep learning!"
         await query.message.reply_text(f"{result}\n\nQ{q_idx+1} was: {q_text}")
         next_idx = q_idx + 1
         user_data[uid]["q_index"] = next_idx
         if next_idx < len(bank):
             streak = user_data[uid].get("streak",1)
-            kb = [[InlineKeyboardButton("⬅️ Back", callback_data="back_subjects"),InlineKeyboardButton("📊 View Report", callback_data=f"report_{sub}")],[InlineKeyboardButton(f"➡️ Next (Q{next_idx+1}) Streak {streak}", callback_data=f"next_{sub}_{next_idx}")]]
+            kb = [[InlineKeyboardButton("Back", callback_data="back_subjects"),InlineKeyboardButton("View Report", callback_data=f"report_{sub}")],[InlineKeyboardButton(f"Next (Q{next_idx+1}) Streak {streak}", callback_data=f"next_{sub}_{next_idx}")]]
             await query.message.reply_text("What next?", reply_markup=InlineKeyboardMarkup(kb))
         else:
             await query.message.reply_text(f"Quiz Completed! Score: {user_data[uid]['score']}/{user_data[uid]['attempted']}", reply_markup=get_main_menu())
@@ -953,7 +1085,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         bank = QUIZ_BANK.get(sub, [])
         q, opts, _ = bank[idx]
         kb = [[InlineKeyboardButton(o, callback_data=f"ans_{sub}_{idx}_{i}")] for i, o in enumerate(opts)]
-        await query.message.reply_text(f"📝 Q{idx+1} [{sub}] ❓\n\n❓ {q} 📚✨", reply_markup=InlineKeyboardMarkup(kb))
+        await query.message.reply_text(f"Q{idx+1} [{sub}]\n\n{q}", reply_markup=InlineKeyboardMarkup(kb))
     elif data == "back_subjects":
         level = user_data.get(uid, {}).get("level", "Inter")
         await query.message.reply_text("Select Subject:", reply_markup=get_subject_keyboard(level))
@@ -966,7 +1098,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         streak = d.get("streak", 0)
         pct = (correct/attempted*100) if attempted>0 else 0
         report_text = f"Your Report - {sub} Name: {name} Streak: {streak} days Attempted: {attempted} Correct: {correct} Wrong: {wrong} Accuracy: {pct:.1f}%"
-        kb = [[InlineKeyboardButton("Back to Subjects", callback_data="back_subjects")],[InlineKeyboardButton(f"➡️ Next (Q{d.get('q_index',0)+1})", callback_data=f"next_{sub}_{d.get('q_index',0)}")]]
+        kb = [[InlineKeyboardButton("Back to Subjects", callback_data="back_subjects")],[InlineKeyboardButton(f"Next (Q{d.get('q_index',0)+1})", callback_data=f"next_{sub}_{d.get('q_index',0)}")]]
         await query.message.reply_text(report_text, reply_markup=InlineKeyboardMarkup(kb))
     elif data.startswith("note_view|"):
         nid = data.split("|")[1]
@@ -975,29 +1107,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             txt = f"📚 {note['subject']} - {note['title']}\n━━━━━━━━━━━━━━\n{note['content']}\n━━━━━━━━━━━━━━\n💡 Tip: {note['tip']}\n📅 {note['date']}"
             current_level = user_data.get(uid, {}).get("level", None)
             await query.message.reply_text(txt, reply_markup=get_notes_keyboard(current_level))
-    elif data == "icai_latest":
-        await query.message.reply_text(f"🔔 LATEST ICAI NOTIFICATIONS 🔔\n━━━━━━━━━━━━━━\n📅 Latest Updates:\n• CA Final Nov 2024 Results Declared! 🎉\n• Foundation June 2025 Registration Open 📚\n• Inter Audit New Amendments 📖\n• ICAI BOS New Study Material Released 🚀\n\n💡 Check icai.org for official updates!\n🔗 https://www.icai.org", reply_markup=get_icai_keyboard())
-    elif data == "icai_dates":
-        await query.message.reply_text(f"📅 ICAI EXAM DATES 📅\n━━━━━━━━━━━━━━\n• Foundation: June 2025 📚\n• Inter: May 2025 🎯\n• Final: May 2025 🎓\n• Results: Expected July 2025 📊\n\n⏰ Prepare well! 🔥💪", reply_markup=get_icai_keyboard())
-    elif data == "flash_start":
-        kb = [[InlineKeyboardButton("👁️ Show Answer", callback_data="flash_answer")],[InlineKeyboardButton("➡️ Next", callback_data="flash_next")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]]
-        await query.message.reply_text(f"🧠 FLASHCARD 1 📚\n━━━━━━━━━━━━━━\n❓ Q: What is Accounting Equation?\n\n💡 Tap Show Answer! 👇", reply_markup=InlineKeyboardMarkup(kb))
-    elif data == "flash_answer":
-        await query.message.reply_text(f"✅ ANSWER:\n💰 Assets = Liabilities + Capital 💰\n\n💡 Tip: Assets = What company owns! 📚", reply_markup=get_flashcard_keyboard())
-    elif data == "flash_next":
-        await query.message.reply_text(f"🧠 FLASHCARD 2 📚\n━━━━━━━━━━━━━━\n❓ Q: What is GAAP?\n✅ A: Generally Accepted Accounting Principles 📖", reply_markup=get_flashcard_keyboard())
-    elif data == "doubt_ask":
-        await query.message.reply_text(f"❓ ASK YOUR DOUBT ❓\n━━━━━━━━━━━━━━\n📝 Type your doubt here and send!\n👨‍🏫 Mr. Rakesh Sharma will reply! 💙\n\nExample: Sir, Provision vs Reserve? 🤔", reply_markup=get_doubt_keyboard())
-    elif data == "doubt_my":
-        await query.message.reply_text(f"📚 MY DOUBTS - {name}\n━━━━━━━━━━━━━━\nNo doubts asked yet!\n❓ Ask your first doubt! 🚀", reply_markup=get_doubt_keyboard())
-    elif data == "imp_50":
-        await query.message.reply_text(f"❓ IMPORTANT QUESTIONS - {level} 📚\n━━━━━━━━━━━━━━\n🔥 Top 50 Most Asked:\n1. Accounting Equation 💰\n2. Golden Rules 📖\n3. Bank Reconciliation 🏦\n4. Depreciation Methods 📉\n5. Trial Balance ⚖️\n\n💡 Full list in Notes Vault! 📓", reply_markup=get_main_menu())
-    elif data == "mock_start":
-        await query.message.reply_text(f"📝 MOCK TEST - {level} 🎯\n━━━━━━━━━━━━━━\n📝 10 Qs, 20 mins!\nReady? Let's go! 🚀💪", reply_markup=get_subject_keyboard(level))
-    elif data == "pyq_view":
-        await query.message.reply_text(f"📜 PYQ PAPERS - {level} 📚\n━━━━━━━━━━━━━━\n📚 PYQ Available:\n• 2024 Papers ✅\n• 2023 Papers ✅\n• Chapter-wise PYQ 📖\n\nCheck Notes Vault! 📓", reply_markup=get_main_menu())
     else:
-        await query.message.reply_text(f"✅ {data} - Active! 🚀\n\n🎉 Feature working! All 17 features active! 💪", reply_markup=get_main_menu())
+        await query.message.reply_text(f"{data} - Coming Soon!", reply_markup=get_main_menu())
 
 def run_flask():
     port = int(os.environ.get("PORT", 10000))
@@ -1033,6 +1144,7 @@ if __name__ == "__main__":
     app.add_handler(CommandHandler("checkpremium", checkpremium_command))
     app.add_handler(CommandHandler("myid", myid_command))
     app.add_handler(CommandHandler("getid", getid_command))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_custom_reminder_text), group=0)
     app.add_handler(CallbackQueryHandler(button_handler))
     scheduler_thread = threading.Thread(target=schedule_daily_goodmorning, args=(app,), daemon=True)
     scheduler_thread.start()
