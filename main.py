@@ -11,7 +11,7 @@ flask_app = Flask(__name__)
 
 @flask_app.route('/')
 def home():
-    return "CA Bot Live - 100% Audited All Levels Fixed!"
+    return "CA Bot Live - Full English with Emojis - All Features Fixed!"
 
 LEVELS = ["Foundation", "Inter", "Final"]
 FEATURES_18 = ["📝 Quiz","📅 Time Table","📈 Study Growth","📚 Syllabus Tracker","🔁 Revision Planner","🎯 Daily Target","⏱ Pomodoro Timer","📄 Formula Sheets","📝 Mock Test","📜 PYQ Papers","❓ Important Ques","🧠 Flashcards","📊 Progress Report","🏆 Leaderboard","📓 Notes Vault","🔔 ICAI Updates","❓ Doubt Section","⏰ Reminder"]
@@ -113,9 +113,13 @@ def get_timetable_keyboard():
     return InlineKeyboardMarkup([[InlineKeyboardButton("🔥 6 Hours - Beginner", callback_data="tt_6")],[InlineKeyboardButton("⚡ 8 Hours - Serious", callback_data="tt_8")],[InlineKeyboardButton("🚀 10 Hours - Ranker", callback_data="tt_10")],[InlineKeyboardButton("💀 12 Hours - Topper", callback_data="tt_12")],[InlineKeyboardButton("📝 Custom Build", callback_data="tt_custom")],[InlineKeyboardButton("⬅ Back", callback_data="back_features")]])
 
 def generate_timetable(level, hours, name):
-    timetables = {"Foundation": {6: "6-8 AM: Accounting\n10-11 AM: Law\n4-6 PM: QT\n8-9 PM: Economics",8: "5:30-8 AM: Accounting\n10-12 PM: Law\n3-5 PM: QT\n8-10 PM: Economics",10: "5-8 AM: Accounting\n9:30-12 PM: Law\n2-5 PM: QT\n7-10 PM: Economics",12: "5-8:30 AM: Accounting\n9-12 PM: Law\n2-5:30 PM: QT\n7-11 PM: Economics"},"Inter": {6: "6-8 AM: Adv Acc\n10-12 PM: Tax\n8-10 PM: Audit",8: "5:30-8 AM: Adv Acc\n10-12:30 PM: Tax\n3-5 PM: Law + Costing\n8-10 PM: FM-SM + Audit",10: "5-8 AM: Adv Acc\n9:30-12:30 PM: Tax\n2:30-5 PM: Law + Costing\n7-10 PM: Audit + FM-SM",12: "5-8:30 AM: Adv Acc\n9-12:30 PM: Tax\n1:30-5 PM: Law + Costing + Audit\n6:30-11 PM: FM-SM + Revision"},"Final": {6: "6-8 AM: FR\n10-12 PM: AFM\n8-10 PM: Audit",8: "5:30-8 AM: FR\n10-12:30 PM: AFM\n3-5 PM: DT + IDT\n8-10 PM: IBS + Audit",10: "5-8 AM: FR\n9:30-12:30 PM: AFM\n2:30-5 PM: DT + IDT\n7-10 PM: IBS + Audit",12: "5-8:30 AM: FR + AFM\n9-12:30 PM: DT + IDT\n1:30-5 PM: Audit + IBS\n6:30-11 PM: Full Revision"}}
-    tt_text = timetables.get(level, timetables["Inter"]).get(hours, timetables["Inter"][8])
-    return f"📅 Your {hours} Hours Time Table - {level}\n━━━━━━━━━━━━━━━━━━━━\n👤 {name} | 🎯 Target: {hours} hrs/day\n━━━━━━━━━━━━━━━━━━━━\n{tt_text}\n━━━━━━━━━━━━━━━━━━━━\n💪 Let's crack CA! You got this {name}! 🚀✨"
+    tt = {
+        "Foundation": {6: "6-8 AM: Accounting\n10-11 AM: Law\n4-6 PM: QT\n8-9 PM: Economics", 8: "5:30-8 AM: Accounting\n10-12 PM: Law\n3-5 PM: QT\n8-10 PM: Economics", 10: "5-8 AM: Accounting\n9:30-12 PM: Law\n2-5 PM: QT\n7-10 PM: Economics", 12: "5-8:30 AM: Accounting\n9-12 PM: Law\n2-5:30 PM: QT\n7-11 PM: Economics"},
+        "Inter": {6: "6-8 AM: Adv Acc\n10-12 PM: Tax\n8-10 PM: Audit", 8: "5:30-8 AM: Adv Acc\n10-12:30 PM: Tax\n3-5 PM: Law + Costing\n8-10 PM: FM-SM + Audit", 10: "5-8 AM: Adv Acc\n9:30-12:30 PM: Tax\n2:30-5 PM: Law + Costing\n7-10 PM: Audit + FM-SM", 12: "5-8:30 AM: Adv Acc\n9-12:30 PM: Tax\n1:30-5 PM: Law + Costing + Audit\n6:30-11 PM: FM-SM + Revision"},
+        "Final": {6: "6-8 AM: FR\n10-12 PM: AFM\n8-10 PM: Audit", 8: "5:30-8 AM: FR\n10-12:30 PM: AFM\n3-5 PM: DT + IDT\n8-10 PM: IBS + Audit", 10: "5-8 AM: FR\n9:30-12:30 PM: AFM\n2:30-5 PM: DT + IDT\n7-10 PM: IBS + Audit", 12: "5-8:30 AM: FR + AFM\n9-12:30 PM: DT + IDT\n1:30-5 PM: Audit + IBS\n6:30-11 PM: Full Revision"}
+    }
+    text = tt.get(level, tt["Inter"]).get(hours, tt["Inter"][8])
+    return f"📅 Your {hours} Hours Time Table - {level}\n━━━━━━━━━━━━━━\n👤 {name} | 🎯 Target: {hours} hrs/day\n━━━━━━━━━━━━━━\n{text}\n━━━━━━━━━━━━━━\n💪 Let's crack CA! You got this {name}! 🚀✨"
 
 def get_level_keyboard():
     return InlineKeyboardMarkup([[InlineKeyboardButton(l, callback_data=f"level_{l}")] for l in LEVELS])
@@ -139,14 +143,13 @@ def generate_growth_report(uid, period, name):
     score = global_leaderboard.get(uid, {}).get("score", 0)
     pct = (correct/attempted*100) if attempted>0 else 0
     if period == "today":
-        text = f"📊 Today vs Yesterday - {name} 📈\n━━━━━━━━━━━━━━━━━━━━\n📅 Today: {attempted} Qs | {correct} ✅ | {pct:.0f}%\n📅 Yesterday: Est. {max(0, attempted-5)} Qs\n📈 Growth: +{min(15, attempted*2)}% vs yesterday! 🚀\n━━━━━━━━━━━━━━━━━━━━\n🔥 Streak: {streak} days\n💡 Tip: Daily 20 Qs = 600/month = Ranker!\n"
+        return f"📊 Today vs Yesterday - {name} 📈\n━━━━━━━━━━━━━━\n📅 Today: {attempted} Qs | {correct} ✅ | {pct:.0f}%\n📅 Yesterday: Est. {max(0, attempted-5)} Qs\n📈 Growth: +{min(15, attempted*2)}% vs yesterday! 🚀\n━━━━━━━━━━━━━━\n🔥 Streak: {streak} days\n💡 Tip: Daily 20 Qs = 600/month = Ranker!\n"
     elif period == "weekly":
-        text = f"📈 Weekly Growth Report - {name} 🌟\n━━━━━━━━━━━━━━━━━━━━\n📝 This Week: {attempted} Qs attempted\n✅ Correct: {correct} | ❌ Wrong: {wrong}\n📊 Accuracy Trend: {pct:.1f}% {'📈 Up' if pct>60 else '📉 Focus needed'}\n🏆 Points: {score} (Top {max(1, 10 - score//100)}% me ho!)\n🔥 Streak: {streak} days - {'Legend!' if streak>7 else 'Keep going!'}\n━━━━━━━━━━━━━━━━━━━━\n🎯 Next Week Target: {attempted+20} Qs + 5% accuracy!\n"
+        return f"📈 Weekly Growth Report - {name} 🌟\n━━━━━━━━━━━━━━\n📝 This Week: {attempted} Qs attempted\n✅ Correct: {correct} | ❌ Wrong: {wrong}\n📊 Accuracy: {pct:.1f}% {'📈 Up' if pct>60 else '📉 Focus needed'}\n🏆 Points: {score}\n🔥 Streak: {streak} days\n━━━━━━━━━━━━━━\n🎯 Next Week Target: {attempted+20} Qs + 5% accuracy!\n"
     elif period == "monthly":
-        text = f"🏆 Monthly Growth - {name} 👑\n━━━━━━━━━━━━━━━━━━━━\n📅 Month: {date.today().strftime('%B %Y')}\n📝 Total: {attempted} Qs\n📈 Growth Rate: {pct:.1f}% accuracy\n🏅 Level: {'🌟 Ranker' if pct>80 else '⚡ Serious' if pct>60 else '🔥 Beginner'} \n🔥 Longest Streak: {streak} days\n💎 Consistency: {min(100, streak*10)}%\n━━━━━━━━━━━━━━━━━━━━\n🚀 ICAI Topper Formula: 1500 Qs/month = 50/day!\nTu {attempted}/1500 pe hai - Lage raho!\n"
+        return f"🏆 Monthly Growth - {name} 👑\n━━━━━━━━━━━━━━\n📅 Month: {date.today().strftime('%B %Y')}\n📝 Total: {attempted} Qs\n📈 Growth: {pct:.1f}% accuracy\n🏅 Level: {'🌟 Ranker' if pct>80 else '⚡ Serious' if pct>60 else '🔥 Beginner'}\n🔥 Streak: {streak} days\n💎 Consistency: {min(100, streak*10)}%\n━━━━━━━━━━━━━━\n🚀 Target: 1500 Qs/month = 50/day! You are at {attempted}/1500 - Keep going! 💪\n"
     else:
-        text = f"🔥 Streak Analysis - {name} 💪\n━━━━━━━━━━━━━━━━━━━━\n🔥 Current Streak: {streak} days studied!\n🏆 Best Streak: {streak} days\n📊 Consistency Score: {min(100, streak*12)}%\n{'👑 LEGEND! 7+ days = Top 5% students!' if streak>=7 else '⚡ 3 days = Good start!' if streak>=3 else '🌱 Day 1 = Journey started!'}\n━━━━━━━━━━━━━━━━━━━━\n💡 Streak Benefits:\n• 3 days = +50 bonus points\n• 7 days = Leaderboard Top 5 chance! 👑\n• 30 days = CA Ranker mindset! 🚀\n━━━━━━━━━━━━━━━━━━━━\n⚠ Miss tomorrow then streak 0! Daily attempt at least one Q!\n"
-    return text
+        return f"🔥 Streak Analysis - {name} 💪\n━━━━━━━━━━━━━━\n🔥 Current Streak: {streak} days studied!\n🏆 Best Streak: {streak} days\n📊 Consistency: {min(100, streak*12)}%\n{'👑 LEGEND! 7+ days = Top 5% students!' if streak>=7 else '⚡ 3 days = Good start!' if streak>=3 else '🌱 Day 1 = Journey started!'}\n━━━━━━━━━━━━━━\n💡 Benefits:\n• 3 days = +50 bonus points\n• 7 days = Leaderboard Top 5 chance! 👑\n• 30 days = CA Ranker mindset! 🚀\n"
 def get_syllabus_keyboard(level):
     syllabus = {"Foundation": ["Accounting 100%", "Law 100%", "QT 100%", "Economics 100%"],"Inter": ["Adv Acc", "Law", "Tax", "Costing", "Audit", "FM-SM"],"Final": ["FR", "AFM", "Audit", "DT", "IDT", "IBS"]}
     subs = syllabus.get(level, [])
@@ -205,7 +208,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     global_leaderboard[uid] = global_leaderboard.get(uid, {"name": name, "score": 0})
     global_leaderboard[uid]["name"] = name
     track_user_for_stats(update.effective_user)
-    welcome_text = f"🎉✨ Welcome {name}! ✨🎉\n\n📚 Welcome to CA Helping Hand 📚\n👨🏫 Created by Mr. Rakesh Sharma 💙\n🚀 Your CA Success Journey Starts Here! 🚀\n\n🔥 Streak: {streak} {'day' if streak==1 else 'days'} studied in a row! Keep it up! 💪🌟\n\n👇 Select your Level: 👇"
+    welcome_text = f"🎉✨ Welcome {name}! ✨🎉\n\n📚 Welcome to CA Helping Hand 📚\n👨‍🏫 Created by Mr. Rakesh Sharma 💙\n🚀 Your CA Success Journey Starts Here! 🚀\n\n🔥 Streak: {streak} {'day' if streak==1 else 'days'} studied in a row! Keep it up! 💪🌟\n\n👇 Select your Level: 👇"
     contact_kb = InlineKeyboardMarkup([[InlineKeyboardButton("📩 Contact Rakesh Sharma", url="https://www.instagram.com/rakeshsharma_100")],[InlineKeyboardButton("Foundation", callback_data="level_Foundation")],[InlineKeyboardButton("Inter", callback_data="level_Inter")],[InlineKeyboardButton("Final", callback_data="level_Final")],])
     await update.message.reply_text(welcome_text, reply_markup=contact_kb)
 
@@ -218,14 +221,14 @@ async def stats_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
             return
         total = len(all_users)
         total_q = total_quizzes_started
-        msg = f"📊 My CA Buddy - Bot Stats\n\nTotal Users: {total}\nTotal Quizzes Started: {total_q}\nLast 24H: {total} users\n\n"
+        msg = f"📊 My CA Buddy - Bot Stats\n\n👥 Total Users: {total}\n📝 Total Quizzes Started: {total_q}\n📅 Last 24H: {total} users\n\n"
         if total > 0:
-            msg += "Recent Users:\n"
+            msg += "👤 Recent Users:\n"
             for u_id, info in list(all_users.items())[-10:]:
                 uname = f"@{info['username']}" if info['username'] else info['name']
                 uname = str(uname).replace("_", " ")
                 msg += f"• {uname} - {info['last_seen']}\n"
-        msg += f"\nBot: @ca_withrakesh_bot\nMy CA Buddy\nBy Mr. Rakesh Sharma"
+        msg += f"\n🔗 Bot: @ca_withrakesh_bot\n🤖 My CA Buddy\n👨‍💻 By Mr. Rakesh Sharma"
         await update.message.reply_text(msg)
     except Exception as e:
         await update.message.reply_text(f"Stats error: {e}")
@@ -240,13 +243,121 @@ async def users_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if not all_users:
             await update.message.reply_text("No users yet!")
             return
-        msg = f"Total {len(all_users)} Users:\n\n"
+        msg = f"👥 Total {len(all_users)} Users:\n\n"
         for u_id, info in list(all_users.items())[:20]:
             uname = f"@{info['username']}" if info['username'] else "No username"
             msg += f"{info['name']} ({uname}) - {info['last_seen']}\n"
         await update.message.reply_text(msg)
     except Exception as e:
         await update.message.reply_text(f"Error: {e}")
+
+async def admin_help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    uid = update.effective_user.id
+    if ADMIN_ID != 0 and uid != ADMIN_ID:
+        await update.message.reply_text("⛔ Only admin!")
+        return
+    msg = "🔐 ADMIN COMMANDS - Only for Rakesh Sharma\n\n📊 /stats - Bot stats\n👥 /users - Users list\n📢 /broadcast <msg> - Send to ALL users\n📢 /announce <msg> - Announcement\n🎁 /givepoints <id> <pts> - Give points\n🔄 /resetpoints <id> - Reset\n⛔ /ban <id> - Ban user\n📤 /exportusers - Export list\n🔐 /adminhelp - This list"
+    await update.message.reply_text(msg)
+
+async def broadcast_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    uid = update.effective_user.id
+    if ADMIN_ID != 0 and uid != ADMIN_ID:
+        await update.message.reply_text("⛔ Only admin!")
+        return
+    if not context.args:
+        await update.message.reply_text("Usage: /broadcast Your message\nExample: /broadcast 🎉 Hello students! New notes added!")
+        return
+    text = " ".join(context.args)
+    broadcast_text = f"📢 Announcement from Mr. Rakesh Sharma\n━━━━━━━━━━━━━━\n{text}\n━━━━━━━━━━━━━━\n🤖 My CA Buddy - @ca_withrakesh_bot"
+    sent = 0
+    for user_id in list(all_users.keys()):
+        try:
+            await context.bot.send_message(chat_id=user_id, text=broadcast_text)
+            sent += 1
+        except:
+            pass
+    await update.message.reply_text(f"✅ Broadcast done!\n📤 Sent to: {sent} users\n\nMessage: {text}")
+
+async def announce_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    uid = update.effective_user.id
+    if ADMIN_ID != 0 and uid != ADMIN_ID:
+        await update.message.reply_text("⛔ Only admin!")
+        return
+    if not context.args:
+        await update.message.reply_text("Usage: /announce Your announcement")
+        return
+    text = " ".join(context.args)
+    announce_text = f"🎉 ANNOUNCEMENT 🎉\n━━━━━━━━━━━━━━\n{text}\n━━━━━━━━━━━━━━\n👨‍🏫 By Mr. Rakesh Sharma\n🔗 @ca_withrakesh_bot"
+    sent = 0
+    for user_id in list(all_users.keys()):
+        try:
+            await context.bot.send_message(chat_id=user_id, text=announce_text)
+            sent += 1
+        except:
+            pass
+    await update.message.reply_text(f"✅ Announcement sent to {sent} users!")
+
+async def givepoints_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    uid = update.effective_user.id
+    if ADMIN_ID != 0 and uid != ADMIN_ID:
+        return
+    if len(context.args) < 2:
+        await update.message.reply_text("Usage: /givepoints <user_id> <points>")
+        return
+    try:
+        target_id = int(context.args[0])
+        points = int(context.args[1])
+        if target_id not in global_leaderboard:
+            global_leaderboard[target_id] = {"name": "User", "score": 0}
+        global_leaderboard[target_id]["score"] += points
+        await update.message.reply_text(f"✅ Gave {points} points to {target_id}!\nNew total: {global_leaderboard[target_id]['score']}")
+    except Exception as e:
+        await update.message.reply_text(f"Error: {e}")
+
+async def resetpoints_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    uid = update.effective_user.id
+    if ADMIN_ID != 0 and uid != ADMIN_ID:
+        return
+    if not context.args:
+        return
+    try:
+        target_id = int(context.args[0])
+        if target_id in global_leaderboard:
+            global_leaderboard[target_id]["score"] = 0
+        await update.message.reply_text(f"✅ Reset points for user {target_id}")
+    except Exception as e:
+        await update.message.reply_text(f"Error: {e}")
+
+async def ban_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    uid = update.effective_user.id
+    if ADMIN_ID != 0 and uid != ADMIN_ID:
+        return
+    if not context.args:
+        return
+    try:
+        target_id = int(context.args[0])
+        if target_id in all_users:
+            del all_users[target_id]
+        if target_id in user_data:
+            del user_data[target_id]
+        if target_id in global_leaderboard:
+            del global_leaderboard[target_id]
+        await update.message.reply_text(f"⛔ Banned user {target_id}")
+    except Exception as e:
+        await update.message.reply_text(f"Error: {e}")
+
+async def exportusers_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    uid = update.effective_user.id
+    if ADMIN_ID != 0 and uid != ADMIN_ID:
+        return
+    if not all_users:
+        await update.message.reply_text("No users yet!")
+        return
+    msg = f"📤 Total {len(all_users)} Users Export:\n\n"
+    for u_id, info in list(all_users.items())[:30]:
+        uname = f"@{info['username']}" if info['username'] else "No username"
+        msg += f"ID:{u_id} | {info['name']} | {uname} | {info['last_seen']}\n"
+    await update.message.reply_text(msg[:4000])
 
 async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
@@ -272,12 +383,12 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         else:
             hours = int(data.split("_")[1])
             tt = generate_timetable(level, hours, name)
-            kb = [[InlineKeyboardButton(f"🔥 Start {hours}H Challenge Today!", callback_data=f"tt_start_{hours}")],[InlineKeyboardButton("📅 Change Hours", callback_data="feat_📅 Time Table")],[InlineKeyboardButton("⬅ Back to Features", callback_data="back_features")]]
+            kb = [[InlineKeyboardButton(f"🔥 Start {hours}H Challenge Today!", callback_data=f"tt_start_{hours}")],[InlineKeyboardButton("📅 Change Hours", callback_data="feat_📅 Time Table")],[InlineKeyboardButton("⬅ Back", callback_data="back_features")]]
             await query.message.reply_text(tt, reply_markup=InlineKeyboardMarkup(kb))
     elif data.startswith("tt_start_"):
         hours = data.split("_")[2]
         user_data[uid]["timetable_hours"] = hours
-        await query.message.reply_text(f"🔥 {hours} Hours Challenge Started! 💪\n\n✅ {name}, today's target set!\n⏰ Reminder: Update every hour!\n📊 Check report in evening - View Report!\n\n🚀 Let's go {name}! All the best! 🌟", reply_markup=get_main_menu())
+        await query.message.reply_text(f"🔥 {hours} Hours Challenge Started! 💪\n\n✅ {name}, today target set!\n⏰ Reminder: Update every hour!\n📊 Check report in evening - View Report!\n\n🚀 Let's go {name}! All the best! 🌟", reply_markup=get_main_menu())
     elif data.startswith("growth_"):
         period = data.split("_")[1]
         report = generate_growth_report(uid, period, name)
@@ -358,7 +469,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             if idx < len(chapters):
                 ch_name = chapters[idx]
                 ch_formulas = formulas[idx]
-                page_text = f"📄 FORMULA SHEET\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📚 Level: {level}\n📖 Subject: {subject}\n📑 Chapter: {ch_name}\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n{ch_formulas}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n💡 Tip: Take screenshot & revise daily!\n📸 Save this page for quick revision\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+                page_text = f"📄 FORMULA SHEET\n━━━━━━━━━━━━━━\n📚 Level: {level}\n📖 Subject: {subject}\n📑 Chapter: {ch_name}\n━━━━━━━━━━━━━━\n\n{ch_formulas}\n\n━━━━━━━━━━━━━━\n💡 Tip: Take screenshot and revise daily!\n📸 Save this page for quick revision\n━━━━━━━━━━━━━━"
                 kb = [[InlineKeyboardButton("⬅ Back to Chapters", callback_data=f"formula_sub|{level}|{subject}")],[InlineKeyboardButton("📚 Other Subjects", callback_data=f"formula_level|{level}")],[InlineKeyboardButton("🏠 Main Menu", callback_data="back_features")]]
                 await query.message.reply_text(page_text, reply_markup=InlineKeyboardMarkup(kb))
         except Exception as e:
@@ -370,7 +481,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         level = user_data.get(uid, {}).get("level", "Inter")
         if "Quiz" in feat:
             await query.message.reply_text(f"📝 Quiz - {level}\nSelect Subject (Adv Acc First):", reply_markup=get_subject_keyboard(level))
-        elif "Leaderboard" in feat or "🏆" in feat:
+        elif "Leaderboard" in feat:
             sorted_board = sorted(global_leaderboard.items(), key=lambda x: x[1]["score"], reverse=True)[:5]
             if not sorted_board:
                 text = "🏆 Leaderboard is empty! Be the first! 🚀"
@@ -382,29 +493,29 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     text += f"{crown} {i+1}. {info['name']} - {info['score']} pts\n"
                 text += "━━━━━━━━━━━━━━\nKeep grinding! 💪📚"
             await query.message.reply_text(text, reply_markup=get_main_menu())
-        elif "Time Table" in feat or "Time" in feat:
+        elif "Time Table" in feat:
             await query.message.reply_text(f"📅 Time Table - {level} 🕐\n\nSelect your daily study hours {name}:", reply_markup=get_timetable_keyboard())
-        elif "Study Growth" in feat or "Growth" in feat:
+        elif "Study Growth" in feat:
             await query.message.reply_text(f"📈 Study Growth - {level} 🚀\n\nSee your growth {name}:", reply_markup=get_growth_keyboard())
-        elif "Syllabus Tracker" in feat or "Syllabus" in feat:
+        elif "Syllabus Tracker" in feat:
             await query.message.reply_text(f"📚 Syllabus Tracker - {level}\n\nTap to update %:", reply_markup=get_syllabus_keyboard(level))
-        elif "Revision Planner" in feat or "Revision" in feat:
+        elif "Revision Planner" in feat:
             await query.message.reply_text(f"🔁 Revision Planner - {level}\n\nSmart revision plan:", reply_markup=get_revision_keyboard())
-        elif "Daily Target" in feat or "Target" in feat:
+        elif "Daily Target" in feat:
             await query.message.reply_text(f"🎯 Daily Target - {level}\n\nSet your target {name}:", reply_markup=get_daily_target_keyboard())
-        elif "Pomodoro Timer" in feat or "Pomodoro" in feat:
+        elif "Pomodoro Timer" in feat:
             await query.message.reply_text(f"⏱ Pomodoro Timer - Focus Mode 🎯\n\n25 min study + 5 min break = Best for CA!", reply_markup=get_pomodoro_keyboard())
-        elif "Formula Sheets" in feat or "Formula" in feat:
+        elif "Formula Sheets" in feat:
             await query.message.reply_text(f"📄 Formula Sheets - Select Level 📚\n\nChoose level {name}:", reply_markup=get_formula_level_keyboard())
-        elif "Mock Test" in feat or "Mock" in feat:
+        elif "Mock Test" in feat:
             await query.message.reply_text(f"📝 Mock Test - {level}\n\nReal exam test:", reply_markup=get_mock_test_keyboard(level))
-        elif "PYQ Papers" in feat or "PYQ" in feat:
+        elif "PYQ Papers" in feat:
             await query.message.reply_text(f"📜 PYQ Papers - {level}\n\nPrevious Year Questions:", reply_markup=get_pyq_keyboard(level))
-        elif "Important Ques" in feat or "Important" in feat:
+        elif "Important Ques" in feat:
             await query.message.reply_text(f"❓ Important Ques - {level}\n\nMost important for exam:", reply_markup=get_important_keyboard(level))
-        elif "Flashcards" in feat or "Flash" in feat:
+        elif "Flashcards" in feat:
             await query.message.reply_text(f"🧠 Flashcards - {level}\n\nQuick revision cards:", reply_markup=get_flashcard_keyboard())
-        elif "Progress Report" in feat or "Progress" in feat:
+        elif "Progress Report" in feat:
             d = user_data.get(uid, {})
             attempted = d.get("attempted", 0)
             correct = d.get("correct", 0)
@@ -413,13 +524,13 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             pct = (correct/attempted*100) if attempted>0 else 0
             report = f"📊 Full Progress Report - {name} 📈\n━━━━━━━━━━━━━━\n👤 {name} | {level}\n🔥 Streak: {streak} days\n📝 Attempted: {attempted}\n✅ Correct: {correct}\n❌ Wrong: {wrong}\n📈 Accuracy: {pct:.1f}%\n🏆 Points: {global_leaderboard.get(uid, {}).get('score',0)}\n━━━━━━━━━━━━━━\nKeep growing! 🚀"
             await query.message.reply_text(report, reply_markup=get_main_menu())
-        elif "Notes Vault" in feat or "Notes" in feat:
+        elif "Notes Vault" in feat:
             await query.message.reply_text(f"📓 Notes Vault - {name}\n\nYour personal notes:", reply_markup=get_notes_keyboard())
-        elif "ICAI Updates" in feat or "ICAI" in feat or "Updates" in feat:
+        elif "ICAI Updates" in feat:
             await query.message.reply_text(f"🔔 ICAI Updates\n\nLatest info:", reply_markup=get_icai_keyboard())
-        elif "Doubt Section" in feat or "Doubt" in feat:
+        elif "Doubt Section" in feat:
             await query.message.reply_text(f"❓ Doubt Section - {name}\n\nAsk your doubt:", reply_markup=get_doubt_keyboard())
-        elif "Reminder" in feat or "Remind" in feat:
+        elif "Reminder" in feat:
             await query.message.reply_text(f"⏰ Reminder - {name}\n\nSet reminders:", reply_markup=get_reminder_keyboard())
         else:
             await query.message.reply_text(f"🚧 {feat} - Coming Soon! 🔜✨", reply_markup=get_main_menu())
@@ -511,6 +622,13 @@ if __name__ == "__main__":
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("stats", stats_command))
     app.add_handler(CommandHandler("users", users_command))
+    app.add_handler(CommandHandler("adminhelp", admin_help_command))
+    app.add_handler(CommandHandler("broadcast", broadcast_command))
+    app.add_handler(CommandHandler("announce", announce_command))
+    app.add_handler(CommandHandler("givepoints", givepoints_command))
+    app.add_handler(CommandHandler("resetpoints", resetpoints_command))
+    app.add_handler(CommandHandler("ban", ban_command))
+    app.add_handler(CommandHandler("exportusers", exportusers_command))
     app.add_handler(CallbackQueryHandler(button_handler))
-    print("100% Audited bot started - All levels fixed - Stats fixed")
+    print("100% English with Emojis bot started - All admin commands")
     app.run_polling(drop_pending_updates=True)
