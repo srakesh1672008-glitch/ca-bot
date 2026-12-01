@@ -18,7 +18,7 @@ def home():
     return "CA Bot Live - Full English with Emojis - All Features + Notes + Daily GM!"
 
 LEVELS = ["Foundation", "Inter", "Final"]
-FEATURES_18 = ["Quiz","Time Table","Study Growth","Syllabus Tracker","Revision Planner","Daily Target","Pomodoro Timer","Formula Sheets","Mock Test","PYQ Papers","Important Ques","Flashcards","Progress Report","Leaderboard","Notes Vault","ICAI Updates","Doubt Section","Reminder"]
+FEATURES_18 = ["📝 Quiz","📅 Time Table","📈 Study Growth","📚 Syllabus Tracker","🔁 Revision Planner","🎯 Daily Target","⏱ Pomodoro Timer","📄 Formula Sheets","📝 Mock Test","📜 PYQ Papers","❓ Important Ques","🧠 Flashcards","📊 Progress Report","🏆 Leaderboard","📓 Notes Vault","🔔 ICAI Updates","❓ Doubt Section","⏰ Reminder"]
 SUBJECTS = {"Foundation":["Accounting","Law","QT","Economics"],"Inter":["Adv Acc","Law","Tax","Costing","Audit","FM-SM"],"Final":["FR","AFM","Audit","DT","IDT","IBS"]}
 
 GOOD_MORNING_MSGS = [
@@ -202,11 +202,11 @@ def get_formula_chapter_keyboard(level, subject):
     kb.append([InlineKeyboardButton("Back to Subjects", callback_data=f"formula_level|{level}")])
     return InlineKeyboardMarkup(kb)
 def get_timetable_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton("6 Hours", callback_data="tt_6")],[InlineKeyboardButton("8 Hours", callback_data="tt_8")],[InlineKeyboardButton("10 Hours", callback_data="tt_10")],[InlineKeyboardButton("12 Hours", callback_data="tt_12")],[InlineKeyboardButton("Back", callback_data="back_features")]])
+    return InlineKeyboardMarkup([[InlineKeyboardButton("🔥 6 Hours", callback_data="tt_6")],[InlineKeyboardButton("⚡ 8 Hours", callback_data="tt_8")],[InlineKeyboardButton("🚀 10 Hours", callback_data="tt_10")],[InlineKeyboardButton("💀 12 Hours", callback_data="tt_12")],[InlineKeyboardButton("⬅️ Back", callback_data="back_features")]])
 def generate_timetable(level, hours, name):
     return f"📅 Your {hours} Hours Time Table - {level} 🎯\n👤 {name} | ⏰ Target: {hours} hrs/day\n🔥 Let's crack CA! You can do it! 🚀💪"
 def get_level_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton(l, callback_data=f"level_{l}")] for l in LEVELS])
+    return InlineKeyboardMarkup([[InlineKeyboardButton(f"📚 {l}" if l=="Foundation" else f"🎯 {l}" if l=="Inter" else f"🎓 {l}", callback_data=f"level_{l}")] for l in LEVELS])
 def get_main_menu():
     kb = [[InlineKeyboardButton(f, callback_data=f"feat_{f}")] for f in FEATURES_18]
     kb.append([InlineKeyboardButton("Change Level", callback_data="change_level")])
@@ -280,7 +280,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     global_leaderboard[uid]["name"] = name
     track_user_for_stats(update.effective_user)
     welcome_text = f"🎉✨ Welcome {name}! ✨🎉\n\n📚 Welcome to My CA Buddy - Your CA Success Partner! 📚\n👨‍🏫 Created by Mr. Rakesh Sharma 💙\n🚀 Your CA Success Journey Starts Here! 🚀\n\n🔥 Streak: {streak} {'day' if streak==1 else 'days'} studied in a row! Keep it up! 💪🌟\n\n👇 Select your Level: 👇"
-    contact_kb = InlineKeyboardMarkup([[InlineKeyboardButton("Contact Rakesh Sharma", url="https://www.instagram.com/rakeshsharma_100")],[InlineKeyboardButton("Foundation", callback_data="level_Foundation")],[InlineKeyboardButton("Inter", callback_data="level_Inter")],[InlineKeyboardButton("Final", callback_data="level_Final")],])
+    contact_kb = InlineKeyboardMarkup([[InlineKeyboardButton("📩 Contact Rakesh Sharma", url="https://www.instagram.com/rakeshsharma_100")],[InlineKeyboardButton("📚 Foundation", callback_data="level_Foundation")],[InlineKeyboardButton("🎯 Inter", callback_data="level_Inter")],[InlineKeyboardButton("🎓 Final", callback_data="level_Final")],])
     await update.message.reply_text(welcome_text, reply_markup=contact_kb)
 
 async def stats_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
