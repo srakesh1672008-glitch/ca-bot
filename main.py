@@ -241,17 +241,8 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     text = f"""🌟 **Welcome to CA Buddy Bot!** 🌟✨
 
 👋 **Hello {u['name']}!** 💙🚀
-🤖 **Hey buddy! I am RM AI created by Mr Rakesh Sharma.** 👨‍💼💙
 
 🚀 **Your Ultimate CA Study Companion!** 📚✨💪
-💡 **About Me:** 🤖
-• I am your 24/7 CA Study Buddy! 🕐📚
-• Created with 💙 by Rakesh Sharma for CA Students! 🎓
-• I have 50,000+ Auto Answers + 5000+ Quiz Qs! 🧠📝
-• I will help you crack CA Foundation, Inter & Final! 🔥🎯
-
-🔗 **Bot Link:** https://t.me/ca_withrakesh_bot 🚀
-📤 **Share with your CA friends!** 👥💪
 
 🎯 **17 Powerful Features Active!** 🔥📚
 📝 Quiz Master 🚀 | 📅 Time Table 🎯 | 📈 Study Growth 🌱
