@@ -776,11 +776,7 @@ Example: "Explain GST ITC", "What is Audit Risk?", "AS 22", "Time Value Money" �
 👋 Hello Rakesh! 🙏💙
 
 💙 Connect with me: 💙📞
-📸 Instagram: @rakeshsharma_100 💙
-📸
-🚀 **Direct Link:** 🔗💙
-https://www.instagram.com/rakeshsharma_100?jplx=MTNqam80OXV0cmp2MA== 💙
-✨
+📸 Instagram: rakeshsharma_100 💙
 
 📚 CA Buddy Bot - Your Study Partner!
 🎯🚀
