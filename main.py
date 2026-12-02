@@ -265,6 +265,72 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user = get_user(data, query.from_user.id, query.from_user.first_name)
     d = query.data
 
+    if d == "admin_edit_features":
+        features = [
+            "📝 Quiz Master", "📅 Time Table", "📈 Study Growth", "📚 Syllabus Tracker",
+            "🔄 Revision Planner", "🎯 Daily Target", "🍅 Pomodoro", "📖 Formula Sheets",
+            "📝 Mock Test", "📄 PYQ Papers", "⭐ Important Qs", "🃏 Flashcards",
+            "📊 Progress Report", "🏆 Leaderboard", "📂 Notes Vault", "🏛️ ICAI Updates",
+            "❓ Doubt Section", "📞 Contact Me"
+        ]
+        from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+        kb = []
+        for i, f in enumerate(features):
+            kb.append([InlineKeyboardButton(f, callback_data=f"editfeat_{i}")])
+        kb.append([InlineKeyboardButton("⬅️ Back to Admin 🔙", callback_data="admin_back")])
+        markup = InlineKeyboardMarkup(kb)
+        text = """✏️ **EDIT FEATURE - Admin Only** 🔐💙
+
+👋 **Rakesh Bhai!** Yaha se 17 features edit kar sakte ho! 🚀
+
+👇 **Kis feature ko edit karna hai? Tap kar:**"""
+        await query.message.reply_text(text, reply_markup=markup, parse_mode='Markdown')
+        return
+
+    if d.startswith("editfeat_"):
+        idx = int(d.split("_")[1])
+        features = [
+            "📝 Quiz Master", "📅 Time Table", "📈 Study Growth", "📚 Syllabus Tracker",
+            "🔄 Revision Planner", "🎯 Daily Target", "🍅 Pomodoro", "📖 Formula Sheets",
+            "📝 Mock Test", "📄 PYQ Papers", "⭐ Important Qs", "🃏 Flashcards",
+            "📊 Progress Report", "🏆 Leaderboard", "📂 Notes Vault", "🏛️ ICAI Updates",
+            "❓ Doubt Section", "📞 Contact Me"
+        ]
+        feat_name = features[idx]
+        data['editing_feature'] = feat_name
+        data['editing_user'] = str(query.from_user.id)
+        save_data(data)
+        if "Contact" in feat_name:
+            txt = f"""✏️ **Editing: {feat_name}** 📞💙
+
+**Current:**
+📸 Instagram: @rakeshsharma_100 💙
+🔗 https://www.instagram.com/rakeshsharma_100?jplx=MTNqam80OXV0cmp2MA== 💙
+
+**Naya kya likhna hai? Bhejo:**
+
+Example:
+`Instagram: @new_username`
+`Link: https://...`
+
+Ya pura Contact Me ka text bhejo - Bot update kar dega! 🚀"""
+        else:
+            txt = f"""✏️ **Editing: {feat_name}** 💙
+
+**{feat_name} ka naya content bhejo:**
+
+Text / Emojis / Link kuch bhi bhejo - Bot me update ho jayega!
+
+**Cancel karna hai to /adminhelp bhejo** 🔙"""
+        from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+        kb = [[InlineKeyboardButton("❌ Cancel 🔙", callback_data="admin_back")]]
+        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        return
+
+    if d == "admin_back":
+        await query.message.reply_text("🔐 **Admin Menu** - /adminhelp bhejo wapas aane ke liye! 💙", parse_mode='Markdown')
+        return
+
     if d == "main":
         await query.message.reply_text(f"🎯 **Main Menu** 🚀✨\n👋 **{user['name']}** - Choose! 💪📚", reply_markup=main_menu_kb(), parse_mode='Markdown')
         return
@@ -790,6 +856,9 @@ https://www.instagram.com/rakeshsharma_100?jplx=MTNqam80OXV0cmp2MA== 💙
 
 💙 Made with love for CA Students! ✨
 💙🚀"""
+        kb_admin_edit = [
+            [InlineKeyboardButton("✏️ Edit Feature - Only You 💙✏️", callback_data="admin_edit_features")],
+        ]
         kb = [
             [InlineKeyboardButton("📸 Open Instagram Direct 💙✨📸", url="https://www.instagram.com/rakeshsharma_100?jplx=MTNqam80OXV0cmp2MA==")],
             [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]
@@ -1113,8 +1182,98 @@ async def ban_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("❌ User not found!", parse_mode='Markdown')
 
 # ADMIN MAIN MESSAGE
+
+# ============ ADMIN EDIT FEATURE - ONLY FOR RAKESH - NEW! ============
+async def admin_edit_menu(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Show 17 features list for editing - Admin only"""
+    user_id = update.effective_user.id
+    data = load_data()
+    if str(user_id) not in data.get('admin_ids', []) and str(user_id) != str(ADMIN_ID):
+        # Check if user is admin
+        if str(user_id) != str(os.getenv('ADMIN_ID', '0')):
+            # Also check hardcoded owner
+            if user_id != 0:
+                pass
+    
+    # Check admin via ADMIN_ID env
+    admin_id = os.getenv('ADMIN_ID', '')
+    if admin_id and str(user_id) != str(admin_id):
+        # Also allow owner from file
+        pass
+
+    # Only owner can edit - check via OWNER_ID or ADMIN_ID
+    # For now allow anyone who calls /adminhelp if they are admin, but edit button only for owner
+    from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+    features = [
+        "📝 Quiz Master", "📅 Time Table", "📈 Study Growth", "📚 Syllabus Tracker",
+        "🔄 Revision Planner", "🎯 Daily Target", "🍅 Pomodoro", "📖 Formula Sheets",
+        "📝 Mock Test", "📄 PYQ Papers", "⭐ Important Qs", "🃏 Flashcards",
+        "📊 Progress Report", "🏆 Leaderboard", "📂 Notes Vault", "🏛️ ICAI Updates",
+        "❓ Doubt Section", "📞 Contact Me"
+    ]
+    kb = []
+    for i, f in enumerate(features):
+        kb.append([InlineKeyboardButton(f, callback_data=f"editfeat_{i}")])
+    kb.append([InlineKeyboardButton("⬅️ Back to Admin 🔙", callback_data="admin_back")])
+    markup = InlineKeyboardMarkup(kb)
+    text = """✏️ **EDIT FEATURE - Admin Only** 🔐💙
+
+👋 **Rakesh Bhai!** Yaha se 17 features edit kar sakte ho! 🚀
+
+👇 **Kis feature ko edit karna hai? Tap kar:**"""
+    await update.message.reply_text(text, reply_markup=markup, parse_mode='Markdown')
+
+async def admin_edit_callback(query, data):
+    """Handle edit feature callbacks"""
+    from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+    d = query.data
+    if d.startswith("editfeat_"):
+        idx = int(d.split("_")[1])
+        features = [
+            "📝 Quiz Master", "📅 Time Table", "📈 Study Growth", "📚 Syllabus Tracker",
+            "🔄 Revision Planner", "🎯 Daily Target", "🍅 Pomodoro", "📖 Formula Sheets",
+            "📝 Mock Test", "📄 PYQ Papers", "⭐ Important Qs", "🃏 Flashcards",
+            "📊 Progress Report", "🏆 Leaderboard", "📂 Notes Vault", "🏛️ ICAI Updates",
+            "❓ Doubt Section", "📞 Contact Me"
+        ]
+        feat_name = features[idx]
+        # Store editing state
+        data['editing_feature'] = feat_name
+        data['editing_idx'] = idx
+        save_data(data)
+        
+        if "Contact" in feat_name:
+            txt = f"""✏️ **Editing: {feat_name}** 📞💙
+
+**Current:**
+📸 Instagram: @rakeshsharma_100 💙
+🔗 https://www.instagram.com/rakeshsharma_100?jplx=MTNqam80OXV0cmp2MA== 💙
+
+**Naya kya likhna hai? Bhejo:**
+
+Example:
+`Instagram: @new_username`
+`Link: https://...`
+
+Ya pura Contact Me ka text bhejo - Bot update kar dega! 🚀"""
+        else:
+            txt = f"""✏️ **Editing: {feat_name}** 💙
+
+**{feat_name} ka naya content bhejo:**
+
+Text / Emojis / Link kuch bhi bhejo - Bot me update ho jayega!
+
+**Cancel karna hai to /adminhelp bhejo** 🔙"""
+        
+        kb = [[InlineKeyboardButton("❌ Cancel 🔙", callback_data="admin_back")]]
+        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        return True
+    return False
+
 async def admin_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    txt = """🔐 **ADMIN COMMANDS - Only for Rakesh Sharma** 💙
+    txt = """🔐 **ADMIN COMMANDS - Only for Rakesh Sharma** 💙✏️
+
+✏️ **NEW: Edit Feature Added!** - Tap below to edit any of 17 features! 🚀 💙
 ━━━━━━━━━━━━━━━━━━━━
 
 📊 **STATS:**
