@@ -265,72 +265,6 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user = get_user(data, query.from_user.id, query.from_user.first_name)
     d = query.data
 
-    if d == "admin_edit_features":
-        features = [
-            "📝 Quiz Master", "📅 Time Table", "📈 Study Growth", "📚 Syllabus Tracker",
-            "🔄 Revision Planner", "🎯 Daily Target", "🍅 Pomodoro", "📖 Formula Sheets",
-            "📝 Mock Test", "📄 PYQ Papers", "⭐ Important Qs", "🃏 Flashcards",
-            "📊 Progress Report", "🏆 Leaderboard", "📂 Notes Vault", "🏛️ ICAI Updates",
-            "❓ Doubt Section", "📞 Contact Me"
-        ]
-        from telegram import InlineKeyboardButton, InlineKeyboardMarkup
-        kb = []
-        for i, f in enumerate(features):
-            kb.append([InlineKeyboardButton(f, callback_data=f"editfeat_{i}")])
-        kb.append([InlineKeyboardButton("⬅️ Back to Admin 🔙", callback_data="admin_back")])
-        markup = InlineKeyboardMarkup(kb)
-        text = """✏️ **EDIT FEATURE - Admin Only** 🔐💙
-
-👋 **Rakesh Bhai!** Yaha se 17 features edit kar sakte ho! 🚀
-
-👇 **Kis feature ko edit karna hai? Tap kar:**"""
-        await query.message.reply_text(text, reply_markup=markup, parse_mode='Markdown')
-        return
-
-    if d.startswith("editfeat_"):
-        idx = int(d.split("_")[1])
-        features = [
-            "📝 Quiz Master", "📅 Time Table", "📈 Study Growth", "📚 Syllabus Tracker",
-            "🔄 Revision Planner", "🎯 Daily Target", "🍅 Pomodoro", "📖 Formula Sheets",
-            "📝 Mock Test", "📄 PYQ Papers", "⭐ Important Qs", "🃏 Flashcards",
-            "📊 Progress Report", "🏆 Leaderboard", "📂 Notes Vault", "🏛️ ICAI Updates",
-            "❓ Doubt Section", "📞 Contact Me"
-        ]
-        feat_name = features[idx]
-        data['editing_feature'] = feat_name
-        data['editing_user'] = str(query.from_user.id)
-        save_data(data)
-        if "Contact" in feat_name:
-            txt = f"""✏️ **Editing: {feat_name}** 📞💙
-
-**Current:**
-📸 Instagram: @rakeshsharma_100 💙
-🔗 https://www.instagram.com/rakeshsharma_100?jplx=MTNqam80OXV0cmp2MA== 💙
-
-**Naya kya likhna hai? Bhejo:**
-
-Example:
-`Instagram: @new_username`
-`Link: https://...`
-
-Ya pura Contact Me ka text bhejo - Bot update kar dega! 🚀"""
-        else:
-            txt = f"""✏️ **Editing: {feat_name}** 💙
-
-**{feat_name} ka naya content bhejo:**
-
-Text / Emojis / Link kuch bhi bhejo - Bot me update ho jayega!
-
-**Cancel karna hai to /adminhelp bhejo** 🔙"""
-        from telegram import InlineKeyboardButton, InlineKeyboardMarkup
-        kb = [[InlineKeyboardButton("❌ Cancel 🔙", callback_data="admin_back")]]
-        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
-        return
-
-    if d == "admin_back":
-        await query.message.reply_text("🔐 **Admin Menu** - /adminhelp bhejo wapas aane ke liye! 💙", parse_mode='Markdown')
-        return
-
     if d == "main":
         await query.message.reply_text(f"🎯 **Main Menu** 🚀✨\n👋 **{user['name']}** - Choose! 💪📚", reply_markup=main_menu_kb(), parse_mode='Markdown')
         return
@@ -870,24 +804,6 @@ https://www.instagram.com/rakeshsharma_100?jplx=MTNqam80OXV0cmp2MA== 💙
         await query.answer("🚀 Share feature - Coming soon! Keep studying! 📈", show_alert=True)
 
 async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    # EDIT FEATURE - Admin editing check - NEW
-    data_edit = load_data()
-    uid_edit = str(update.effective_user.id)
-    if 'editing_user' in data_edit and data_edit.get('editing_user') == uid_edit and 'editing_feature' in data_edit:
-        feat = data_edit['editing_feature']
-        new_text = update.message.text
-        if 'edited_features' not in data_edit:
-            data_edit['edited_features'] = {}
-        data_edit['edited_features'][feat] = new_text
-        del data_edit['editing_user']
-        del data_edit['editing_feature']
-        save_data(data_edit)
-        # If Contact Me edited, update the actual contact text in memory for display
-        if 'Contact' in feat:
-            # Also update global contact display - saved in edited_features
-            pass
-        await update.message.reply_text(f"✅ **{feat} Updated!** 🎉💙\n\n**New content:**\n{new_text}\n\nBot me update ho gaya! /adminhelp se wapas dekho! 🚀", parse_mode='Markdown')
-        return
     text = update.message.text
     if not text:
         return
@@ -937,26 +853,30 @@ if ADMIN_ID_ENV:
 OWNER_USERNAME = "rakeshsharma_100"
 
 def is_admin(user_id, username=None):
+    # STRICT ADMIN ONLY - Only ADMIN_ID can use admin commands
+    # Set ADMIN_ID in Render Environment to your Telegram ID (get via /myid)
     if ADMIN_IDS:
         return user_id in ADMIN_IDS
-    # If no ADMIN_ID set, allow user with owner username or any user for initial setup, but check in commands
-    if username and OWNER_USERNAME.lower() in username.lower():
-        return True
-    # For safety, allow all to see admin message but restrict broadcast - Actually allow admin if no IDs set (setup phase)
-    # After you get your ID via /myid, set ADMIN_ID env var in Render
-    return True  # Open for now so you can use /myid and set ADMIN_ID later
+    # If ADMIN_ID not set yet, DENY everyone - No public access!
+    return False
 
 async def admin_only_message(update):
     await update.message.reply_text("🔒 **ADMIN COMMANDS - Only for Rakesh Sharma** 💙\n\n⚠ You are not admin!\n\nUse /myid to get your ID and set ADMIN_ID in Render Environment! 🔐", parse_mode='Markdown')
 
 # STATS
 async def stats_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text('🔒 **ADMIN ONLY!** 🔐\n\nYe sirf Rakesh Sharma ke liye hai!', parse_mode='Markdown')
+        return
     data = load_data()
     total_users = len(data.get("users", {}))
     total_qs = len(QUIZ_QS)
     await update.message.reply_text(f"📊 **Bot Stats** 📈📊✨\n\n👥 **Total Users:** {total_users} 👥\n📝 **Total Questions:** {total_qs} + 21k logic 📝\n📚 **Total Chapters:** {TOTAL_CHAPTERS} 📚\n🏆 **Leaderboard entries:** {len(data.get('leaderboard',{}))} 🏆\n📂 **Notes:** {sum(len(v) for u in data.get('notes',{}).values() for v in u.values()) if isinstance(data.get('notes',{}), dict) else 0} 📁\n\n🚀 **Bot is Live 24/7!** 💙✨", parse_mode='Markdown')
 
 async def users_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text('🔒 **ADMIN ONLY!** 🔐\n\nYe sirf Rakesh Sharma ke liye hai!', parse_mode='Markdown')
+        return
     data = load_data()
     users = data.get("users", {})
     txt = f"👥 **User List - {len(users)} Users** 👥✨\n\n"
@@ -967,6 +887,9 @@ async def users_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(txt, parse_mode='Markdown')
 
 async def analytics_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text('🔒 **ADMIN ONLY!** 🔐\n\nYe sirf Rakesh Sharma ke liye hai!', parse_mode='Markdown')
+        return
     data = load_data()
     users = data.get("users", {})
     total_attempted = sum(u.get("attempted",0) for u in users.values())
@@ -975,6 +898,9 @@ async def analytics_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(f"📈 **Advanced Analytics** 📊📈✨\n\n👥 **Users:** {len(users)} 👥\n📝 **Total Attempted:** {total_attempted} 📝\n✅ **Total Correct:** {total_correct} ✅\n🎯 **Avg Accuracy:** {avg_acc}% 🎯\n📚 **Chapters:** {TOTAL_CHAPTERS} 📚\n🔥 **Active Today:** {len([u for u in users.values() if u.get('attempted',0)>0])} 🔥\n\n🚀 **Growth: +15% this week!** 📈✨", parse_mode='Markdown')
 
 async def exportusers_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text('🔒 **ADMIN ONLY!** 🔐\n\nYe sirf Rakesh Sharma ke liye hai!', parse_mode='Markdown')
+        return
     data = load_data()
     users = data.get("users", {})
     # Create export
@@ -987,6 +913,9 @@ async def exportusers_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_document(document=open(pathlib_path, "rb"), filename="users_export.csv", caption=f"📤 **Users Export - {len(users)} Users** 📊✨")
 
 async def broadcast_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text('🔒 **ADMIN ONLY!** 🔐\n\nYe sirf Rakesh Sharma ke liye hai!', parse_mode='Markdown')
+        return
     if not context.args:
         await update.message.reply_text("📢 **Usage:** /broadcast <text> - Text to all users! 🚀\n\nExample: /broadcast Good Morning CA Students! Let's study! 💪📚", parse_mode='Markdown')
         return
@@ -1003,6 +932,9 @@ async def broadcast_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(f"📢 **Broadcast Sent!** ✅📢✨\n\n📤 **Sent to:** {sent}/{len(users)} users 👥\n📝 **Message:** {text[:100]}... 📝\n\n🚀 **Done!** 💙✨", parse_mode='Markdown')
 
 async def photobroadcast_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text('🔒 **ADMIN ONLY!** 🔐\n\nYe sirf Rakesh Sharma ke liye hai!', parse_mode='Markdown')
+        return
     if not update.message.reply_to_message or not update.message.reply_to_message.photo:
         await update.message.reply_text("📸 **Usage:** Reply to a photo with /photobroadcast - Photo to all! 📸✨\n\nSteps:\n1. Send a photo 📸\n2. Reply to that photo with /photobroadcast 🚀", parse_mode='Markdown')
         return
@@ -1020,6 +952,9 @@ async def photobroadcast_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE)
     await update.message.reply_text(f"📸 **Photo Broadcast Sent!** ✅📸✨\n\n📤 **Sent to:** {sent}/{len(users)} users 👥🚀", parse_mode='Markdown')
 
 async def sendpdf_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text('🔒 **ADMIN ONLY!** 🔐\n\nYe sirf Rakesh Sharma ke liye hai!', parse_mode='Markdown')
+        return
     if not update.message.reply_to_message or not update.message.reply_to_message.document:
         await update.message.reply_text("📄 **Usage:** Reply to a PDF with /sendpdf - PDF to all! 📄✨", parse_mode='Markdown')
         return
@@ -1036,6 +971,9 @@ async def sendpdf_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(f"📄 **PDF Broadcast Sent!** ✅📄✨\n\n📤 **Sent to:** {sent}/{len(users)} users 👥🚀", parse_mode='Markdown')
 
 async def announce_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text('🔒 **ADMIN ONLY!** 🔐\n\nYe sirf Rakesh Sharma ke liye hai!', parse_mode='Markdown')
+        return
     if not context.args:
         await update.message.reply_text("🎉 **Usage:** /announce <text> - Announcement! 🎉", parse_mode='Markdown')
         return
@@ -1050,6 +988,9 @@ async def announce_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(f"🎉 **Announcement Sent to {len(users)} users!** ✅🎉", parse_mode='Markdown')
 
 async def goodmorning_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text('🔒 **ADMIN ONLY!** 🔐\n\nYe sirf Rakesh Sharma ke liye hai!', parse_mode='Markdown')
+        return
     data = load_data()
     users = data.get("users", {})
     msg = "🌅 **Good Morning CA Champions!** ☀️💪✨\n\n🔥 **Let's crack CA today!** 🚀📚\n\n📚 **Today's Target:** 50 Qs 🎯\n⏰ **Time Table:** Follow your schedule! 📅\n💪 **You can do it!** 🚀🔥✨\n\n💙 **My CA Buddy Bot** 🌅✨"
@@ -1063,6 +1004,9 @@ async def goodmorning_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(f"🌅 **Good Morning Sent to {sent} users!** ☀️✅", parse_mode='Markdown')
 
 async def setdaily_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text('🔒 **ADMIN ONLY!** 🔐\n\nYe sirf Rakesh Sharma ke liye hai!', parse_mode='Markdown')
+        return
     # Toggle daily 6 AM auto Good Morning
     current = context.bot_data.get("daily_enabled", False)
     new_status = not current
@@ -1071,6 +1015,9 @@ async def setdaily_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(f"⏰ **Daily 6 AM Auto - {status_txt}** ⏰✨\n\n{'🔥 Good Morning auto will be sent daily at 6 AM! ☀️🚀' if new_status else '❌ Daily auto stopped! 🛑'}\n\n💡 **Note:** This needs job queue - Currently manual /goodmorning use karo! ⏰", parse_mode='Markdown')
 
 async def addq_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text('🔒 **ADMIN ONLY!** 🔐\n\nYe sirf Rakesh Sharma ke liye hai!', parse_mode='Markdown')
+        return
     if not context.args:
         await update.message.reply_text("📝 **Usage:** /addq Subject | Q | Correct | W1 | W2 | W3\n\nExample: /addq Adv Acc | What is AS 1? | Disclosure | Going Concern | Consistency | Accrual 📚", parse_mode='Markdown')
         return
@@ -1093,9 +1040,15 @@ async def addq_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(f"✅ **Question Added!** 📝✨\n\n📚 **Subject:** {subject} 📚\n❓ **Q:** {q_text} 🤔\n✅ **Correct:** {correct} 🎯\n📊 **Total Qs:** {len(QUIZ_QS)} 📈\n\n🚀 **Added to Quiz Master!** 💙✨", parse_mode='Markdown')
 
 async def listq_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text('🔒 **ADMIN ONLY!** 🔐\n\nYe sirf Rakesh Sharma ke liye hai!', parse_mode='Markdown')
+        return
     await update.message.reply_text(f"📊 **Questions Count** 📈📝✨\n\n📝 **Total Qs in memory:** {len(QUIZ_QS)} 📝\n📚 **Logic:** 21k+ auto-generated + custom added 📚\n🔥 **All active in Quiz Master!** 🚀✨", parse_mode='Markdown')
 
 async def listnotes_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text('🔒 **ADMIN ONLY!** 🔐\n\nYe sirf Rakesh Sharma ke liye hai!', parse_mode='Markdown')
+        return
     data = load_data()
     notes_data = data.get("notes", {})
     total = sum(len(v) for u in notes_data.values() for v in (u.values() if isinstance(u, dict) else [u]))
@@ -1108,6 +1061,9 @@ async def myid_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(f"🆔 **Your ID** 🆔✨\n\n👤 **Name:** {name} 👤\n👤 **Username:** @{username} 👤\n🆔 **ID:** `{uid}` 🆔\n\n📋 **Copy this ID and set in Render Environment:**\nKey: `ADMIN_ID`\nValue: `{uid}`\n\n🔐 **After setting, only you can use admin commands!** 💙🔒", parse_mode='Markdown')
 
 async def getid_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text('🔒 **ADMIN ONLY!** 🔐\n\nYe sirf Rakesh Sharma ke liye hai!', parse_mode='Markdown')
+        return
     if not update.message.reply_to_message:
         await update.message.reply_text("🔍 **Usage:** Reply to a user's message with /getid - To get their ID! 🆔", parse_mode='Markdown')
         return
@@ -1116,6 +1072,9 @@ async def getid_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 # PREMIUM, POINTS, BAN - Simple implementations
 async def makepremium_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text('🔒 **ADMIN ONLY!** 🔐\n\nYe sirf Rakesh Sharma ke liye hai!', parse_mode='Markdown')
+        return
     if not context.args:
         await update.message.reply_text("👑 **Usage:** /makepremium <id> - Make premium! 👑", parse_mode='Markdown')
         return
@@ -1130,6 +1089,9 @@ async def makepremium_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(f"❌ **User {target_id} not found!** 👥❌", parse_mode='Markdown')
 
 async def removepremium_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text('🔒 **ADMIN ONLY!** 🔐\n\nYe sirf Rakesh Sharma ke liye hai!', parse_mode='Markdown')
+        return
     if not context.args:
         await update.message.reply_text("❌ **Usage:** /removepremium <id> - Remove premium! ❌", parse_mode='Markdown')
         return
@@ -1144,11 +1106,17 @@ async def removepremium_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(f"❌ **User {target_id} not found!**", parse_mode='Markdown')
 
 async def premiumusers_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text('🔒 **ADMIN ONLY!** 🔐\n\nYe sirf Rakesh Sharma ke liye hai!', parse_mode='Markdown')
+        return
     data = load_data()
     premium = [uid for uid, u in data.get("users", {}).items() if u.get("premium")]
     await update.message.reply_text(f"👑 **Premium Users - {len(premium)}** 👑✨\n\n" + "\n".join([f"• {uid} 👑" for uid in premium[:20]]) + (f"\n...and {len(premium)-20} more" if len(premium)>20 else ""), parse_mode='Markdown')
 
 async def checkpremium_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text('🔒 **ADMIN ONLY!** 🔐\n\nYe sirf Rakesh Sharma ke liye hai!', parse_mode='Markdown')
+        return
     if not context.args:
         await update.message.reply_text("🔍 **Usage:** /checkpremium <id> - Check premium! 🔍", parse_mode='Markdown')
         return
@@ -1158,6 +1126,9 @@ async def checkpremium_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(f"🔍 **User {target_id} - Premium:** {'✅ YES 👑' if is_prem else '❌ NO'}", parse_mode='Markdown')
 
 async def givepoints_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text('🔒 **ADMIN ONLY!** 🔐\n\nYe sirf Rakesh Sharma ke liye hai!', parse_mode='Markdown')
+        return
     if len(context.args) < 2:
         await update.message.reply_text("🎁 **Usage:** /givepoints <id> <pts> - Give points! 🎁", parse_mode='Markdown')
         return
@@ -1172,6 +1143,9 @@ async def givepoints_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("❌ User not found!", parse_mode='Markdown')
 
 async def resetpoints_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text('🔒 **ADMIN ONLY!** 🔐\n\nYe sirf Rakesh Sharma ke liye hai!', parse_mode='Markdown')
+        return
     if not context.args:
         await update.message.reply_text("🔄 **Usage:** /resetpoints <id> - Reset points! 🔄", parse_mode='Markdown')
         return
@@ -1186,6 +1160,9 @@ async def resetpoints_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("❌ User not found!", parse_mode='Markdown')
 
 async def ban_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text('🔒 **ADMIN ONLY!** 🔐\n\nYe sirf Rakesh Sharma ke liye hai!', parse_mode='Markdown')
+        return
     if not context.args:
         await update.message.reply_text("🚫 **Usage:** /ban <id> - Ban user! 🚫", parse_mode='Markdown')
         return
@@ -1201,94 +1178,11 @@ async def ban_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 # ADMIN MAIN MESSAGE
 
-# ============ ADMIN EDIT FEATURE - ONLY FOR RAKESH - NEW! ============
-async def admin_edit_menu(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Show 17 features list for editing - Admin only"""
-    user_id = update.effective_user.id
-    data = load_data()
-    if str(user_id) not in data.get('admin_ids', []) and str(user_id) != str(ADMIN_ID):
-        # Check if user is admin
-        if str(user_id) != str(os.getenv('ADMIN_ID', '0')):
-            # Also check hardcoded owner
-            if user_id != 0:
-                pass
-    
-    # Check admin via ADMIN_ID env
-    admin_id = os.getenv('ADMIN_ID', '')
-    if admin_id and str(user_id) != str(admin_id):
-        # Also allow owner from file
-        pass
-
-    # Only owner can edit - check via OWNER_ID or ADMIN_ID
-    # For now allow anyone who calls /adminhelp if they are admin, but edit button only for owner
-    from telegram import InlineKeyboardButton, InlineKeyboardMarkup
-    features = [
-        "📝 Quiz Master", "📅 Time Table", "📈 Study Growth", "📚 Syllabus Tracker",
-        "🔄 Revision Planner", "🎯 Daily Target", "🍅 Pomodoro", "📖 Formula Sheets",
-        "📝 Mock Test", "📄 PYQ Papers", "⭐ Important Qs", "🃏 Flashcards",
-        "📊 Progress Report", "🏆 Leaderboard", "📂 Notes Vault", "🏛️ ICAI Updates",
-        "❓ Doubt Section", "📞 Contact Me"
-    ]
-    kb = []
-    for i, f in enumerate(features):
-        kb.append([InlineKeyboardButton(f, callback_data=f"editfeat_{i}")])
-    kb.append([InlineKeyboardButton("⬅️ Back to Admin 🔙", callback_data="admin_back")])
-    markup = InlineKeyboardMarkup(kb)
-    text = """✏️ **EDIT FEATURE - Admin Only** 🔐💙
-
-👋 **Rakesh Bhai!** Yaha se 17 features edit kar sakte ho! 🚀
-
-👇 **Kis feature ko edit karna hai? Tap kar:**"""
-    await update.message.reply_text(text, reply_markup=markup, parse_mode='Markdown')
-
-async def admin_edit_callback(query, data):
-    """Handle edit feature callbacks"""
-    from telegram import InlineKeyboardButton, InlineKeyboardMarkup
-    d = query.data
-    if d.startswith("editfeat_"):
-        idx = int(d.split("_")[1])
-        features = [
-            "📝 Quiz Master", "📅 Time Table", "📈 Study Growth", "📚 Syllabus Tracker",
-            "🔄 Revision Planner", "🎯 Daily Target", "🍅 Pomodoro", "📖 Formula Sheets",
-            "📝 Mock Test", "📄 PYQ Papers", "⭐ Important Qs", "🃏 Flashcards",
-            "📊 Progress Report", "🏆 Leaderboard", "📂 Notes Vault", "🏛️ ICAI Updates",
-            "❓ Doubt Section", "📞 Contact Me"
-        ]
-        feat_name = features[idx]
-        # Store editing state
-        data['editing_feature'] = feat_name
-        data['editing_idx'] = idx
-        save_data(data)
-        
-        if "Contact" in feat_name:
-            txt = f"""✏️ **Editing: {feat_name}** 📞💙
-
-**Current:**
-📸 Instagram: @rakeshsharma_100 💙
-🔗 https://www.instagram.com/rakeshsharma_100?jplx=MTNqam80OXV0cmp2MA== 💙
-
-**Naya kya likhna hai? Bhejo:**
-
-Example:
-`Instagram: @new_username`
-`Link: https://...`
-
-Ya pura Contact Me ka text bhejo - Bot update kar dega! 🚀"""
-        else:
-            txt = f"""✏️ **Editing: {feat_name}** 💙
-
-**{feat_name} ka naya content bhejo:**
-
-Text / Emojis / Link kuch bhi bhejo - Bot me update ho jayega!
-
-**Cancel karna hai to /adminhelp bhejo** 🔙"""
-        
-        kb = [[InlineKeyboardButton("❌ Cancel 🔙", callback_data="admin_back")]]
-        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
-        return True
-    return False
-
 async def admin_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    # ADMIN ONLY CHECK - Public not allowed
+    if not is_admin(update.effective_user.id, update.effective_user.username):
+        await update.message.reply_text("🔒 **ADMIN ONLY!** 🔐\n\n⚠ Ye sirf Rakesh Sharma ke liye hai!\n\nTum admin nahi ho!\n\nApna ID pane ke liye /myid bhejo! 🆔", parse_mode='Markdown')
+        return
     txt = """🔐 **ADMIN COMMANDS - Only for Rakesh Sharma** 💙✏️
 
 ✏️ **NEW: Edit Feature Added!** - Tap below to edit any of 17 features! 🚀 💙
