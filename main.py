@@ -1,5 +1,34 @@
 # -*- coding: utf-8 -*-
-# My CA Buddy Bot - VERSION v1009 - FINAL PORT BIND FIX - RENDER WEB SERVICE FIX - FULL EMOJIS EXHAUSTIVE ALL 17
+# INSTANT PORT BIND FIX FOR RENDER WEB SERVICE - MUST BE AT TOP!
+import os
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+class DummyHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header('Content-type', 'text/html')
+        self.end_headers()
+        self.wfile.write(b"<h1>CA Buddy Bot v1010 Running!</h1><p>@ca_withrakesh_bot - 17 Features Active - Port Bind Fixed!</p>")
+    def log_message(self, format, *args):
+        return
+
+def run_dummy_server():
+    port = int(os.getenv("PORT", 10000))
+    try:
+        server = HTTPServer(('0.0.0.0', port), DummyHandler)
+        print(f"✅ Dummy server started instantly on port {port} - Render will detect port immediately!", flush=True)
+        server.serve_forever()
+    except Exception as e:
+        print(f"Dummy server error: {e}")
+
+# START DUMMY SERVER IMMEDIATELY AT IMPORT TIME - BEFORE BOT STARTS!
+_dummy_thread = threading.Thread(target=run_dummy_server, daemon=True)
+_dummy_thread.start()
+print(f"🚀 Dummy server thread started instantly - Port binding fixed for Render!", flush=True)
+
+
+# My CA Buddy Bot - VERSION v1010 - FINAL PORT BIND FIX - RENDER WEB SERVICE FIX - FULL EMOJIS EXHAUSTIVE ALL 17
 # Date: 2026-05-13 - Rakesh Sharma - FULL ENGLISH + FULL EMOJIS - CHECKED
 # 17 Features - No Reminder - All English - Full Emojis
 # Time Table: Real 6/8/10/12H + Custom + Level-wise + Start Challenge
@@ -29,34 +58,7 @@ from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import Application, CommandHandler, CallbackQueryHandler, MessageHandler, ContextTypes, filters
 
 
-# ============ RENDER WEB SERVICE PORT FIX - DUMMY SERVER ============
-# Fix for "No open ports detected" error - Web Service needs to bind to PORT
-import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
-
-class DummyHandler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        self.send_response(200)
-        self.send_header('Content-type', 'text/html')
-        self.end_headers()
-        self.wfile.write(b"<h1>CA Buddy Bot is Running! Bot is Active!</h1><p>Telegram Bot @ca_withrakesh_bot - 17 Features Active!</p>")
-    def log_message(self, format, *args):
-        return  # Silence logs
-
-def run_dummy_server():
-    port = int(os.getenv("PORT", 10000))
-    try:
-        server = HTTPServer(('0.0.0.0', port), DummyHandler)
-        print(f"Dummy web server started on port {port} for Render health check - Bot will still run!")
-        server.serve_forever()
-    except Exception as e:
-        print(f"Dummy server error: {e}")
-
-# Start dummy server in background thread
-def start_dummy_server_thread():
-    thread = threading.Thread(target=run_dummy_server, daemon=True)
-    thread.start()
-    print(f"Dummy server thread started - Render port binding fixed!")
+# Old port fix removed - using instant fix at top
 
 
 logging.basicConfig(level=logging.INFO)
