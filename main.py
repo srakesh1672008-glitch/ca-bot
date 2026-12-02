@@ -9,7 +9,7 @@ class DummyHandler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header('Content-type', 'text/html')
         self.end_headers()
-        self.wfile.write(b"<h1>CA Buddy Bot v1010 Running!</h1><p>@ca_withrakesh_bot - 17 Features Active - Port Bind Fixed!</p>")
+        self.wfile.write(b"<h1>CA Buddy Bot v1011 Running! TOKEN FIX!</h1><p>@ca_withrakesh_bot - 17 Features Active - Port Bind Fixed!</p>")
     def log_message(self, format, *args):
         return
 
@@ -28,7 +28,7 @@ _dummy_thread.start()
 print(f"🚀 Dummy server thread started instantly - Port binding fixed for Render!", flush=True)
 
 
-# My CA Buddy Bot - VERSION v1010 - FINAL PORT BIND FIX - RENDER WEB SERVICE FIX - FULL EMOJIS EXHAUSTIVE ALL 17
+# My CA Buddy Bot - VERSION v1011 - TOKEN FIX + PORT BIND FIX - RENDER WEB SERVICE FIX - FULL EMOJIS EXHAUSTIVE ALL 17
 # Date: 2026-05-13 - Rakesh Sharma - FULL ENGLISH + FULL EMOJIS - CHECKED
 # 17 Features - No Reminder - All English - Full Emojis
 # Time Table: Real 6/8/10/12H + Custom + Level-wise + Start Challenge
@@ -64,7 +64,7 @@ from telegram.ext import Application, CommandHandler, CallbackQueryHandler, Mess
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-TOKEN = os.getenv("BOT_TOKEN", "YOUR_BOT_TOKEN_HERE")
+TOKEN = os.getenv("BOT_TOKEN") or os.getenv("TOKEN") or "YOUR_BOT_TOKEN_HERE"
 DATA_FILE = "bot_data.json"
 NOTES_FILE = "notes_vault.json"
 
