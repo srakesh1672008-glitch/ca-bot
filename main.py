@@ -1167,6 +1167,7 @@ def main():
     app.add_handler(CommandHandler("start", start))
     # ADMIN COMMANDS - ADDED - NO OLD FEATURE CHANGE
     app.add_handler(CommandHandler("admin", admin_cmd))
+    app.add_handler(CommandHandler("adminhelp", admin_cmd))
     app.add_handler(CommandHandler("stats", stats_cmd))
     app.add_handler(CommandHandler("users", users_cmd))
     app.add_handler(CommandHandler("analytics", analytics_cmd))
