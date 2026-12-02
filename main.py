@@ -16,7 +16,7 @@
 # ICAI Updates: https://www.icai.org/category/notifications + Official Links + Latest + Exam Dates
 # Doubt Section: 50000+ Auto-Answer DB + Instant Search + No Admin Reply
 # Quiz: 📝 Q1 [Adv Acc] ❓, 📚 Adv Acc, 🎯 What next? 🚀✨, ⬅️ Back, 📊 View Report, ➡️ Next (Q2) 🔥 Streak 1 💪, ✅ Correct! Amazing! 🎉 +10 Points!
-# Instagram Direct: https://www.instagram.com/rakeshsharma_100?jplx=MTNqam80OXV0cmp2MA==
+# Instagram Direct: https://www.instagram.com/rakeshsharma_100?avpt=MTNqam80OXV0cmp2MA==
 # Language: FULL ENGLISH ONLY - All Bot Messages in English + Emojis
 
 import json
@@ -778,6 +778,9 @@ Example: "Explain GST ITC", "What is Audit Risk?", "AS 22", "Time Value Money" �
 💙 Connect with me: 💙📞
 📸 Instagram: @rakeshsharma_100 💙
 
+🚀 Direct Link: 🔗💙
+https://www.instagram.com/rakeshsharma_100?avpt=MTNqam80OXV0cmp2MA==
+
 📚 CA Buddy Bot - Your Study Partner!
 🎯🚀
 
@@ -787,10 +790,9 @@ Example: "Explain GST ITC", "What is Audit Risk?", "AS 22", "Time Value Money" �
 💙 Made with love for CA Students! ✨
 💙🚀"""
         kb = [
-            [InlineKeyboardButton("📸 Open Instagram Direct 💙✨📸", url="https://www.instagram.com/rakeshsharma_100?jplx=MTNqam80OXV0cmp2MA==")],
+            [InlineKeyboardButton("📸 Open Instagram Direct 💙✨📸", url="https://www.instagram.com/rakeshsharma_100?avpt=MTNqam80OXV0cmp2MA==")],
             [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]
         ]
-        # Use HTML/no Markdown to avoid _ underscore parsing error with rakeshsharma_100
         await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb))
         return
 
