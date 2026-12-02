@@ -432,7 +432,6 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
     if d.startswith("syllabus_"):
         if d.startswith("syllabus_mark_"):
             level = d.split("_")[-1]
-            # Mark random chapter done
             ch_list = [ch for sub in SYLLABUS_2026[level].values() for ch in sub]
             ch = random.choice(ch_list)
             if ch not in user["syllabus_done"]:
@@ -721,7 +720,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
         level = d.split("_")[1]
         notes = data.get("notes", {}).get(uid, {}).get(level, [])
         notes_txt = "\n".join([f"• {n[:60]} 📝" for n in notes[-5:]]) if notes else "• No notes yet - Add via /addnote command! 🚀📝"
-        txt = f"📂 **Notes Vault - {level}** 📁📂✨\n\n📝 **Your Notes ({len(notes)}):** 📝📚\n{notes_txt}\n\n💡 **How to add:** 💡\n`/addnote {level} Accounting - AS 1 Notes - Disclosure policies...` 📚📝\n\n📁 **Level filter active! Only {level} notes shown!** 🎯📁✨"
+        txt = f"📂 **Notes Vault - {level}** 📁📂✨\n\n📝 **Your Notes ({len(notes)}):** 📝📚\n{notes_txt}\n\n💡 **How to add:** 💡\n\`/addnote {level} Accounting - AS 1 Notes - Disclosure policies...\` 📚📝\n\n📁 **Level filter active! Only {level} notes shown!** 🎯📁✨"
         await query.edit_message_text(txt, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="notes")]]), parse_mode='Markdown')
         return
 
@@ -834,7 +833,7 @@ async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 save_data(data)
                 await update.message.reply_text(f"📂 **Note Added!** ✅📁✨\n\n📝 **Level:** {level} 🎯\n📝 **Content:** {content[:100]}... 📚\n\n✅ **Saved to Notes Vault!** 📁🚀✨", parse_mode='Markdown')
             else:
-                await update.message.reply_text("📝 **Usage:** `/addnote Foundation Accounting - AS 1 Notes...` 📚✨", parse_mode='Markdown')
+                await update.message.reply_text("📝 **Usage:** \`/addnote Foundation Accounting - AS 1 Notes...\` 📚✨", parse_mode='Markdown')
         except Exception as e:
             await update.message.reply_text(f"❌ Error: {e} - Try again! 💪", parse_mode='Markdown')
         return
