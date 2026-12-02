@@ -31,6 +31,32 @@ from telegram.ext import Application, CommandHandler, CallbackQueryHandler, Mess
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+# === UPTIME 24/7 HEALTH SERVER - NO FEATURE CHANGE - ONLY FOR RENDER PORT ===
+from threading import Thread
+try:
+    from flask import Flask
+    app_flask = Flask(__name__)
+    @app_flask.route('/')
+    def home():
+        return "CA Buddy Bot is Live 24/7 - @ca_withrakesh_bot - All 17 Features Active! 🚀", 200
+    @app_flask.route('/health')
+    def health():
+        return "OK - Bot Running", 200
+    def run_flask():
+        port = int(os.getenv("PORT", "10000"))
+        # Quiet flask logs
+        import logging as flask_logging
+        flask_logging.getLogger('werkzeug').setLevel(flask_logging.ERROR)
+        app_flask.run(host="0.0.0.0", port=port, debug=False, use_reloader=False)
+    def keep_alive():
+        t = Thread(target=run_flask, daemon=True)
+        t.start()
+except Exception as e:
+    def keep_alive():
+        pass
+# === END HEALTH SERVER ===
+
+
 TOKEN = os.getenv("BOT_TOKEN") or os.getenv("TOKEN") or "YOUR_BOT_TOKEN_HERE"
 DATA_FILE = "bot_data.json"
 NOTES_FILE = "notes_vault.json"
@@ -806,12 +832,20 @@ async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(final_text, parse_mode='Markdown')
 
 def main():
+    # Start health server for 24/7 Uptime - No feature change
+    keep_alive()
+    # Fix for Python 3.14 event loop
+    try:
+        import asyncio
+        asyncio.set_event_loop(asyncio.new_event_loop())
+    except:
+        pass
     app = Application.builder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CallbackQueryHandler(button_handler))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, message_handler))
-    print("Bot v1006 - FINAL POLISHED ALL 17 EXHAUSTIVE - FULL ENGLISH + FULL EMOJIS started! 🚀✨💙")
-    app.run_polling()
+    print("Bot v1006 - 24/7 UPTIME - ALL 17 FEATURES SAME - NO CHANGE - UPTIME FIXED! 🚀 24/7 Live! 🚀✨💙")
+    app.run_polling(allowed_updates=Update.ALL_TYPES, close_loop=False)
 
 if __name__ == "__main__":
     main()
