@@ -320,18 +320,56 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         _, _, level, idx = d.split("_")
         idx = int(idx)
         subject_name = list(SYLLABUS_2026[level].keys())[idx]
-        # Filter Qs for this level
-        current_subject = context.user_data.get("current_subject", "")
-        target_sub = "Tax" if "Tax" in current_subject else "Accounting" if "Account" in current_subject else "Costing" if "Cost" in current_subject else "Audit" if "Audit" in current_subject else "Law" if "Law" in current_subject else ""
-        filtered = [q for q in QUIZ_QS if q["level"]==level and q["sub"]==target_sub] if target_sub else [q for q in QUIZ_QS if q["level"]==level]
+        # Strict subject mapping based on selected subject_name, not empty current_subject
+        if "Tax" in subject_name:
+            target_sub = "Tax"
+        elif "Accounting" in subject_name or "Advanced Accounting" in subject_name:
+            target_sub = "Accounting"
+        elif "Cost" in subject_name:
+            target_sub = "Costing"
+        elif "Audit" in subject_name:
+            target_sub = "Audit"
+        elif "Law" in subject_name or "Business Law" in subject_name or "Corporate" in subject_name:
+            target_sub = "Law"
+        elif "FM" in subject_name or "Financial Management" in subject_name:
+            target_sub = "Costing"
+        elif "Economic" in subject_name or "Quantitative" in subject_name:
+            target_sub = "Law"
+        else:
+            target_sub = "Tax"
+        # Filter strictly by target_sub and level
+        filtered = [q for q in QUIZ_QS if q["sub"]==target_sub and q["level"]==level]
         if not filtered:
-            filtered = [q for q in QUIZ_QS if q["sub"]==target_sub] or [q for q in QUIZ_QS if q["level"]==level] or QUIZ_QS
+            filtered = [q for q in QUIZ_QS if q["sub"]==target_sub]
+        if not filtered:
+            filtered = [q for q in QUIZ_QS if q["level"]==level]
+        if not filtered:
+            filtered = QUIZ_QS
         q = random.choice(filtered)
         context.user_data["current_q"] = q
         context.user_data["current_level"] = level
-        opts_kb = [[InlineKeyboardButton(f"🔹 {opt} 📝", callback_data=f"quiz_ans_{i}")] for i,opt in enumerate(q["opts"])]
-        opts_kb.append([InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data=f"quiz_level_{level}"), InlineKeyboardButton("📊 View Report 📈📊", callback_data="progress")])
-        txt = f"📝 **Q1 [{q['sub']}] ❓** 📝✨\n\n📚 **{q['sub']}** 📚\n\n❓ **{q['q']}** 🤔💭\n\n🎯 **What next?** 🚀✨👇"
+        context.user_data["current_subject"] = subject_name
+        context.user_data["current_subject_idx"] = idx
+        context.user_data["target_sub"] = target_sub
+        # Dynamic numbering
+        q_num = user.get("attempted", 0) + 1
+        # Increment for next
+        user["attempted"] = user.get("attempted", 0) + 1
+        save_data(data)
+        q_text = q["q"]
+        # Clean Q1 prefix if exists
+        if q_text.startswith("Q1."):
+            q_text = q_text[3:].strip()
+        if q_text.startswith("Q"):
+            # Remove any Q1, Q2 etc prefix
+            import re as _re
+            q_text = _re.sub(r"^Q\d+\.\s*", "", q_text)
+        opts_kb = []
+        for i, opt in enumerate(q["opts"]):
+            short_opt = opt[:45] if len(opt) <= 45 else opt[:42] + "..."
+            opts_kb.append([InlineKeyboardButton(f"{short_opt}", callback_data=f"quiz_ans_{i}")])
+        opts_kb.append([InlineKeyboardButton("⬅️ Back", callback_data=f"quiz_level_{level}"), InlineKeyboardButton("View Report", callback_data="progress")])
+        txt = f"Q{q_num}. {q_text}"
         await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(opts_kb), parse_mode='Markdown')
         return
 
@@ -353,8 +391,10 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             user["streak"] = 1
             msg = f"❌ **Wrong! Don't worry!** 💪📚💙\n\n📚 **Correct Answer:** ✅ {q['opts'][q['ans']]} 🎯\n\n💡 **Explanation:** This will be auto-added to Revision Planner for 1/7/30 days spaced repetition! 🔄🧠📚\n\n🚀 **Keep practicing! You can do it!** 💪🔥✨"
         save_data(data)
-        kb = [[InlineKeyboardButton(f"➡️ Next (Q2) 🔥 Streak {user['streak']} 💪🚀", callback_data=f"quiz_sub_{level}_0"), InlineKeyboardButton("📊 View Report 📈📊", callback_data="progress")],
-              [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="quiz")]]
+        next_idx = context.user_data.get("current_subject_idx", 0)
+        next_q_num = user.get("attempted", 0) + 1
+        kb = [[InlineKeyboardButton(f"Next (Q{next_q_num})", callback_data=f"quiz_sub_{level}_{next_idx}"), InlineKeyboardButton("View Report", callback_data="progress")],
+              [InlineKeyboardButton("Back", callback_data="quiz")]]
         await query.message.reply_text(msg, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
