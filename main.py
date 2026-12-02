@@ -790,7 +790,8 @@ Example: "Explain GST ITC", "What is Audit Risk?", "AS 22", "Time Value Money" �
             [InlineKeyboardButton("📸 Open Instagram Direct 💙✨📸", url="https://www.instagram.com/rakeshsharma_100?jplx=MTNqam80OXV0cmp2MA==")],
             [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]
         ]
-        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        # Use HTML/no Markdown to avoid _ underscore parsing error with rakeshsharma_100
+        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb))
         return
 
     if d == "share":
