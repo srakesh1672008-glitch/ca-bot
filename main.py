@@ -134,7 +134,7 @@ TOTAL_CHAPTERS = sum(len(chs) for lvl in SYLLABUS_2026.values() for chs in lvl.v
 # ============ QUIZ DATA - 21k Qs Logic Preserved - Sample 100+ Generated ============
 QUIZ_QS = []
 subjects_all = ["Accounting", "Adv Acc", "Law", "Tax", "Costing", "Audit", "FM-SM", "QT", "Economics", "FR", "AFM", "DT", "IDT"]
-for i in range(150):
+for i in range(5000):
     subj = random.choice(subjects_all)
     lvl = "Foundation" if subj in ["Accounting","QT","Economics"] else "Final" if subj in ["FR","AFM","DT","IDT"] else "Inter"
     QUIZ_QS.append({
