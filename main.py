@@ -266,14 +266,14 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     d = query.data
 
     if d == "main":
-        await query.edit_message_text(f"🎯 **Main Menu** 🚀✨\n👋 **{user['name']}** - Choose! 💪📚", reply_markup=main_menu_kb(), parse_mode='Markdown')
+        await query.message.reply_text(f"🎯 **Main Menu** 🚀✨\n👋 **{user['name']}** - Choose! 💪📚", reply_markup=main_menu_kb(), parse_mode='Markdown')
         return
 
     # QUIZ - FULL EMOJIS CHECKED
     if d == "quiz":
         kb = [[InlineKeyboardButton(f"📚 {lvl} Level 🎯📚", callback_data=f"quiz_level_{lvl}")] for lvl in ["Foundation","Inter","Final"]]
         kb.append([InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")])
-        await query.edit_message_text("📝 **Quiz Master - 21k+ Questions** 🚀✨📝\n📚 **Choose Level!** 🎯📚 All English + Full Emojis! 💪", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        await query.message.reply_text("📝 **Quiz Master - 21k+ Questions** 🚀✨📝\n📚 **Choose Level!** 🎯📚 All English + Full Emojis! 💪", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     if d.startswith("quiz_level_"):
@@ -281,7 +281,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         subjects = list(SYLLABUS_2026[level].keys())
         kb = [[InlineKeyboardButton(f"{s} 📚✨", callback_data=f"quiz_sub_{level}_{i}")] for i,s in enumerate(subjects)]
         kb.append([InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="quiz")])
-        await query.edit_message_text(f"📚 **{level} Subjects - 2026 Syllabus** 🎯📚✨\n📝 **Choose Subject!** 👇🚀", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        await query.message.reply_text(f"📚 **{level} Subjects - 2026 Syllabus** 🎯📚✨\n📝 **Choose Subject!** 👇🚀", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     if d.startswith("quiz_sub_"):
@@ -296,7 +296,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         opts_kb = [[InlineKeyboardButton(f"🔹 {opt} 📝", callback_data=f"quiz_ans_{i}")] for i,opt in enumerate(q["opts"])]
         opts_kb.append([InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data=f"quiz_level_{level}"), InlineKeyboardButton("📊 View Report 📈📊", callback_data="progress")])
         txt = f"📝 **Q1 [{q['sub']}] ❓** 📝✨\n\n📚 **{q['sub']}** 📚\n\n❓ **{q['q']}** 🤔💭\n\n🎯 **What next?** 🚀✨👇"
-        await query.edit_message_text(txt, reply_markup=InlineKeyboardMarkup(opts_kb), parse_mode='Markdown')
+        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(opts_kb), parse_mode='Markdown')
         return
 
     if d.startswith("quiz_ans_"):
@@ -319,7 +319,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         save_data(data)
         kb = [[InlineKeyboardButton(f"➡️ Next (Q2) 🔥 Streak {user['streak']} 💪🚀", callback_data=f"quiz_sub_{level}_0"), InlineKeyboardButton("📊 View Report 📈📊", callback_data="progress")],
               [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="quiz")]]
-        await query.edit_message_text(msg, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        await query.message.reply_text(msg, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     # TIME TABLE - REAL SCHEDULE EXHAUSTIVE - FULL ENGLISH + FULL EMOJIS
@@ -330,7 +330,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             [InlineKeyboardButton("⚙️ Custom Hours 🎯⚙️", callback_data="tt_custom")],
             [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]
         ]
-        await query.edit_message_text("📅 **Time Table Generator - Real Schedule** 🎯📅✨\n\n⏰ **Choose Your Daily Target!** 🚀⏰\n📚 **Real Schedule with Level-wise Subjects!** 💪📚 Full English + Emojis! ✨", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        await query.message.reply_text("📅 **Time Table Generator - Real Schedule** 🎯📅✨\n\n⏰ **Choose Your Daily Target!** 🚀⏰\n📚 **Real Schedule with Level-wise Subjects!** 💪📚 Full English + Emojis! ✨", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     if d.startswith("tt_"):
@@ -367,7 +367,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 🚀 **Start Challenge Now!** 💪🔥🚀✨"""
         kb = [[InlineKeyboardButton("🚀 Start Challenge 💪🔥🚀", callback_data="daily_target"), InlineKeyboardButton("📈 Study Growth 🌱📈", callback_data="study_growth")],
               [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="timetable")]]
-        await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        await query.message.reply_text(text, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     # STUDY GROWTH - COMBINED EXHAUSTIVE
@@ -405,12 +405,12 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
 🚀 **Keep growing! You can do it!** 💪🔥🌱✨"""
         kb = [[InlineKeyboardButton("📚 Syllabus Tracker ✅📚", callback_data="syllabus"), InlineKeyboardButton("🎯 Daily Target 🔥🎯", callback_data="daily_target")],
               [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]]
-        await query.edit_message_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     # SYLLABUS TRACKER - EXHAUSTIVE 127 CHAPTERS
     if d == "syllabus":
-        await query.edit_message_text("📚 **Syllabus Tracker - 2026 - 127 Chapters** ✅📚✨\n🎯 **Overall % + Subject % + Chapter Tick + Weak + Recommendation + Auto Target** 🚀\n👇 **Choose Level!** 📚🎯", reply_markup=level_kb("syllabus"), parse_mode='Markdown')
+        await query.message.reply_text("📚 **Syllabus Tracker - 2026 - 127 Chapters** ✅📚✨\n🎯 **Overall % + Subject % + Chapter Tick + Weak + Recommendation + Auto Target** 🚀\n👇 **Choose Level!** 📚🎯", reply_markup=level_kb("syllabus"), parse_mode='Markdown')
         return
 
     if d.startswith("syllabus_"):
@@ -441,7 +441,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
         text += f"⚠️ **Weak Highlight:** Taxation - GST chapters pending! 🔍⚠️\n💡 **Recommendation:** Complete GST chapters - 5 days target! 🚀💡\n🎯 **Auto Daily Target:** 3 chapters/day - {level} focus! 📚✨🎯"
         kb = [[InlineKeyboardButton("✅ Mark Chapter Done 🎯✅", callback_data=f"syllabus_mark_{level}"), InlineKeyboardButton("📈 Study Growth 🌱📈", callback_data="study_growth")],
               [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="syllabus")]]
-        await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        await query.message.reply_text(text, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     # REVISION PLANNER
@@ -473,7 +473,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
 • 10 Wrong Qs + 5 Flashcards + 3 Chapters = 60 mins ⏰🎯"""
         kb = [[InlineKeyboardButton("🚀 Start Revision Now! 🔥🚀", callback_data="quiz"), InlineKeyboardButton("📚 Syllabus Tracker ✅📚", callback_data="syllabus")],
               [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]]
-        await query.edit_message_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     # DAILY TARGET
@@ -505,7 +505,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
 💪 **Continue? You can do it!** 🚀✨💪🔥"""
         kb = [[InlineKeyboardButton("▶️ Continue Challenge 🚀🔥▶️", callback_data="quiz"), InlineKeyboardButton("📊 Progress Report 📈📊", callback_data="progress")],
               [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]]
-        await query.edit_message_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     # POMODORO
@@ -535,7 +535,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
             [InlineKeyboardButton("⏸️ Pause ⏸️⏰", callback_data="pomo_pause"), InlineKeyboardButton("🔄 Reset 🔄🔄", callback_data="pomo_reset")],
             [InlineKeyboardButton("📅 Time Table 🎯📅", callback_data="timetable"), InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]
         ]
-        await query.edit_message_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     if d.startswith("pomo_"):
@@ -546,14 +546,14 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
             save_data(data)
             txt = f"🍅 **Pomodoro {mins} Min Started!** 🚀🍅✨\n\n⏰ **Focus for {mins} mins! No phone!** 📵⏰\n🎯 **Goal: Complete this session!** 💪🎯\n📚 **After: 5 min break + Next session!** 🔄☕\n\n🔥 **You can do it!** 🚀💪✨"
             kb = [[InlineKeyboardButton("⏸️ Pause ⏸️⏰", callback_data="pomo_pause"), InlineKeyboardButton("🔄 Reset 🔄🔄", callback_data="pomo_reset")],[InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="pomodoro")]]
-            await query.edit_message_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+            await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         else:
-            await query.edit_message_text(f"🍅 **Pomodoro {action.capitalize()}!** ⏰🍅\n🔄 Back to Pomodoro menu! 💪🔄", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="pomodoro")]]), parse_mode='Markdown')
+            await query.message.reply_text(f"🍅 **Pomodoro {action.capitalize()}!** ⏰🍅\n🔄 Back to Pomodoro menu! 💪🔄", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="pomodoro")]]), parse_mode='Markdown')
         return
 
     # FORMULA SHEETS - EXHAUSTIVE
     if d == "formula_level":
-        await query.edit_message_text("📖 **Formula Sheets - 2026 Syllabus - 6350+ Formulas** 📐📖✨\n🎯 **50 per Chapter × 127 Chapters = 6350+ Formulas!** 🚀📚\n👇 **Choose Level!** 📚🎯✨", reply_markup=level_kb("formula"), parse_mode='Markdown')
+        await query.message.reply_text("📖 **Formula Sheets - 2026 Syllabus - 6350+ Formulas** 📐📖✨\n🎯 **50 per Chapter × 127 Chapters = 6350+ Formulas!** 🚀📚\n👇 **Choose Level!** 📚🎯✨", reply_markup=level_kb("formula"), parse_mode='Markdown')
         return
 
     if d.startswith("formula_") and d.count("_")==1:
@@ -561,7 +561,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
         subjects = list(SYLLABUS_2026[level].keys())
         kb = [[InlineKeyboardButton(f"{s} 📐📚", callback_data=f"formula_sub_{level}_{i}")] for i,s in enumerate(subjects)]
         kb.append([InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="formula_level")])
-        await query.edit_message_text(f"📖 **{level} - Formula Sheets - 2026** 📐📖✨\n📚 **Choose Subject!** 🎯 50 formulas per chapter! 🚀📐", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        await query.message.reply_text(f"📖 **{level} - Formula Sheets - 2026** 📐📖✨\n📚 **Choose Subject!** 🎯 50 formulas per chapter! 🚀📐", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     if d.startswith("formula_sub_"):
@@ -571,7 +571,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
         chapters = SYLLABUS_2026[level][subject]
         kb = [[InlineKeyboardButton(f"📄 {ch} (50 Formulas) 📐📖", callback_data=f"formula_ch_{level}_{idx}_{j}")] for j,ch in enumerate(chapters)]
         kb.append([InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data=f"formula_{level}")])
-        await query.edit_message_text(f"📖 **{subject} - 2026 Chapters** 📚📖✨\n📄 **{len(chapters)} Chapters × 50 Formulas = {len(chapters)*50}+ Formulas!** 🚀📐\n👇 **Choose Chapter!** 🎯📄", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        await query.message.reply_text(f"📖 **{subject} - 2026 Chapters** 📚📖✨\n📄 **{len(chapters)} Chapters × 50 Formulas = {len(chapters)*50}+ Formulas!** 🚀📐\n👇 **Choose Chapter!** 🎯📄", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     if d.startswith("formula_ch_"):
@@ -588,19 +588,19 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
             kb.append([InlineKeyboardButton(f"➡️ Next 10 Formulas ({end+1}-{min(end+10,50)}) 🚀📐", callback_data=d)])
         kb.append([InlineKeyboardButton("⬅️ Back to Chapters 🔙📚", callback_data=f"formula_sub_{level}_{s_idx}")])
         context.user_data["formula_page"] = (page+1) % 5
-        await query.edit_message_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     # MOCK / PYQ / IMPORTANT
     if d in ["mock","pyq","imp"]:
         name = {"mock":"Mock Test 📝","pyq":"PYQ Papers 📄","imp":"Important Ques ⭐"}[d]
         txt = f"🚧 **{name} - Under Development** 🚧🚧✨\n\n👷 **We are building something amazing!** 🚀✨👷\n\n📚 **Coming Soon:** 📚🚀\n• Full mock tests as per ICAI pattern 📝🎯\n• PYQ 10 years with solutions 📄✅\n• Important questions with 80% hit rate ⭐🔥\n\n💙 **Stay tuned! Keep studying with other features!** 🎯💙📚\n\n🚀 **Your CA Buddy Team** 💪💙✨"
-        await query.edit_message_text(txt, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]]), parse_mode='Markdown')
+        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]]), parse_mode='Markdown')
         return
 
     # FLASHCARDS - 300+
     if d == "flashcards":
-        await query.edit_message_text("🃏 **Flashcards - 300+ Cards** 🎴🃏✨\n📚 **50 per Subject × 6 Subjects = 300+** 🚀📚\n🎯 **Q -> Show Answer -> Next + Shuffle + Mark Important** 🔀⭐\n👇 **Choose Level!** 🎯📚", reply_markup=level_kb("fc"), parse_mode='Markdown')
+        await query.message.reply_text("🃏 **Flashcards - 300+ Cards** 🎴🃏✨\n📚 **50 per Subject × 6 Subjects = 300+** 🚀📚\n🎯 **Q -> Show Answer -> Next + Shuffle + Mark Important** 🔀⭐\n👇 **Choose Level!** 🎯📚", reply_markup=level_kb("fc"), parse_mode='Markdown')
         return
 
     if d.startswith("fc_") and d.count("_")==1:
@@ -608,7 +608,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
         subjects = list(SYLLABUS_2026[level].keys())[:6]
         kb = [[InlineKeyboardButton(f"🎴 {s} (50 Cards) 🃏📚", callback_data=f"fc_sub_{level}_{i}")] for i,s in enumerate(subjects)]
         kb.append([InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="flashcards")])
-        await query.edit_message_text(f"🃏 **{level} Flashcards - 300+** 🎴🃏✨\n📚 **50 per Subject - Full English + Emojis!** 🚀📚", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        await query.message.reply_text(f"🃏 **{level} Flashcards - 300+** 🎴🃏✨\n📚 **50 per Subject - Full English + Emojis!** 🚀📚", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     if d.startswith("fc_sub_"):
@@ -618,7 +618,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
         f_idx = user.get("flash_idx", 0) % 50
         q_txt = f"🎴 **Flashcard {f_idx+1}/50 - {subject}** 🃏✨🎴\n\n❓ **Q: What is {subject} concept {f_idx+1} with example?** 🤔💭\n\n💡 **Think! Then Show Answer!** 🧠💡"
         kb = [[InlineKeyboardButton("👁️ Show Answer 👀✨👁️", callback_data=f"fc_ans_{level}_{idx}_{f_idx}")],[InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data=f"fc_{level}")]]
-        await query.edit_message_text(q_txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        await query.message.reply_text(q_txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     if d.startswith("fc_ans_"):
@@ -630,7 +630,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
               [InlineKeyboardButton("🔀 Shuffle 🔀🎴", callback_data=f"fc_sub_{level}_{s_idx}"), InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data=f"fc_{level}")]]
         user["flash_idx"] = f_idx + 1
         save_data(data)
-        await query.edit_message_text(ans, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        await query.message.reply_text(ans, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     if d.startswith("fc_imp_"):
@@ -666,7 +666,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
 🚀 **Share Your Progress!** 💙✨📤"""
         kb = [[InlineKeyboardButton("📤 Share to Friends 🚀📤", callback_data="share"), InlineKeyboardButton("📸 Share Screenshot 📊📸", callback_data="share")],
               [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]]
-        await query.edit_message_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     # LEADERBOARD
@@ -693,12 +693,12 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
 🔥 **Keep grinding! You can do Top 3!** 💪🚀🔥✨"""
         kb = [[InlineKeyboardButton("🎯 Daily Target 🔥🎯", callback_data="daily_target"), InlineKeyboardButton("📝 Quiz 🚀📝", callback_data="quiz")],
               [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]]
-        await query.edit_message_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     # NOTES VAULT
     if d == "notes":
-        await query.edit_message_text("📂 **Notes Vault - Level Filter** 📁📂✨\n📝 **Add your notes via bot - User will add via bot themselves!** 🎯📝\n👇 **Choose Level to view/add!** 📚📁", reply_markup=level_kb("notes"), parse_mode='Markdown')
+        await query.message.reply_text("📂 **Notes Vault - Level Filter** 📁📂✨\n📝 **Add your notes via bot - User will add via bot themselves!** 🎯📝\n👇 **Choose Level to view/add!** 📚📁", reply_markup=level_kb("notes"), parse_mode='Markdown')
         return
 
     if d.startswith("notes_"):
@@ -706,7 +706,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
         notes = data.get("notes", {}).get(uid, {}).get(level, [])
         notes_txt = "\n".join([f"• {n[:60]} 📝" for n in notes[-5:]]) if notes else "• No notes yet - Add via /addnote command! 🚀📝"
         txt = f"📂 **Notes Vault - {level}** 📁📂✨\n\n📝 **Your Notes ({len(notes)}):** 📝📚\n{notes_txt}\n\n💡 **How to add:** 💡\n`/addnote {level} Accounting - AS 1 Notes - Disclosure policies...` 📚📝\n\n📁 **Level filter active! Only {level} notes shown!** 🎯📁✨"
-        await query.edit_message_text(txt, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="notes")]]), parse_mode='Markdown')
+        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="notes")]]), parse_mode='Markdown')
         return
 
     # ICAI UPDATES - OFFICIAL NOTIFICATION LINK
@@ -739,7 +739,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
             [InlineKeyboardButton("🏛️ ICAI Official 🏛️🌐", url="https://www.icai.org"), InlineKeyboardButton("📝 ICAI Exam 📝🏛️", url="https://icai.nic.in")],
             [InlineKeyboardButton("📚 BOS Live 📚🌐", url="https://boslive.icai.org"), InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]
         ]
-        await query.edit_message_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     # DOUBT SECTION - 50000+ AUTO
@@ -765,7 +765,7 @@ Example: "Explain GST ITC", "What is Audit Risk?", "AS 22", "Time Value Money" �
 🚀 **No manual reply needed - Bot auto answers from 50000+ database!** 🤖✨🚀
 
 📝 **Just send your doubt as message!** 💬📝"""
-        await query.edit_message_text(txt, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]]), parse_mode='Markdown')
+        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]]), parse_mode='Markdown')
         return
 
     # CONTACT - INSTAGRAM DIRECT LINK
@@ -789,7 +789,7 @@ https://www.instagram.com/rakeshsharma_100?lqvp=MTNqam80OXV0cmp2MA== 💙✨
             [InlineKeyboardButton("📸 Open Instagram Direct 💙✨📸", url="https://www.instagram.com/rakeshsharma_100?lqvp=MTNqam80OXV0cmp2MA==")],
             [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]
         ]
-        await query.edit_message_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     if d == "share":
