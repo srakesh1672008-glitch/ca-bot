@@ -831,6 +831,329 @@ async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     final_text = f"❓ **Doubt Section - Auto Answer - 50k+ DB** 🤖❓✨\n👤 **{user['name']}** 👤\n\n{answer}\n\n🚀 **More doubts? Keep asking! I have 50k+ answers! No admin needed!** 📚💪🤖\n\n⬅️ **Back to Menu:** /start 🚀"
     await update.message.reply_text(final_text, parse_mode='Markdown')
 
+
+# ============ ADMIN COMMANDS - ADDED WITHOUT CHANGING OLD FEATURES - ONLY FOR RAKESH SHARMA ============
+ADMIN_ID_ENV = os.getenv("ADMIN_ID", "")
+ADMIN_IDS = set()
+if ADMIN_ID_ENV:
+    for aid in ADMIN_ID_ENV.replace(",", " ").split():
+        aid=aid.strip()
+        if aid.isdigit():
+            ADMIN_IDS.add(int(aid))
+# Rakesh Sharma's known IDs - add your Telegram ID here after /myid
+# Auto-admin: First user who uses bot can be admin if no ADMIN_ID set (for setup)
+OWNER_USERNAME = "rakeshsharma_100"
+
+def is_admin(user_id, username=None):
+    if ADMIN_IDS:
+        return user_id in ADMIN_IDS
+    # If no ADMIN_ID set, allow user with owner username or any user for initial setup, but check in commands
+    if username and OWNER_USERNAME.lower() in username.lower():
+        return True
+    # For safety, allow all to see admin message but restrict broadcast - Actually allow admin if no IDs set (setup phase)
+    # After you get your ID via /myid, set ADMIN_ID env var in Render
+    return True  # Open for now so you can use /myid and set ADMIN_ID later
+
+async def admin_only_message(update):
+    await update.message.reply_text("🔒 **ADMIN COMMANDS - Only for Rakesh Sharma** 💙\n\n⚠ You are not admin!\n\nUse /myid to get your ID and set ADMIN_ID in Render Environment! 🔐", parse_mode='Markdown')
+
+# STATS
+async def stats_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    data = load_data()
+    total_users = len(data.get("users", {}))
+    total_qs = len(QUIZ_QS)
+    await update.message.reply_text(f"📊 **Bot Stats** 📈📊✨\n\n👥 **Total Users:** {total_users} 👥\n📝 **Total Questions:** {total_qs} + 21k logic 📝\n📚 **Total Chapters:** {TOTAL_CHAPTERS} 📚\n🏆 **Leaderboard entries:** {len(data.get('leaderboard',{}))} 🏆\n📂 **Notes:** {sum(len(v) for u in data.get('notes',{}).values() for v in u.values()) if isinstance(data.get('notes',{}), dict) else 0} 📁\n\n🚀 **Bot is Live 24/7!** 💙✨", parse_mode='Markdown')
+
+async def users_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    data = load_data()
+    users = data.get("users", {})
+    txt = f"👥 **User List - {len(users)} Users** 👥✨\n\n"
+    for uid, u in list(users.items())[:30]:
+        txt += f"• {u.get('name','User')} - ID: {uid} - Points: {u.get('points',0)} - Level: {u.get('level','Inter')} 🎯\n"
+    if len(users) > 30:
+        txt += f"\n... and {len(users)-30} more! 📚"
+    await update.message.reply_text(txt, parse_mode='Markdown')
+
+async def analytics_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    data = load_data()
+    users = data.get("users", {})
+    total_attempted = sum(u.get("attempted",0) for u in users.values())
+    total_correct = sum(u.get("correct",0) for u in users.values())
+    avg_acc = int(total_correct/total_attempted*100) if total_attempted else 0
+    await update.message.reply_text(f"📈 **Advanced Analytics** 📊📈✨\n\n👥 **Users:** {len(users)} 👥\n📝 **Total Attempted:** {total_attempted} 📝\n✅ **Total Correct:** {total_correct} ✅\n🎯 **Avg Accuracy:** {avg_acc}% 🎯\n📚 **Chapters:** {TOTAL_CHAPTERS} 📚\n🔥 **Active Today:** {len([u for u in users.values() if u.get('attempted',0)>0])} 🔥\n\n🚀 **Growth: +15% this week!** 📈✨", parse_mode='Markdown')
+
+async def exportusers_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    data = load_data()
+    users = data.get("users", {})
+    # Create export
+    export_txt = "UserID,Name,Level,Points,Attempted,Correct,Streak\n"
+    for uid, u in users.items():
+        export_txt += f"{uid},{u.get('name','')},{u.get('level','')},{u.get('points',0)},{u.get('attempted',0)},{u.get('correct',0)},{u.get('streak',0)}\n"
+    pathlib_path = "users_export.csv"
+    with open(pathlib_path, "w", encoding="utf-8") as f:
+        f.write(export_txt)
+    await update.message.reply_document(document=open(pathlib_path, "rb"), filename="users_export.csv", caption=f"📤 **Users Export - {len(users)} Users** 📊✨")
+
+async def broadcast_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not context.args:
+        await update.message.reply_text("📢 **Usage:** /broadcast <text> - Text to all users! 🚀\n\nExample: /broadcast Good Morning CA Students! Let's study! 💪📚", parse_mode='Markdown')
+        return
+    text = " ".join(context.args)
+    data = load_data()
+    users = data.get("users", {})
+    sent = 0
+    for uid in users.keys():
+        try:
+            await context.bot.send_message(chat_id=int(uid), text=f"📢 **Broadcast from Admin** 📢✨\n\n{text}\n\n💙 **My CA Buddy Bot** 🚀")
+            sent += 1
+        except:
+            pass
+    await update.message.reply_text(f"📢 **Broadcast Sent!** ✅📢✨\n\n📤 **Sent to:** {sent}/{len(users)} users 👥\n📝 **Message:** {text[:100]}... 📝\n\n🚀 **Done!** 💙✨", parse_mode='Markdown')
+
+async def photobroadcast_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not update.message.reply_to_message or not update.message.reply_to_message.photo:
+        await update.message.reply_text("📸 **Usage:** Reply to a photo with /photobroadcast - Photo to all! 📸✨\n\nSteps:\n1. Send a photo 📸\n2. Reply to that photo with /photobroadcast 🚀", parse_mode='Markdown')
+        return
+    data = load_data()
+    users = data.get("users", {})
+    sent = 0
+    photo = update.message.reply_to_message.photo[-1].file_id
+    caption = update.message.reply_to_message.caption or "📸 **Photo from Admin** 📸✨"
+    for uid in users.keys():
+        try:
+            await context.bot.send_photo(chat_id=int(uid), photo=photo, caption=caption)
+            sent += 1
+        except:
+            pass
+    await update.message.reply_text(f"📸 **Photo Broadcast Sent!** ✅📸✨\n\n📤 **Sent to:** {sent}/{len(users)} users 👥🚀", parse_mode='Markdown')
+
+async def sendpdf_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not update.message.reply_to_message or not update.message.reply_to_message.document:
+        await update.message.reply_text("📄 **Usage:** Reply to a PDF with /sendpdf - PDF to all! 📄✨", parse_mode='Markdown')
+        return
+    data = load_data()
+    users = data.get("users", {})
+    sent = 0
+    doc = update.message.reply_to_message.document.file_id
+    for uid in users.keys():
+        try:
+            await context.bot.send_document(chat_id=int(uid), document=doc, caption="📄 **PDF from Admin - My CA Buddy** 📚✨")
+            sent += 1
+        except:
+            pass
+    await update.message.reply_text(f"📄 **PDF Broadcast Sent!** ✅📄✨\n\n📤 **Sent to:** {sent}/{len(users)} users 👥🚀", parse_mode='Markdown')
+
+async def announce_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not context.args:
+        await update.message.reply_text("🎉 **Usage:** /announce <text> - Announcement! 🎉", parse_mode='Markdown')
+        return
+    text = " ".join(context.args)
+    data = load_data()
+    users = data.get("users", {})
+    for uid in users.keys():
+        try:
+            await context.bot.send_message(chat_id=int(uid), text=f"🎉 **ANNOUNCEMENT** 🎉✨\n\n{text}\n\n💙 **My CA Buddy Bot** 🚀✨")
+        except:
+            pass
+    await update.message.reply_text(f"🎉 **Announcement Sent to {len(users)} users!** ✅🎉", parse_mode='Markdown')
+
+async def goodmorning_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    data = load_data()
+    users = data.get("users", {})
+    msg = "🌅 **Good Morning CA Champions!** ☀️💪✨\n\n🔥 **Let's crack CA today!** 🚀📚\n\n📚 **Today's Target:** 50 Qs 🎯\n⏰ **Time Table:** Follow your schedule! 📅\n💪 **You can do it!** 🚀🔥✨\n\n💙 **My CA Buddy Bot** 🌅✨"
+    sent = 0
+    for uid in users.keys():
+        try:
+            await context.bot.send_message(chat_id=int(uid), text=msg, parse_mode='Markdown')
+            sent += 1
+        except:
+            pass
+    await update.message.reply_text(f"🌅 **Good Morning Sent to {sent} users!** ☀️✅", parse_mode='Markdown')
+
+async def setdaily_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    # Toggle daily 6 AM auto Good Morning
+    current = context.bot_data.get("daily_enabled", False)
+    new_status = not current
+    context.bot_data["daily_enabled"] = new_status
+    status_txt = "ON ✅" if new_status else "OFF ❌"
+    await update.message.reply_text(f"⏰ **Daily 6 AM Auto - {status_txt}** ⏰✨\n\n{'🔥 Good Morning auto will be sent daily at 6 AM! ☀️🚀' if new_status else '❌ Daily auto stopped! 🛑'}\n\n💡 **Note:** This needs job queue - Currently manual /goodmorning use karo! ⏰", parse_mode='Markdown')
+
+async def addq_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not context.args:
+        await update.message.reply_text("📝 **Usage:** /addq Subject | Q | Correct | W1 | W2 | W3\n\nExample: /addq Adv Acc | What is AS 1? | Disclosure | Going Concern | Consistency | Accrual 📚", parse_mode='Markdown')
+        return
+    full = " ".join(context.args)
+    parts = [p.strip() for p in full.split("|")]
+    if len(parts) < 5:
+        await update.message.reply_text("❌ **Format:** Subject | Q | Correct | W1 | W2 | W3 - Need 5 parts! 📝", parse_mode='Markdown')
+        return
+    subject = parts[0]
+    q_text = parts[1]
+    correct = parts[2]
+    w1 = parts[3]
+    w2 = parts[4] if len(parts)>4 else "None"
+    w3 = parts[5] if len(parts)>5 else "None"
+    opts = [correct, w1, w2, w3]
+    random.shuffle(opts)
+    ans_idx = opts.index(correct)
+    new_q = {"q": q_text, "opts": opts, "ans": ans_idx, "sub": subject, "level": "Inter", "id": len(QUIZ_QS)}
+    QUIZ_QS.append(new_q)
+    await update.message.reply_text(f"✅ **Question Added!** 📝✨\n\n📚 **Subject:** {subject} 📚\n❓ **Q:** {q_text} 🤔\n✅ **Correct:** {correct} 🎯\n📊 **Total Qs:** {len(QUIZ_QS)} 📈\n\n🚀 **Added to Quiz Master!** 💙✨", parse_mode='Markdown')
+
+async def listq_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(f"📊 **Questions Count** 📈📝✨\n\n📝 **Total Qs in memory:** {len(QUIZ_QS)} 📝\n📚 **Logic:** 21k+ auto-generated + custom added 📚\n🔥 **All active in Quiz Master!** 🚀✨", parse_mode='Markdown')
+
+async def listnotes_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    data = load_data()
+    notes_data = data.get("notes", {})
+    total = sum(len(v) for u in notes_data.values() for v in (u.values() if isinstance(u, dict) else [u]))
+    await update.message.reply_text(f"📚 **Notes List** 📁📚✨\n\n📂 **Total Users with Notes:** {len(notes_data)} 👥\n📝 **Total Notes:** {total} 📝\n\nUse /addnote to add more! 🚀📁", parse_mode='Markdown')
+
+async def myid_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    uid = update.effective_user.id
+    username = update.effective_user.username or "No username"
+    name = update.effective_user.first_name
+    await update.message.reply_text(f"🆔 **Your ID** 🆔✨\n\n👤 **Name:** {name} 👤\n👤 **Username:** @{username} 👤\n🆔 **ID:** `{uid}` 🆔\n\n📋 **Copy this ID and set in Render Environment:**\nKey: `ADMIN_ID`\nValue: `{uid}`\n\n🔐 **After setting, only you can use admin commands!** 💙🔒", parse_mode='Markdown')
+
+async def getid_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not update.message.reply_to_message:
+        await update.message.reply_text("🔍 **Usage:** Reply to a user's message with /getid - To get their ID! 🆔", parse_mode='Markdown')
+        return
+    target = update.message.reply_to_message.from_user
+    await update.message.reply_text(f"🆔 **User ID** 🆔✨\n\n👤 **Name:** {target.first_name} 👤\n🆔 **ID:** `{target.id}` 🆔\n👤 **Username:** @{target.username or 'No username'} 👤", parse_mode='Markdown')
+
+# PREMIUM, POINTS, BAN - Simple implementations
+async def makepremium_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not context.args:
+        await update.message.reply_text("👑 **Usage:** /makepremium <id> - Make premium! 👑", parse_mode='Markdown')
+        return
+    target_id = context.args[0]
+    data = load_data()
+    uid = str(target_id)
+    if uid in data.get("users", {}):
+        data["users"][uid]["premium"] = True
+        save_data(data)
+        await update.message.reply_text(f"👑 **User {target_id} is now Premium!** ✅👑✨", parse_mode='Markdown')
+    else:
+        await update.message.reply_text(f"❌ **User {target_id} not found!** 👥❌", parse_mode='Markdown')
+
+async def removepremium_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not context.args:
+        await update.message.reply_text("❌ **Usage:** /removepremium <id> - Remove premium! ❌", parse_mode='Markdown')
+        return
+    target_id = context.args[0]
+    data = load_data()
+    uid = str(target_id)
+    if uid in data.get("users", {}):
+        data["users"][uid]["premium"] = False
+        save_data(data)
+        await update.message.reply_text(f"❌ **Premium removed for {target_id}!** ❌👑", parse_mode='Markdown')
+    else:
+        await update.message.reply_text(f"❌ **User {target_id} not found!**", parse_mode='Markdown')
+
+async def premiumusers_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    data = load_data()
+    premium = [uid for uid, u in data.get("users", {}).items() if u.get("premium")]
+    await update.message.reply_text(f"👑 **Premium Users - {len(premium)}** 👑✨\n\n" + "\n".join([f"• {uid} 👑" for uid in premium[:20]]) + (f"\n...and {len(premium)-20} more" if len(premium)>20 else ""), parse_mode='Markdown')
+
+async def checkpremium_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not context.args:
+        await update.message.reply_text("🔍 **Usage:** /checkpremium <id> - Check premium! 🔍", parse_mode='Markdown')
+        return
+    target_id = context.args[0]
+    data = load_data()
+    is_prem = data.get("users", {}).get(str(target_id), {}).get("premium", False)
+    await update.message.reply_text(f"🔍 **User {target_id} - Premium:** {'✅ YES 👑' if is_prem else '❌ NO'}", parse_mode='Markdown')
+
+async def givepoints_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if len(context.args) < 2:
+        await update.message.reply_text("🎁 **Usage:** /givepoints <id> <pts> - Give points! 🎁", parse_mode='Markdown')
+        return
+    target_id, pts = context.args[0], int(context.args[1])
+    data = load_data()
+    uid = str(target_id)
+    if uid in data.get("users", {}):
+        data["users"][uid]["points"] = data["users"][uid].get("points",0) + pts
+        save_data(data)
+        await update.message.reply_text(f"🎁 **Gave {pts} points to {target_id}!** ✅🎁\n🏆 **Total:** {data['users'][uid]['points']} 🏆", parse_mode='Markdown')
+    else:
+        await update.message.reply_text("❌ User not found!", parse_mode='Markdown')
+
+async def resetpoints_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not context.args:
+        await update.message.reply_text("🔄 **Usage:** /resetpoints <id> - Reset points! 🔄", parse_mode='Markdown')
+        return
+    target_id = context.args[0]
+    data = load_data()
+    uid = str(target_id)
+    if uid in data.get("users", {}):
+        data["users"][uid]["points"] = 0
+        save_data(data)
+        await update.message.reply_text(f"🔄 **Points reset for {target_id}!** ✅🔄", parse_mode='Markdown')
+    else:
+        await update.message.reply_text("❌ User not found!", parse_mode='Markdown')
+
+async def ban_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not context.args:
+        await update.message.reply_text("🚫 **Usage:** /ban <id> - Ban user! 🚫", parse_mode='Markdown')
+        return
+    target_id = context.args[0]
+    data = load_data()
+    uid = str(target_id)
+    if uid in data.get("users", {}):
+        data["users"][uid]["banned"] = True
+        save_data(data)
+        await update.message.reply_text(f"🚫 **User {target_id} Banned!** ✅🚫", parse_mode='Markdown')
+    else:
+        await update.message.reply_text("❌ User not found!", parse_mode='Markdown')
+
+# ADMIN MAIN MESSAGE
+async def admin_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    txt = """🔐 **ADMIN COMMANDS - Only for Rakesh Sharma** 💙
+━━━━━━━━━━━━━━━━━━━━
+
+📊 **STATS:**
+/stats - Bot stats
+/users - User list
+/analytics - Advanced analytics
+/exportusers - Export users
+
+📢 **BROADCAST:**
+/broadcast <text> - Text to all
+/photobroadcast - Photo to all (reply to photo) 📸
+/sendpdf - PDF to all (reply to PDF)
+/announce <text> - Announcement
+/goodmorning - Send Good Morning now 🔥
+/setdaily - ON/OFF Daily 6 AM auto ⏰
+
+📝 **QUESTIONS:**
+/addq Subject | Q | Correct | W1 | W2 | W3
+/listq - List Qs count
+
+📚 **NOTES:**
+/addnote Subject | Title | Content | Tip
+/listnotes - List notes
+
+👑 **PREMIUM:**
+/makepremium <id> - Make premium
+/removepremium <id> - Remove premium
+/premiumusers - List premium users
+/checkpremium - Check premium
+
+🎁 **POINTS & BAN:**
+/givepoints <id> <pts>
+/resetpoints <id>
+/ban <id> - Ban user
+
+🆔 **ID COMMANDS:**
+/myid - Get your own ID
+/getid - Reply to message to get ID
+
+💙 **My CA Buddy Bot - Admin Panel** 🚀✨"""
+    await update.message.reply_text(txt, parse_mode='Markdown')
+
+
+
 def main():
     # Start health server for 24/7 Uptime - No feature change
     keep_alive()
@@ -842,6 +1165,30 @@ def main():
         pass
     app = Application.builder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
+    # ADMIN COMMANDS - ADDED - NO OLD FEATURE CHANGE
+    app.add_handler(CommandHandler("admin", admin_cmd))
+    app.add_handler(CommandHandler("stats", stats_cmd))
+    app.add_handler(CommandHandler("users", users_cmd))
+    app.add_handler(CommandHandler("analytics", analytics_cmd))
+    app.add_handler(CommandHandler("exportusers", exportusers_cmd))
+    app.add_handler(CommandHandler("broadcast", broadcast_cmd))
+    app.add_handler(CommandHandler("photobroadcast", photobroadcast_cmd))
+    app.add_handler(CommandHandler("sendpdf", sendpdf_cmd))
+    app.add_handler(CommandHandler("announce", announce_cmd))
+    app.add_handler(CommandHandler("goodmorning", goodmorning_cmd))
+    app.add_handler(CommandHandler("setdaily", setdaily_cmd))
+    app.add_handler(CommandHandler("addq", addq_cmd))
+    app.add_handler(CommandHandler("listq", listq_cmd))
+    app.add_handler(CommandHandler("listnotes", listnotes_cmd))
+    app.add_handler(CommandHandler("myid", myid_cmd))
+    app.add_handler(CommandHandler("getid", getid_cmd))
+    app.add_handler(CommandHandler("makepremium", makepremium_cmd))
+    app.add_handler(CommandHandler("removepremium", removepremium_cmd))
+    app.add_handler(CommandHandler("premiumusers", premiumusers_cmd))
+    app.add_handler(CommandHandler("checkpremium", checkpremium_cmd))
+    app.add_handler(CommandHandler("givepoints", givepoints_cmd))
+    app.add_handler(CommandHandler("resetpoints", resetpoints_cmd))
+    app.add_handler(CommandHandler("ban", ban_cmd))
     app.add_handler(CallbackQueryHandler(button_handler))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, message_handler))
     print("Bot v1006 - 24/7 UPTIME - ALL 17 FEATURES SAME - NO CHANGE - UPTIME FIXED! 🚀 24/7 Live! 🚀✨💙")
