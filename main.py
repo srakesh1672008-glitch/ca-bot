@@ -241,8 +241,17 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     text = f"""🌟 **Welcome to CA Buddy Bot!** 🌟✨
 
 👋 **Hello {u['name']}!** 💙🚀
+🤖 **Hey buddy! I am RM AI created by Mr Rakesh Sharma.** 👨‍💼💙
 
 🚀 **Your Ultimate CA Study Companion!** 📚✨💪
+💡 **About Me:** 🤖
+• I am your 24/7 CA Study Buddy! 🕐📚
+• Created with 💙 by Rakesh Sharma for CA Students! 🎓
+• I have 50,000+ Auto Answers + 5000+ Quiz Qs! 🧠📝
+• I will help you crack CA Foundation, Inter & Final! 🔥🎯
+
+🔗 **Bot Link:** https://t.me/ca_withrakesh_bot 🚀
+📤 **Share with your CA friends!** 👥💪
 
 🎯 **17 Powerful Features Active!** 🔥📚
 📝 Quiz Master 🚀 | 📅 Time Table 🎯 | 📈 Study Growth 🌱
@@ -262,7 +271,10 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await query.answer()
     data = load_data()
     uid = str(query.from_user.id)
+    is_new_user = uid not in data.get("users", {})
     user = get_user(data, query.from_user.id, query.from_user.first_name)
+    if is_new_user:
+        save_data(data)
     d = query.data
 
     if d == "main":
@@ -776,7 +788,7 @@ Example: "Explain GST ITC", "What is Audit Risk?", "AS 22", "Time Value Money" �
 👋 Hello Rakesh! 🙏💙
 
 💙 Connect with me: 💙📞
-📸 Instagram: @rakeshsharma_100 💙
+📸 Instagram: rakeshsharma_100 💙
 
 🚀 Direct Link: 🔗💙
 https://www.instagram.com/rakeshsharma_100?avpt=MTNqam80OXV0cmp2MA==
@@ -831,7 +843,11 @@ async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # Doubt auto-answer - 50000+ DB search - No admin reply needed as you said!
     answer = search_doubt(text)
     data = load_data()
+    uid = str(update.effective_user.id)
+    is_new = uid not in data.get("users", {})
     user = get_user(data, update.effective_user.id, update.effective_user.first_name)
+    if is_new:
+        save_data(data)
     final_text = f"❓ **Doubt Section - Auto Answer - 50k+ DB** 🤖❓✨\n👤 **{user['name']}** 👤\n\n{answer}\n\n🚀 **More doubts? Keep asking! I have 50k+ answers! No admin needed!** 📚💪🤖\n\n⬅️ **Back to Menu:** /start 🚀"
     await update.message.reply_text(final_text, parse_mode='Markdown')
 
