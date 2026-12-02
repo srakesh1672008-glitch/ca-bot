@@ -16,7 +16,7 @@
 # ICAI Updates: https://www.icai.org/category/notifications + Official Links + Latest + Exam Dates
 # Doubt Section: 50000+ Auto-Answer DB + Instant Search + No Admin Reply
 # Quiz: 📝 Q1 [Adv Acc] ❓, 📚 Adv Acc, 🎯 What next? 🚀✨, ⬅️ Back, 📊 View Report, ➡️ Next (Q2) 🔥 Streak 1 💪, ✅ Correct! Amazing! 🎉 +10 Points!
-# Instagram Direct: https://www.instagram.com/rakeshsharma_100?lqvp=MTNqam80OXV0cmp2MA==
+# Instagram Direct: https://www.instagram.com/rakeshsharma_100?jplx=MTNqam80OXV0cmp2MA==
 # Language: FULL ENGLISH ONLY - All Bot Messages in English + Emojis
 
 import json
@@ -747,7 +747,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
         txt = f"""❓ **Doubt Section - 50,000+ Auto Answers!** 🤔❓✨
 👤 **{user['name']}** 👤 | 🤖 **Instant Bot Auto-Answer - No Admin Reply Needed!** 🚀🤖
 
-🧠 **How it works - As you said:** 🎯🧠
+🧠 **How it works - ** 🎯🧠
 • Type your doubt in chat - Example: "What is AS 1?" 📚❓
 • Bot searches 50,000+ doubts database instantly! ⚡🤖
 • Auto-answer in 1 second - No waiting, No admin! 🚀✅
@@ -770,23 +770,28 @@ Example: "Explain GST ITC", "What is Audit Risk?", "AS 22", "Time Value Money" �
 
     # CONTACT - INSTAGRAM DIRECT LINK
     if d == "contact":
-        txt = f"""📞 **Contact Me - Rakesh Sharma** 💙📞✨
+        txt = f"""📞 Contact Me - Rakesh Sharma 💙📞
+✨
 
-👋 **Hello {user['name']}!** 🙏💙
+👋 Hello Rakesh! 🙏💙
 
-💙 **Connect with me:** 💙📞
-📸 Instagram: @rakeshsharma_100 💙📸
-🚀 **Direct Link - As you said:** 🔗💙
-https://www.instagram.com/rakeshsharma_100?lqvp=MTNqam80OXV0cmp2MA== 💙✨
+💙 Connect with me: 💙📞
+📸 Instagram: @rakeshsharma_100 💙
+📸
+🚀 **Direct Link:** 🔗💙
+https://www.instagram.com/rakeshsharma_100?jplx=MTNqam80OXV0cmp2MA== 💙
+✨
 
-📚 **CA Buddy Bot - Your Study Partner!** 🎯📚🚀
+📚 CA Buddy Bot - Your Study Partner!
+🎯🚀
 
-💡 **Feedback?** DM on Instagram! 📩💙
-🚀 **Let's crack CA together!** 💪🔥🚀
+💡 Feedback? DM on Instagram! 📩💙
+🚀 Let's crack CA together! 💪🔥🚀
 
-💙 **Made with love for CA Students!** ✨💙🚀"""
+💙 Made with love for CA Students! ✨
+💙🚀"""
         kb = [
-            [InlineKeyboardButton("📸 Open Instagram Direct 💙✨📸", url="https://www.instagram.com/rakeshsharma_100?lqvp=MTNqam80OXV0cmp2MA==")],
+            [InlineKeyboardButton("📸 Open Instagram Direct 💙✨📸", url="https://www.instagram.com/rakeshsharma_100?jplx=MTNqam80OXV0cmp2MA==")],
             [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]
         ]
         await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
