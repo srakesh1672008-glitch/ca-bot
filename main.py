@@ -351,11 +351,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         context.user_data["current_subject"] = subject_name
         context.user_data["current_subject_idx"] = idx
         context.user_data["target_sub"] = target_sub
-        # Dynamic numbering
+        # Dynamic numbering - only display, increment happens in quiz_ans
         q_num = user.get("attempted", 0) + 1
-        # Increment for next
-        user["attempted"] = user.get("attempted", 0) + 1
-        save_data(data)
         q_text = q["q"]
         # Clean Q1 prefix if exists
         if q_text.startswith("Q1."):
