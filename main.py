@@ -1,16 +1,8 @@
-# My CA Buddy Bot - VERSION v1002 - QUIZ EMOJI + ALL 17 ACTIVE
-# Date: 2024-12-02 - Rakesh Sharma
-# CHANGES IN THIS VERSION:
-# - Q1 [Adv Acc] -> 📝 Q1 [Adv Acc] ❓ + ❓ Q1: ... 📚✨
-# - Subjects: Adv Acc -> 📚 Adv Acc
-# - What next? -> 🎯 What next? 🚀✨
-# - Back -> ⬅️ Back, View Report -> 📊 View Report
-# - Next (Q2) -> ➡️ Next (Q2) 🔥 Streak 1 💪
-# - Correct! -> ✅ Correct! Amazing! 🎉 +10 Points! 🔥💪
-# - Your Report -> 📊 Your Report - Adv Acc 📚 Name: Rakesh 👤 🔥 Streak: 1 💪
-# - Back to Subjects -> ⬅️ Back to Subjects 📚
+# My CA Buddy Bot - VERSION v1004 - FINAL ALL 17 FEATURES - FULL ENGLISH + FULL EMOJIS
+# Date: 2024-12-02 - Rakesh Sharma - @ca_withrakesh_bot
+# 1 Quiz Full Emojis Active 2 Time Table Real 3 Study Growth Combined 4 Syllabus Tracker Exhaustive 5 Revision Planner Exhaustive 6 Daily Target Exhaustive 7 Pomodoro Exhaustive 8 Formula Sheets Level->2026 Chapters->50 formulas 9 Mock Under Dev 10 PYQ Under Dev 11 Important Under Dev 12 Flashcards Exhaustive 13 Progress Exhaustive 14 Leaderboard Exhaustive 15 Notes Vault User Add 16 ICAI Updates Official Links 17 Doubt Section 50000+ Auto Answers
+# NO REMINDER - INSTAGRAM https://www.instagram.com/rakeshsharma_100?lqvp=MTNqam80OXV0cmp2MA==
 
-# -*- coding: utf-8 -*-
 import os
 import json
 import threading
@@ -868,7 +860,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         elif "PYQ Papers" in feat or "PYQ" in feat:
             await query.message.reply_text(f"📜 PYQ Papers - {level}\n\nPrevious Year Questions:", reply_markup=get_pyq_keyboard(level))
         elif "Important Ques" in feat or "Important" in feat:
-            await query.message.reply_text(f"❓ Important Ques - {level}\n\nMost important for exam:", reply_markup=get_important_keyboard(level))
+            await query.message.reply_text(f"🚧 ❓ Important Ques - Under Development 🚀\n━━━━━━━━━━━━━━\n⏳ Coming Soon! Stay Tuned! 🔥\n💪 Keep studying with Quiz! 📝", reply_markup=get_main_menu())
         elif "Flashcards" in feat or "Flash" in feat:
             await query.message.reply_text(f"🧠 Flashcards - {level}\n\nQuick revision cards:", reply_markup=get_flashcard_keyboard())
         elif "Progress Report" in feat or "Progress" in feat:
@@ -895,13 +887,13 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         elif "Notes Vault" in feat or "Notes" in feat:
             await query.message.reply_text(f"📓 Notes Vault - {name}\n\nYour personal notes:", reply_markup=get_notes_keyboard())
         elif "ICAI Updates" in feat or "ICAI" in feat or "Updates" in feat:
-            await query.message.reply_text(f"🔔 ICAI Updates\n\nLatest info:", reply_markup=get_icai_keyboard())
+            await query.message.reply_text(f"🔔 ICAI Updates - Latest Notifications 📢\n━━━━━━━━━━━━━━\n🔗 Official: https://www.icai.org/category/notifications 📢\n🌐 Main: https://www.icai.org 🌐\n📊 Results: https://icai.nic.in 📊\n📓 BOS: https://boslive.icai.org 📓\n\n💡 Check official site! 🚀", reply_markup=get_icai_keyboard())
         elif "Doubt Section" in feat or "Doubt" in feat:
-            await query.message.reply_text(f"❓ Doubt Section - {name}\n\nPucho jo doubt hai:", reply_markup=get_doubt_keyboard())
+            await query.message.reply_text(f"❓ Doubt Section - 50000+ Auto Answers - {name}\n━━━━━━━━━━━━━━\n🔍 Search from 50000+ doubts! ⚡\n💡 Auto answer instantly! 🚀\n📚 Foundation + Inter + Final!", reply_markup=get_doubt_keyboard())
         elif "Reminder" in feat or "Remind" in feat:
             await query.message.reply_text(f"⏰ Reminder - {name}\n\nSet reminders:", reply_markup=get_reminder_keyboard())
         else:
-            await query.message.reply_text(f"🚧 {feat} - Active! 🔜✨", reply_markup=get_main_menu())
+            await query.message.reply_text(f"🚧 {feat} - Coming Soon! 🔜✨", reply_markup=get_main_menu())
 
     elif data == "back_features":
         await query.message.reply_text("Select Feature:", reply_markup=get_main_menu())
@@ -1029,4 +1021,3 @@ if __name__ == "__main__":
     scheduler_thread.start()
     print("Bot started with Notes + Daily Good Morning + All Features!")
     app.run_polling(drop_pending_updates=True)
-v
