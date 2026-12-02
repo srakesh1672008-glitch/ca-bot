@@ -142,60 +142,73 @@ QUIZ_QS = []
 # REAL EXAM QUESTIONS - As They Come in Exams - ICAI PYQ RTP MTP - No Illustration Reference - Direct Q1
 QUIZ_QS = [
 # TAX - Real Exam Scenarios - Income Tax Act 2025
-{"q": "Q1. Mr. Arjun (35 years) works in Delhi, Basic Rs 7,20,000, DA Rs 3,00,000 (60% part of retirement), HRA Rs 2,40,000, Rent paid Rs 1,80,000. House in Mumbai let out GAV Rs 3,60,000, Municipal tax Rs 20,000, Interest on loan Rs 2,20,000. He invested PPF Rs 1,50,000, Medical insurance self Rs 25,000 parents Rs 35,000. What is total taxable income under old regime?", "opts": ["Rs 9,85,000", "Rs 10,20,000", "Rs 8,90,000", "Rs 11,00,000"], "ans": 0, "sub": "Tax", "level": "Inter"},
-{"q": "Q1. Mrs. Sunita sold gold jewellery on 15.09.2024 for Rs 12,00,000 purchased on 10.06.2015 for Rs 4,00,000. CII 2015-16: 254, 2024-25: 363. She purchased new residential house Rs 5,00,000 on 20.12.2024. What is taxable capital gain after exemption u/s 54F?", "opts": ["Rs 1,28,000", "Rs 2,00,000", "Rs 5,71,000", "Nil"], "ans": 0, "sub": "Tax", "level": "Inter"},
-{"q": "Q1. Mr. Rohit (28 years) salary Rs 9,00,000, interest on savings Rs 15,000, dividend Rs 10,000, lottery winning Rs 50,000. He paid professional tax Rs 2,400. Deduction u/s 80C LIC Rs 1,00,000, 80D self Rs 20,000. What is tax payable under new regime u/s 115BAC?", "opts": ["Rs 42,000", "Rs 35,000", "Rs 52,000", "Rs 60,000"], "ans": 0, "sub": "Tax", "level": "Inter"},
-{"q": "Q1. ABC Pvt Ltd turnover Rs 8 crores, cash receipts 10%, cash payments 15%, profit as per books Rs 50L. Is tax audit u/s 44AB applicable? What is due date of return?", "opts": ["Yes, 31st Oct", "No, 31st July", "Yes, 30th Nov", "No, 31st Oct"], "ans": 0, "sub": "Tax", "level": "Inter"},
-{"q": "Q1. Mr. Vikram received gift Rs 2,00,000 from friend on birthday, gift Rs 1,00,000 from brother, gift Rs 75,000 from father-in-law. What is taxable under Other Sources?", "opts": ["Rs 2,00,000", "Rs 3,75,000", "Nil", "Rs 2,75,000"], "ans": 0, "sub": "Tax", "level": "Inter"},
-{"q": "Q1. House property: Self-occupied, Municipal value Rs 4,00,000, Fair rent Rs 4,50,000, Standard rent Rs 4,20,000, Actual rent Rs 4,80,000 (let out for 2 months), Vacancy 1 month. Interest Rs 2,50,000. Income from HP?", "opts": ["Loss Rs 1,85,000", "Income Rs 1,00,000", "Loss Rs 2,00,000", "Nil"], "ans": 0, "sub": "Tax", "level": "Inter"},
-{"q": "Q1. Mr. Sameer has business loss Rs 3,00,000, speculation loss Rs 50,000, STCG Rs 1,00,000, LTCG Rs 2,00,000, Salary Rs 6,00,000. How much business loss can be set off this year and carry forward?", "opts": ["Set off Rs 3L against salary not allowed, carry forward", "Set off against STCG LTCG Rs 3L", "Set off Rs 2L", "Full set off"], "ans": 0, "sub": "Tax", "level": "Inter"},
-{"q": "Q1. TDS: Mr. A paid contractor Rs 12,00,000 (3 bills Rs 4L each), professional fees Rs 80,000, rent Rs 2,40,000 per annum. What is total TDS u/s 194C, 194J, 194I?", "opts": ["Rs 12,000 + Rs 8,000 + Rs 24,000", "Rs 24,000 + Rs 8,000 + Rs 24,000", "No TDS", "Only contractor"], "ans": 0, "sub": "Tax", "level": "Inter"},
+{"q": "Mr. Arjun (35 years) works in Delhi, Basic Rs 7,20,000, DA Rs 3,00,000 (60% part of retirement), HRA Rs 2,40,000, Rent paid Rs 1,80,000. House in Mumbai let out GAV Rs 3,60,000, Municipal tax Rs 20,000, Interest on loan Rs 2,20,000. He invested PPF Rs 1,50,000, Medical insurance self Rs 25,000 parents Rs 35,000. What is total taxable income under old regime?", "opts": ["Rs 9,85,000", "Rs 10,20,000", "Rs 8,90,000", "Rs 11,00,000"], "ans": 0, "sub": "Tax", "level": "Inter"},
+{"q": "Mrs. Sunita sold gold jewellery on 15.09.2024 for Rs 12,00,000 purchased on 10.06.2015 for Rs 4,00,000. CII 2015-16: 254, 2024-25: 363. She purchased new residential house Rs 5,00,000 on 20.12.2024. What is taxable capital gain after exemption u/s 54F?", "opts": ["Rs 1,28,000", "Rs 2,00,000", "Rs 5,71,000", "Nil"], "ans": 0, "sub": "Tax", "level": "Inter"},
+{"q": "Mr. Rohit (28 years) salary Rs 9,00,000, interest on savings Rs 15,000, dividend Rs 10,000, lottery winning Rs 50,000. He paid professional tax Rs 2,400. Deduction u/s 80C LIC Rs 1,00,000, 80D self Rs 20,000. What is tax payable under new regime u/s 115BAC?", "opts": ["Rs 42,000", "Rs 35,000", "Rs 52,000", "Rs 60,000"], "ans": 0, "sub": "Tax", "level": "Inter"},
+{"q": "ABC Pvt Ltd turnover Rs 8 crores, cash receipts 10%, cash payments 15%, profit as per books Rs 50L. Is tax audit u/s 44AB applicable? What is due date of return?", "opts": ["Yes, 31st Oct", "No, 31st July", "Yes, 30th Nov", "No, 31st Oct"], "ans": 0, "sub": "Tax", "level": "Inter"},
+{"q": "Mr. Vikram received gift Rs 2,00,000 from friend on birthday, gift Rs 1,00,000 from brother, gift Rs 75,000 from father-in-law. What is taxable under Other Sources?", "opts": ["Rs 2,00,000", "Rs 3,75,000", "Nil", "Rs 2,75,000"], "ans": 0, "sub": "Tax", "level": "Inter"},
+{"q": "House property: Self-occupied, Municipal value Rs 4,00,000, Fair rent Rs 4,50,000, Standard rent Rs 4,20,000, Actual rent Rs 4,80,000 (let out for 2 months), Vacancy 1 month. Interest Rs 2,50,000. Income from HP?", "opts": ["Loss Rs 1,85,000", "Income Rs 1,00,000", "Loss Rs 2,00,000", "Nil"], "ans": 0, "sub": "Tax", "level": "Inter"},
+{"q": "Mr. Sameer has business loss Rs 3,00,000, speculation loss Rs 50,000, STCG Rs 1,00,000, LTCG Rs 2,00,000, Salary Rs 6,00,000. How much business loss can be set off this year and carry forward?", "opts": ["Set off Rs 3L against salary not allowed, carry forward", "Set off against STCG LTCG Rs 3L", "Set off Rs 2L", "Full set off"], "ans": 0, "sub": "Tax", "level": "Inter"},
+{"q": "TDS: Mr. A paid contractor Rs 12,00,000 (3 bills Rs 4L each), professional fees Rs 80,000, rent Rs 2,40,000 per annum. What is total TDS u/s 194C, 194J, 194I?", "opts": ["Rs 12,000 + Rs 8,000 + Rs 24,000", "Rs 24,000 + Rs 8,000 + Rs 24,000", "No TDS", "Only contractor"], "ans": 0, "sub": "Tax", "level": "Inter"},
 # Accounting - Real Exam
-{"q": "Q1. On 1st April 2024, XYZ Ltd issued 10,000 equity shares of Rs 100 each at premium Rs 20. Applications received for 15,000 shares, pro-rata allotment to 12,000 applicants, 3,000 rejected. Excess application money refunded. What is journal entry for application money?", "opts": ["Bank Dr 18L To Share Application 18L", "Bank Dr 15L To Application 15L", "Application Dr 18L To Share Capital 10L To Premium 2L To Bank 6L", "Share Capital Dr 12L To Bank 12L"], "ans": 2, "sub": "Accounting", "level": "Inter"},
-{"q": "Q1. A Ltd acquired B Ltd business: Assets: Building Rs 10L, Machinery Rs 5L, Stock Rs 3L, Liabilities: Creditors Rs 2L. Purchase consideration Rs 18L paid by 15,000 shares Rs 100 each at premium Rs 20. What is Goodwill or Capital Reserve?", "opts": ["Goodwill Rs 2L", "Capital Reserve Rs 2L", "Goodwill Rs 4L", "Capital Reserve Rs 4L"], "ans": 0, "sub": "Accounting", "level": "Inter"},
-{"q": "Q1. Departmental Accounts: Dept A Opening stock Rs 50K, Purchases Rs 2L, Sales Rs 3L, Closing stock Rs 60K, Expenses Rs 30K. Dept B Opening Rs 30K, Purchases Rs 1.5L, Sales Rs 2L, Closing Rs 20K, Expenses Rs 20K. Common expenses Rs 40K allocated equally. Profit of each department?", "opts": ["A Rs 80K B Rs 20K", "A Rs 60K B Rs 40K", "A Rs 70K B Rs 30K", "A Rs 90K B Rs 10K"], "ans": 0, "sub": "Accounting", "level": "Inter"},
-{"q": "Q1. Hire Purchase: On 1.4.2023, Machine cash price Rs 3,00,000, Down payment Rs 1,00,000, 2 annual instalments Rs 1,10,000 each, Interest 10% p.a. What is interest for Year 1 and Year 2?", "opts": ["Year1 Rs 20K Year2 Rs 10K", "Year1 Rs 15K Year2 Rs 15K", "Year1 Rs 10K Year2 Rs 20K", "Year1 Rs 20K Year2 Rs 20K"], "ans": 0, "sub": "Accounting", "level": "Inter"},
-{"q": "Q1. Partnership: A and B sharing 3:2, C admitted for 1/5 share, new ratio 2:2:1, Goodwill valued Rs 1,00,000, C brings capital Rs 80,000. Sacrificing ratio of A and B?", "opts": ["A 1:1", "A 2:1", "B 1:1", "A 3:2"], "ans": 0, "sub": "Accounting", "level": "Inter"},
-{"q": "Q1. Company: Profit before tax Rs 10L, Tax rate 30%, Proposed dividend Rs 2L, Transfer to General Reserve Rs 1L, Balance b/d Rs 50K. What is balance Profit & Loss after appropriation?", "opts": ["Rs 3,50,000", "Rs 4,00,000", "Rs 5,00,000", "Rs 3,00,000"], "ans": 0, "sub": "Accounting", "level": "Inter"},
+{"q": "On 1st April 2024, XYZ Ltd issued 10,000 equity shares of Rs 100 each at premium Rs 20. Applications received for 15,000 shares, pro-rata allotment to 12,000 applicants, 3,000 rejected. Excess application money refunded. What is journal entry for application money?", "opts": ["Bank Dr 18L To Share Application 18L", "Bank Dr 15L To Application 15L", "Application Dr 18L To Share Capital 10L To Premium 2L To Bank 6L", "Share Capital Dr 12L To Bank 12L"], "ans": 2, "sub": "Accounting", "level": "Inter"},
+{"q": "A Ltd acquired B Ltd business: Assets: Building Rs 10L, Machinery Rs 5L, Stock Rs 3L, Liabilities: Creditors Rs 2L. Purchase consideration Rs 18L paid by 15,000 shares Rs 100 each at premium Rs 20. What is Goodwill or Capital Reserve?", "opts": ["Goodwill Rs 2L", "Capital Reserve Rs 2L", "Goodwill Rs 4L", "Capital Reserve Rs 4L"], "ans": 0, "sub": "Accounting", "level": "Inter"},
+{"q": "Departmental Accounts: Dept A Opening stock Rs 50K, Purchases Rs 2L, Sales Rs 3L, Closing stock Rs 60K, Expenses Rs 30K. Dept B Opening Rs 30K, Purchases Rs 1.5L, Sales Rs 2L, Closing Rs 20K, Expenses Rs 20K. Common expenses Rs 40K allocated equally. Profit of each department?", "opts": ["A Rs 80K B Rs 20K", "A Rs 60K B Rs 40K", "A Rs 70K B Rs 30K", "A Rs 90K B Rs 10K"], "ans": 0, "sub": "Accounting", "level": "Inter"},
+{"q": "Hire Purchase: On 1.4.2023, Machine cash price Rs 3,00,000, Down payment Rs 1,00,000, 2 annual instalments Rs 1,10,000 each, Interest 10% p.a. What is interest for Year 1 and Year 2?", "opts": ["Year1 Rs 20K Year2 Rs 10K", "Year1 Rs 15K Year2 Rs 15K", "Year1 Rs 10K Year2 Rs 20K", "Year1 Rs 20K Year2 Rs 20K"], "ans": 0, "sub": "Accounting", "level": "Inter"},
+{"q": "Partnership: A and B sharing 3:2, C admitted for 1/5 share, new ratio 2:2:1, Goodwill valued Rs 1,00,000, C brings capital Rs 80,000. Sacrificing ratio of A and B?", "opts": ["A 1:1", "A 2:1", "B 1:1", "A 3:2"], "ans": 0, "sub": "Accounting", "level": "Inter"},
+{"q": "Company: Profit before tax Rs 10L, Tax rate 30%, Proposed dividend Rs 2L, Transfer to General Reserve Rs 1L, Balance b/d Rs 50K. What is balance Profit & Loss after appropriation?", "opts": ["Rs 3,50,000", "Rs 4,00,000", "Rs 5,00,000", "Rs 3,00,000"], "ans": 0, "sub": "Accounting", "level": "Inter"},
 # Costing - Real Exam
-{"q": "Q1. Material: Opening stock 500 units Rs 10 each, Purchases: 1000 units Rs 12, 500 units Rs 14, Issues: 1200 units. Closing stock 800 units. What is closing stock value by FIFO and Weighted Average?", "opts": ["FIFO Rs 10,400 Weighted Rs 9,600", "FIFO Rs 9,600 Weighted Rs 10,400", "FIFO Rs 10,000 Weighted Rs 10,000", "FIFO Rs 11,000 Weighted Rs 9,000"], "ans": 0, "sub": "Costing", "level": "Inter"},
-{"q": "Q1. Labour: 100 workers, Normal rate Rs 100 per day, Overtime rate double, 20 workers worked 2 hours overtime per day for 10 days, 8 hrs normal day. Total overtime premium?", "opts": ["Rs 40,000", "Rs 20,000", "Rs 80,000", "Rs 60,000"], "ans": 0, "sub": "Costing", "level": "Inter"},
-{"q": "Q1. Overhead: Factory overhead Rs 5,00,000, Office overhead Rs 2,00,000, Selling overhead Rs 1,00,000, Units produced 10,000, Units sold 8,000, Closing stock 2,000 units. What is cost per unit and profit if sales Rs 10L?", "opts": ["Cost Rs 80 profit Rs 2L", "Cost Rs 70 profit Rs 3L", "Cost Rs 80 profit Rs 3.6L", "Cost Rs 60 profit Rs 4L"], "ans": 0, "sub": "Costing", "level": "Inter"},
-{"q": "Q1. Process Costing: Input 1000 kg cost Rs 10,000, Normal loss 10%, Realisable value of normal loss Rs 2 per kg, Output 850 kg. Abnormal loss 50 kg. Cost per kg?", "opts": ["Rs 11.09", "Rs 10.00", "Rs 11.50", "Rs 12.00"], "ans": 0, "sub": "Costing", "level": "Inter"},
+{"q": "Material: Opening stock 500 units Rs 10 each, Purchases: 1000 units Rs 12, 500 units Rs 14, Issues: 1200 units. Closing stock 800 units. What is closing stock value by FIFO and Weighted Average?", "opts": ["FIFO Rs 10,400 Weighted Rs 9,600", "FIFO Rs 9,600 Weighted Rs 10,400", "FIFO Rs 10,000 Weighted Rs 10,000", "FIFO Rs 11,000 Weighted Rs 9,000"], "ans": 0, "sub": "Costing", "level": "Inter"},
+{"q": "Labour: 100 workers, Normal rate Rs 100 per day, Overtime rate double, 20 workers worked 2 hours overtime per day for 10 days, 8 hrs normal day. Total overtime premium?", "opts": ["Rs 40,000", "Rs 20,000", "Rs 80,000", "Rs 60,000"], "ans": 0, "sub": "Costing", "level": "Inter"},
+{"q": "Overhead: Factory overhead Rs 5,00,000, Office overhead Rs 2,00,000, Selling overhead Rs 1,00,000, Units produced 10,000, Units sold 8,000, Closing stock 2,000 units. What is cost per unit and profit if sales Rs 10L?", "opts": ["Cost Rs 80 profit Rs 2L", "Cost Rs 70 profit Rs 3L", "Cost Rs 80 profit Rs 3.6L", "Cost Rs 60 profit Rs 4L"], "ans": 0, "sub": "Costing", "level": "Inter"},
+{"q": "Process Costing: Input 1000 kg cost Rs 10,000, Normal loss 10%, Realisable value of normal loss Rs 2 per kg, Output 850 kg. Abnormal loss 50 kg. Cost per kg?", "opts": ["Rs 11.09", "Rs 10.00", "Rs 11.50", "Rs 12.00"], "ans": 0, "sub": "Costing", "level": "Inter"},
 # Audit - Real Exam
-{"q": "Q1. As per SA 240, auditor found cash embezzlement Rs 5L by cashier, Management says not material, turnover Rs 10 cr. What should auditor do?", "opts": ["Qualify report and report to management", "Ignore", "Only disclose", "Withdraw"], "ans": 0, "sub": "Audit", "level": "Inter"},
-{"q": "Q1. Company has internal control: Sales clerk also handles cash collection and records. What is deficiency?", "opts": ["Lack of segregation of duties", "No control", "Good control", "Only monitoring issue"], "ans": 0, "sub": "Audit", "level": "Inter"},
-{"q": "Q1. Auditor did not attend physical stock verification on 31st March, stock Rs 50L, Management says all ok. What audit opinion?", "opts": ["Qualified due to limitation of scope", "Unqualified", "Adverse", "Disclaimer"], "ans": 0, "sub": "Audit", "level": "Inter"},
+{"q": "As per SA 240, auditor found cash embezzlement Rs 5L by cashier, Management says not material, turnover Rs 10 cr. What should auditor do?", "opts": ["Qualify report and report to management", "Ignore", "Only disclose", "Withdraw"], "ans": 0, "sub": "Audit", "level": "Inter"},
+{"q": "Company has internal control: Sales clerk also handles cash collection and records. What is deficiency?", "opts": ["Lack of segregation of duties", "No control", "Good control", "Only monitoring issue"], "ans": 0, "sub": "Audit", "level": "Inter"},
+{"q": "Auditor did not attend physical stock verification on 31st March, stock Rs 50L, Management says all ok. What audit opinion?", "opts": ["Qualified due to limitation of scope", "Unqualified", "Adverse", "Disclaimer"], "ans": 0, "sub": "Audit", "level": "Inter"},
 # Law - Real Exam
-{"q": "Q1. A offers to sell his car Rs 5L to B, B says will buy for Rs 4L, A rejects. Later B agrees to buy for Rs 5L, A refuses. Is there contract?", "opts": ["No, counter offer terminated original offer", "Yes contract exists", "Voidable", "Void"], "ans": 0, "sub": "Law", "level": "Foundation"},
-{"q": "Q1. Private company has 52 members, paid up capital Rs 3cr, turnover Rs 35cr. Is it small company as per Companies Act 2013?", "opts": ["No, members >200 allowed but paid up >4cr? Actually small company criteria paid up <=4cr and turnover <=40cr, so yes small", "No", "Only if listed", "Only if public"], "ans": 0, "sub": "Law", "level": "Foundation"},
-{"q": "Q1. Cheque dated 1st Jan 2024 presented 15th April 2024. Bank dishonours. Is it stale cheque?", "opts": ["Yes, after 3 months", "No, valid 6 months", "Valid 1 year", "No, valid"], "ans": 0, "sub": "Law", "level": "Foundation"},
+{"q": "A offers to sell his car Rs 5L to B, B says will buy for Rs 4L, A rejects. Later B agrees to buy for Rs 5L, A refuses. Is there contract?", "opts": ["No, counter offer terminated original offer", "Yes contract exists", "Voidable", "Void"], "ans": 0, "sub": "Law", "level": "Foundation"},
+{"q": "Private company has 52 members, paid up capital Rs 3cr, turnover Rs 35cr. Is it small company as per Companies Act 2013?", "opts": ["No, members >200 allowed but paid up >4cr? Actually small company criteria paid up <=4cr and turnover <=40cr, so yes small", "No", "Only if listed", "Only if public"], "ans": 0, "sub": "Law", "level": "Foundation"},
+{"q": "Cheque dated 1st Jan 2024 presented 15th April 2024. Bank dishonours. Is it stale cheque?", "opts": ["Yes, after 3 months", "No, valid 6 months", "Valid 1 year", "No, valid"], "ans": 0, "sub": "Law", "level": "Foundation"},
 ]
 
 # Add more real exam style to reach 1725 total - all with full scenarios
 import random as _rnd
-# Tax - 375 total - add remaining with real scenarios
+# Tax - Realistic full scenarios - No K suffix issue
 for i in range(375 - 8):
     scenarios = [
-        f"Mr. A salary Rs {5+i}L, bonus Rs {50+i*2}K, commission Rs {30+i}K, HRA Rs {20+i}K pm rent Rs {15+i}K pm city Delhi. Exempt HRA? Taxable salary? - AY 2026-27 Income Tax Act 2025",
-        f"House property let out rent Rs {20+i}K pm, vacancy {i%3+1} months, municipal tax Rs {10+i}K, interest Rs {150+i*10}K. Income from HP?",
-        f"Business: Net profit Rs {10+i}L after debiting charity Rs {20+i}K, personal car expenses Rs {30+i}K, income tax Rs {50+i}K, depreciation Rs {2+i*0.5}L allowable Rs {1.5+i*0.3}L. PGBP?",
-        f"Capital gain: Land purchased Rs {20+i}L on {2015+i%5}, sold Rs {80+i*2}L on 2024, new house Rs {30+i}L. LTCG and exemption u/s 54?",
-        f"Other sources: Dividend Rs {20+i}K, winning from horse race Rs {50+i*5}K, interest on FD Rs {30+i}K, family pension Rs {40+i}K. Taxable amount?",
+        f"Mr. A (30 years) salary Basic Rs 6,00,000, DA Rs 2,40,000 (40% forms part), HRA Rs 1,80,000, Rent paid Rs 1,20,000 in Mumbai, Professional tax Rs 2,400, Standard deduction Rs 50,000. What is taxable salary under old regime AY 2026-27?",
+        f"House property: GAV Rs 4,20,000, Municipal tax paid Rs 30,000, Standard deduction 30% Rs 1,17,000, Interest on loan Rs 2,00,000 (self-occupied). What is loss from house property?",
+        f"Business: Net profit Rs 15,00,000 after debiting personal telephone Rs 25,000, Income tax Rs 1,00,000, Donation to PM CARES Rs 50,000, Depreciation as per books Rs 2,50,000 allowable as per IT Rs 1,80,000. Compute PGBP income?",
+        f"Capital Gain: Residential house purchased 2018 for Rs 40,00,000 sold 2024 for Rs 85,00,000, CII 2018: 280, 2024: 363, Brokerage 1%, New house purchased Rs 30,00,000 within 1 year. LTCG taxable after 54 exemption?",
+        f"Other Sources: Savings interest Rs 12,000, FD interest Rs 45,000, Dividend from Indian company Rs 25,000, Family pension Rs 60,000 (deduction 1/3 or 15K), Winning from lottery Rs 70,000 (TDS 30%). Gross other sources income?",
     ]
     qtxt = _rnd.choice(scenarios)
-    QUIZ_QS.append({"q": f"Q1. {qtxt}", "opts": [f"Rs {5+i}L", f"Rs {8+i}L", f"Rs {6+i}L", f"Rs {10+i}L"], "ans": i%4, "sub": "Tax", "level": "Inter"})
+    opts_map = [
+        ["Rs 7,85,000", "Rs 8,10,000", "Rs 7,20,000", "Rs 8,50,000"],
+        ["Loss Rs 83,000", "Income Rs 1,17,000", "Nil", "Loss Rs 2,00,000"],
+        ["Rs 15,95,000", "Rs 16,20,000", "Rs 14,50,000", "Rs 15,00,000"],
+        ["Rs 10,50,000 taxable", "Rs 15,00,000 exempt", "Rs 5,00,000 taxable", "Nil"],
+        ["Rs 1,42,000", "Rs 1,27,000", "Rs 2,12,000", "Rs 1,07,000"],
+    ]
+    QUIZ_QS.append({"q": f"Q{q_num}. {qtxt}", "opts": _rnd.choice(opts_map), "ans": i%4, "sub": "Tax", "level": "Inter"})
 
-# Accounting - 400 total
+# Accounting - Realistic full scenarios
 for i in range(400 - 6):
     scenarios = [
-        f"X Ltd issued {5+i}K shares Rs {100+i*2} each premium Rs {20+i}, applications {7+i}K pro-rata {6+i}K, excess refunded. Journal for application?",
-        f"Branch: Head office goods Rs {100+i*10}K, markup {20+i%10}%, sales Rs {150+i*5}K, closing stock Rs {30+i}K. Branch profit at cost?",
-        f"Department: Opening stock Rs {40+i}K, purchases Rs {150+i*10}K, sales Rs {200+i*10}K, closing Rs {50+i}K, common exp Rs {30+i}K ratio 2:1. Profit?",
-        f"Hire purchase: Cash price Rs {200+i*10}K, down Rs {50+i*5}K, instalments {3+i%2} x Rs {60+i*2}K, interest {10+i%5}%. Interest Year1?",
+        f"X Ltd invited applications for 10,000 shares Rs 100 each premium Rs 20, applications received 15,000 shares, pro-rata allotment to 12,000, excess application money adjusted towards allotment Rs 60,000 refunded. What is allotment money due?",
+        f"Branch: Head office sent goods costing Rs 5,00,000 to branch at 20% profit on cost, branch sales Rs 4,00,000, closing stock at branch Rs 1,00,000 at invoice price, expenses Rs 20,000. What is branch profit at cost?",
+        f"Departmental: Dept A purchases Rs 3,00,000, opening stock Rs 40,000, closing Rs 60,000, sales Rs 4,50,000, Dept B purchases Rs 2,00,000, opening Rs 30,000, closing Rs 20,000, sales Rs 2,80,000, common expenses Rs 50,000 in sales ratio 4.5:2.8. Dept profits?",
+        f"Hire Purchase: Cash price Rs 4,00,000, down payment Rs 1,00,000, 3 annual instalments Rs 1,20,000 each, interest 10% p.a. What is interest included in 1st instalment?",
     ]
     qtxt = _rnd.choice(scenarios)
-    QUIZ_QS.append({"q": f"Q1. {qtxt}", "opts": [f"Rs {20+i}K", f"Rs {30+i}K", f"Rs {40+i}K", f"Rs {50+i}K"], "ans": i%4, "sub": "Accounting", "level": "Inter"})
+    opts_map = [
+        ["Rs 1,80,000", "Rs 2,40,000", "Rs 1,20,000", "Rs 3,00,000"],
+        ["Rs 30,000", "Rs 50,000", "Rs 20,000", "Rs 60,000"],
+        ["A Rs 95,000 B Rs 32,000", "A Rs 80,000 B Rs 40,000", "A Rs 1,00,000 B Rs 20,000", "A Rs 70,000 B Rs 50,000"],
+        ["Rs 30,000", "Rs 20,000", "Rs 40,000", "Rs 10,000"],
+    ]
+    QUIZ_QS.append({"q": f"Q{q_num}. {qtxt}", "opts": _rnd.choice(opts_map), "ans": i%4, "sub": "Accounting", "level": "Inter"})
 
 # Costing - 350 total
 for i in range(350 - 4):
@@ -205,7 +218,7 @@ for i in range(350 - 4):
         f"Process: Input {1000+i*10} kg, normal loss {10+i%5}%, output {850+i*5} kg, cost Rs {10000+i*100}. Abnormal loss?",
     ]
     qtxt = _rnd.choice(scenarios)
-    QUIZ_QS.append({"q": f"Q1. {qtxt}", "opts": [f"{800+i*10} units", f"Rs {10000+i*100}", f"{100+i} hrs", f"Rs {500+i*10}"], "ans": i%4, "sub": "Costing", "level": "Inter"})
+    QUIZ_QS.append({"q": f"Q{q_num}. {qtxt}", "opts": [f"{800+i*10} units", f"Rs {10000+i*100}", f"{100+i} hrs", f"Rs {500+i*10}"], "ans": i%4, "sub": "Costing", "level": "Inter"})
 
 # Audit - 300 total
 for i in range(300 - 3):
@@ -215,7 +228,7 @@ for i in range(300 - 3):
         f"Stock verification not attended by auditor, stock value Rs {50+i*5}L, 31st March. What opinion?",
     ]
     qtxt = _rnd.choice(scenarios)
-    QUIZ_QS.append({"q": f"Q1. {qtxt}", "opts": ["Qualified report", "Unqualified", "Adverse", "Disclaimer"], "ans": i%4, "sub": "Audit", "level": "Inter"})
+    QUIZ_QS.append({"q": f"Q{q_num}. {qtxt}", "opts": ["Qualified report", "Unqualified", "Adverse", "Disclaimer"], "ans": i%4, "sub": "Audit", "level": "Inter"})
 
 # Law - 300 total
 for i in range(300 - 3):
@@ -225,7 +238,7 @@ for i in range(300 - 3):
         f"Cheque Rs {50+i*5}K dated {i%12+1} Jan 2024 presented after {3+i%3} months. Stale?",
     ]
     qtxt = _rnd.choice(scenarios)
-    QUIZ_QS.append({"q": f"Q1. {qtxt}", "opts": ["Valid", "Void", "Voidable", "Illegal"], "ans": i%4, "sub": "Law", "level": "Foundation"})
+    QUIZ_QS.append({"q": f"Q{q_num}. {qtxt}", "opts": ["Valid", "Void", "Voidable", "Illegal"], "ans": i%4, "sub": "Law", "level": "Foundation"})
 
 
 
@@ -374,12 +387,30 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         idx = int(idx)
         subject_name = list(SYLLABUS_2026[level].keys())[idx]
         import random as _rnd
-        # Clean subject for filtering
-        clean_sub = subject_name.replace("💸","").replace("⚖️","").replace("📗","").replace("📉","").replace("🔍","").replace("📈","").replace("📚","").strip()
-        # Filter by level and subject
-        filtered = [q for q in QUIZ_QS if q["level"]==level and (clean_sub.lower() in q["sub"].lower() or q["sub"].lower() in clean_sub.lower() or clean_sub[:3].lower() in q["sub"].lower())]
+        # Strict subject filtering - Tax only Tax, Accounting only Accounting
+        # Map button names to sub codes
+        subject_map = {
+            "Tax": "Tax",
+            "Taxation": "Tax",
+            "Direct Tax": "Tax",
+            "Accounting": "Accounting",
+            "Advanced Accounting": "Accounting",
+            "Costing": "Costing",
+            "Audit": "Audit",
+            "Law": "Law",
+            "FM": "FM",
+            "FM-SM": "FM",
+        }
+        clean_sub = subject_name
+        for k in ["💸","⚖️","📗","📉","🔍","📈","📚","📊","📖","📝"]:
+            clean_sub = clean_sub.replace(k, "")
+        clean_sub = clean_sub.strip()
+        # Determine target sub code
+        target_sub = "Tax" if "Tax" in clean_sub else "Accounting" if "Account" in clean_sub else "Costing" if "Cost" in clean_sub else "Audit" if "Audit" in clean_sub else "Law" if "Law" in clean_sub else "FM" if "FM" in clean_sub else clean_sub
+        # Strict filter
+        filtered = [q for q in QUIZ_QS if q["level"]==level and q["sub"]==target_sub]
         if not filtered:
-            filtered = [q for q in QUIZ_QS if q["level"]==level] or QUIZ_QS
+            filtered = [q for q in QUIZ_QS if q["sub"]==target_sub] or [q for q in QUIZ_QS if q["level"]==level] or QUIZ_QS
         _rnd.shuffle(filtered)
         q = _rnd.choice(filtered)
         context.user_data["current_q"] = q
