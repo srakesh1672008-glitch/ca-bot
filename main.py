@@ -768,7 +768,7 @@ Example: "Explain GST ITC", "What is Audit Risk?", "AS 22", "Time Value Money" �
         await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]]), parse_mode='Markdown')
         return
 
-    # CONTACT - INSTAGRAM DIRECT LINK
+    # CONTACT - INSTAGRAM DIRECT LINK - FIXED: No @, No Link Text
     if d == "contact":
         txt = f"""📞 Contact Me - Rakesh Sharma 💙📞
 ✨
@@ -846,12 +846,10 @@ if ADMIN_ID_ENV:
 OWNER_USERNAME = "rakeshsharma_100"
 DENIAL_MSG = "🔒 This feature is only for the creator - Rakesh Sharma 💙"
 
-
 def is_admin(user_id, username=None):
     if ADMIN_IDS:
         return user_id in ADMIN_IDS
     return False
-
 
 async def admin_only_message(update):
     await update.message.reply_text("🔒 **ADMIN COMMANDS - Only for Rakesh Sharma** 💙\n\n⚠ You are not admin!\n\nUse /myid to get your ID and set ADMIN_ID in Render Environment! 🔐", parse_mode='Markdown')
@@ -1054,7 +1052,7 @@ async def myid_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     uid = update.effective_user.id
     username = update.effective_user.username or "No username"
     name = update.effective_user.first_name
-    await update.message.reply_text(f"🆔 **Your ID** 🆔✨\n\n👤 **Name:** {name} 👤\n👤 **Username:** @{username} 👤\n🆔 **ID:** `{uid}` 🆔\n\n📋 ** Environment:**\nKey: `ADMIN_ID`\n `{uid}`\n\n🔐 **!** 💙🔒", parse_mode='Markdown')
+    await update.message.reply_text(f"🆔 **Your ID** 🆔✨\n\n👤 **Name:** {name} 👤\n👤 **Username:** @{username} 👤\n🆔 **ID:** `{uid}` 🆔\n\n📋 **Copy this ID and set in Render Environment:**\nKey: `ADMIN_ID`\nValue: `{uid}`\n\n🔐 **After setting, only you can use admin commands!** 💙🔒", parse_mode='Markdown')
 
 async def getid_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_admin(update.effective_user.id, update.effective_user.username):
