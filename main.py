@@ -395,31 +395,36 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await query.message.reply_text("📝 **Quiz Master - 21k+ Questions** 🚀\n📚 **Choose Level!** 🎯 All English + Full Emojis! 💪", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
     return
 
+
   if d.startswith("quiz_level_"):
-    level = d.split("_")[-1]
-    subjects = list(SYLLABUS_2026[level].keys())
-    kb = [[InlineKeyboardButton(f"{s} 📚", callback_data=f"quiz_sub_{level}_{i}")] for i,s in enumerate(subjects)]
-    kb.append([InlineKeyboardButton("⬅️ Back ⬅️", callback_data="quiz")])
-    await query.message.reply_text(f"📚 **{level} Subjects - 2026 Syllabus** 🎯\n📝 **Choose Subject!** 👇", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+    level = d.replace("quiz_level_", "")
+    subjects = list(SYLLABUS_2026.get(level, {}).keys())
+    if not subjects:
+      await query.message.reply_text(f"❌ No subjects for {level}")
+      return
+    kb = []
+    for i, s in enumerate(subjects):
+      kb.append([InlineKeyboardButton(f"{s} 📚", callback_data=f"quiz_sub_{level}_{i}")])
+    kb.append([InlineKeyboardButton("⬅️ Back", callback_data="quiz")])
+    await query.message.reply_text(f"📚 {level} Subjects - 2026 Syllabus\nChoose Subject!", reply_markup=InlineKeyboardMarkup(kb))
     return
 
-  
   if d.startswith("quiz_tax_"):
-    _, _, tax_type, level, idx = d.split("_")
-    idx = int(idx)
+    # Format: quiz_tax_DT_Level_idx or quiz_tax_IDT_Level_idx
+    parts = d.split("_")
+    # parts = ['quiz', 'tax', 'DT', 'Foundation', '2'] or ['quiz','tax','IDT','Inter','1']
+    tax_type = parts[2]
+    level = parts[3]
+    idx = int(parts[4])
     subject_name = list(SYLLABUS_2026[level].keys())[idx]
-    if tax_type == "DT":
-      target_sub = "Taxation-DT"
-    else:
-      target_sub = "Taxation-IDT"
-    filtered = [q for q in QUIZ_QS if q["sub"]==target_sub and q["level"]==level]
+    target_sub = "Taxation-DT" if tax_type == "DT" else "Taxation-IDT"
+    filtered = [q for q in QUIZ_QS if q["sub"] == target_sub and q["level"] == level]
     if not filtered:
       await query.message.reply_text(f"❌ No questions for {target_sub} - {level}")
       return
     q = random.choice(filtered)
     context.user_data["current_q"] = q
     context.user_data["current_level"] = level
-    context.user_data["current_subject"] = subject_name
     context.user_data["current_subject_idx"] = idx
     context.user_data["target_sub"] = target_sub
     context.user_data["tax_type"] = tax_type
@@ -427,37 +432,42 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     q_text = q["q"]
     opts_kb = []
     for i, opt in enumerate(q["opts"]):
-      opts_kb.append([InlineKeyboardButton(f"{opt}", callback_data=f"quiz_ans_{i}")])
-    opts_kb.append([InlineKeyboardButton("Back", callback_data=f"quiz_sub_{level}_{idx}"), InlineKeyboardButton("View Report", callback_data="progress")])
+      opts_kb.append([InlineKeyboardButton(str(opt), callback_data=f"quiz_ans_{i}")])
+    opts_kb.append([InlineKeyboardButton("⬅️ Back", callback_data=f"quiz_level_{level}")])
     txt = f"Q{q_num}. [{tax_type}] {q_text}"
     await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(opts_kb))
     return
 
-
   if d.startswith("quiz_sub_"):
-    _, _, level, idx = d.split("_")
-    idx = int(idx)
-    subject_name = list(SYLLABUS_2026[level].keys())[idx]
-    if "Taxation" in subject_name:
-      kb = [[InlineKeyboardButton("DT - Income Tax Act 2025", callback_data=f"quiz_tax_DT_{level}_{idx}"), InlineKeyboardButton("IDT - GST Act 2017", callback_data=f"quiz_tax_IDT_{level}_{idx}")],
-         [InlineKeyboardButton("⬅️ Back", callback_data=f"quiz_level_{level}")]]
-      await query.message.reply_text("📚 Taxation - Choose Type:\n1️⃣ DT - Income Tax Act 2025\n2️⃣ IDT - GST Act 2017", reply_markup=InlineKeyboardMarkup(kb))
+    # Format: quiz_sub_Level_idx
+    parts = d.split("_")
+    level = parts[2]
+    idx = int(parts[3])
+    subjects = list(SYLLABUS_2026.get(level, {}).keys())
+    if idx >= len(subjects):
+      await query.message.reply_text("❌ Invalid subject")
       return
+    subject_name = subjects[idx]
     if "Taxation" in subject_name:
-      target_sub = "Taxation-DT"
-    elif "Advanced Accounting" in subject_name:
+      kb = [[InlineKeyboardButton("DT - Income Tax Act 2025", callback_data=f"quiz_tax_DT_{level}_{idx}"),
+             InlineKeyboardButton("IDT - GST Act 2017", callback_data=f"quiz_tax_IDT_{level}_{idx}")],
+            [InlineKeyboardButton("⬅️ Back", callback_data=f"quiz_level_{level}")]]
+      await query.message.reply_text(f"📚 Taxation - Choose Type:\nDT - Income Tax Act 2025\nIDT - GST Act 2017", reply_markup=InlineKeyboardMarkup(kb))
+      return
+    # Map subject name to sub code
+    if "Advanced Accounting" in subject_name:
       target_sub = "Advanced Accounting"
     elif "Accounting" in subject_name and "Advanced" not in subject_name:
       target_sub = "Accounting"
     elif "Corporate" in subject_name:
       target_sub = "Corporate Laws"
-    elif "Costing" in subject_name:
+    elif "Costing" in subject_name or "Cost" in subject_name:
       target_sub = "Costing"
-    elif "Auditing & Ethics" in subject_name:
+    elif "Advanced Auditing" in subject_name:
+      target_sub = "Advanced Auditing"
+    elif "Auditing" in subject_name:
       target_sub = "Auditing"
-    elif "Auditing" in subject_name and "Advanced" not in subject_name:
-      target_sub = "Auditing"
-    elif "FM-SM" in subject_name:
+    elif "FM-SM" in subject_name or "Financial Management" in subject_name:
       target_sub = "FM-SM"
     elif "Business Law" in subject_name:
       target_sub = "Business Law"
@@ -467,12 +477,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
       target_sub = "Business Economics"
     elif "Financial Reporting" in subject_name:
       target_sub = "Financial Reporting"
-    elif "Advanced Financial Management" in subject_name:
+    elif "Advanced Financial Management" in subject_name or subject_name == "AFM":
       target_sub = "AFM"
-    elif "AFM" in subject_name:
-      target_sub = "AFM"
-    elif "Advanced Auditing" in subject_name:
-      target_sub = "Advanced Auditing"
     elif "Direct Tax" in subject_name:
       target_sub = "Direct Tax"
     elif "Indirect Tax" in subject_name:
@@ -480,68 +486,62 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif "IBS" in subject_name:
       target_sub = "IBS"
     else:
-      target_sub = "Taxation-DT"
-    # STRICT FILTER - NO FALLBACK MIXING
-    filtered = [q for q in QUIZ_QS if q["sub"]==target_sub and q["level"]==level]
-    # If still empty, show error not mixing
+      target_sub = subject_name
+
+    filtered = [q for q in QUIZ_QS if q["sub"] == target_sub and q["level"] == level]
     if not filtered:
-      await query.message.reply_text(f"❌ No questions found for {level} - {subject_name} ({target_sub}). Use /addq to add.")
+      await query.message.reply_text(f"❌ No questions for {target_sub} - {level}")
       return
     q = random.choice(filtered)
     context.user_data["current_q"] = q
     context.user_data["current_level"] = level
-    context.user_data["current_subject"] = subject_name
     context.user_data["current_subject_idx"] = idx
     context.user_data["target_sub"] = target_sub
+    context.user_data["tax_type"] = None
     q_num = user.get("attempted", 0) + 1
     q_text = q["q"]
     opts_kb = []
     for i, opt in enumerate(q["opts"]):
-      opts_kb.append([InlineKeyboardButton(f"{opt}", callback_data=f"quiz_ans_{i}")])
-    opts_kb.append([InlineKeyboardButton("Back", callback_data=f"quiz_level_{level}"), InlineKeyboardButton("View Report", callback_data="progress")])
+      opts_kb.append([InlineKeyboardButton(str(opt), callback_data=f"quiz_ans_{i}")])
+    opts_kb.append([InlineKeyboardButton("⬅️ Back", callback_data=f"quiz_level_{level}")])
     txt = f"Q{q_num}. {q_text}"
     await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(opts_kb))
     return
 
-
   if d.startswith("quiz_ans_"):
-    ans_idx = int(d.split("_")[-1])
+    try:
+      ans_idx = int(d.split("_")[-1])
+    except:
+      ans_idx = 0
     q = context.user_data.get("current_q")
     if not q:
-      await query.message.reply_text("❌ No active question. Start quiz from /quiz")
+      await query.message.reply_text("❌ Session expired. Start again from Quiz", reply_markup=main_menu_kb())
       return
-    user_id_str = str(user_id)
-    current_level = context.user_data.get("current_level", q.get("level", "Foundation"))
-    current_subject = context.user_data.get("current_subject", "General")
-    current_subject_idx = context.user_data.get("current_subject_idx", 0)
-    target_sub = context.user_data.get("target_sub", q["sub"])
-    tax_type = context.user_data.get("tax_type", None)
     correct_idx = q["ans"]
-    correct_text = q["opts"][correct_idx] if correct_idx < len(q["opts"]) else "Option"
+    opts = q["opts"]
+    correct_text = opts[correct_idx] if 0 <= correct_idx < len(opts) else opts[0]
     is_correct = (ans_idx == correct_idx)
-    # Update stats
     user["attempted"] = user.get("attempted", 0) + 1
     if is_correct:
       user["correct"] = user.get("correct", 0) + 1
       txt = f"✅ Correct! {correct_text}"
     else:
-      txt = f"❌ Wrong! Correct: {correct_text} - Added to Revision Planner!"
-      # Add to revision
+      txt = f"❌ Wrong! Correct: {correct_text}"
       if "revision" not in user:
         user["revision"] = []
       user["revision"].append(q)
     save_data(data)
-    # Next question - SAME subject and level only - NO MIXING
     next_q_num = user.get("attempted", 0) + 1
-    level = current_level
-    next_idx = current_subject_idx
+    level = context.user_data.get("current_level", q.get("level", "Foundation"))
+    next_idx = context.user_data.get("current_subject_idx", 0)
+    tax_type = context.user_data.get("tax_type", None)
     if tax_type:
       next_cb = f"quiz_tax_{tax_type}_{level}_{next_idx}"
     else:
       next_cb = f"quiz_sub_{level}_{next_idx}"
-    kb = [[InlineKeyboardButton(f"➡️ Next (Q{next_q_num})", callback_data=next_cb),
-        InlineKeyboardButton("📊 View Report", callback_data="progress")],
-       [InlineKeyboardButton("⬅️ Back", callback_data=f"quiz_level_{level}")]]
+    kb = [[InlineKeyboardButton(f"Next Q{next_q_num}", callback_data=next_cb),
+           InlineKeyboardButton("View Report", callback_data="progress")],
+          [InlineKeyboardButton("Back", callback_data=f"quiz_level_{level}")]]
     await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb))
     return
 
