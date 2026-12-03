@@ -2649,13 +2649,6 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
   if d.startswith("quiz_level_"):
     level = d.replace("quiz_level_", "")
-    # FIX: Save user selected level for User List
-    try:
-      user["level"] = level
-      data["users"][uid]["level"] = level
-      save_data(data)
-    except:
-      pass
     subjects = list(SYLLABUS_2026.get(level, {}).keys())
     if not subjects:
       await query.message.reply_text(f"❌ No subjects for {level}")
