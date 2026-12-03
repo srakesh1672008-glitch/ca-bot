@@ -530,7 +530,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
       if "revision" not in user:
         user["revision"] = []
       user["revision"].append(q)
-    save_data()
+    save_data(data)
     # Next question - SAME subject and level only - NO MIXING
     next_q_num = user.get("attempted", 0) + 1
     level = current_level
