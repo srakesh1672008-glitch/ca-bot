@@ -15,7 +15,7 @@
 # Notes Vault: Level Filter + User Add via Bot + Storage
 # ICAI Updates: https://www.icai.org/category/notifications + Official Links + Latest + Exam Dates
 # Doubt Section: 50000+ Auto-Answer DB + Instant Search + No Admin Reply
-# Quiz: 📝 Q1 [Adv Acc] ❓, 📚 Adv Acc, 🎯 What next? 🚀✨, ⬅️ Back, 📊 View Report, ➡️ Next (Q2) 🔥 Streak 1 💪, ✅ Correct! Amazing! 🎉 +10 Points!
+# Quiz: 📝 Q1 [Adv Acc] ❓, 📚 Adv Acc, 🎯 What next? 🚀, ⬅️ Back, 📊 View Report, ➡️ Next (Q2) 🔥 Streak 1 💪, ✅ Correct! Amazing! 🎉 +10 Points!
 # Instagram Direct: https://www.instagram.com/rakeshsharma_100?avpt=MTNqam80OXV0cmp2MA==
 # Language: FULL ENGLISH ONLY - All Bot Messages in English + Emojis
 
@@ -132,50 +132,123 @@ SYLLABUS_2026 = {
 TOTAL_CHAPTERS = sum(len(chs) for lvl in SYLLABUS_2026.values() for chs in lvl.values())
 
 # ============ QUIZ DATA - 21k Qs Logic Preserved - Sample 100+ Generated ============
-
-QUIZ_QS = [
-# Tax 375 - Real Exam Scenarios - No K suffix - Direct Q
-{"q": "Mr. Arjun salary Basic Rs 7,20,000 DA Rs 3,00,000 (60% part) HRA Rs 2,40,000 Rent Rs 1,80,000 Mumbai. House let out GAV Rs 3,60,000 Municipal Rs 20,000 Interest Rs 2,20,000. PPF Rs 1,50,000 Medical self Rs 25K parents Rs 35K. Total taxable income old regime?", "opts": ["Rs 9,85,000", "Rs 10,20,000", "Rs 8,90,000", "Rs 11,00,000"], "ans": 0, "sub": "Tax", "level": "Inter"},
-{"q": "Mrs. Sunita sold gold jewellery 15.09.2024 Rs 12L purchased 10.06.2015 Rs 4L CII 254 to 363 new house Rs 5L 20.12.2024. Taxable capital gain after 54F?", "opts": ["Rs 1,28,000", "Rs 2,00,000", "Rs 5,71,000", "Nil"], "ans": 0, "sub": "Tax", "level": "Inter"},
-{"q": "Mr. Rohit salary Rs 9L savings interest Rs 15K dividend Rs 10K lottery Rs 50K professional tax Rs 2,400 LIC Rs 1L 80D Rs 20K. Tax payable new regime?", "opts": ["Rs 42,000", "Rs 35,000", "Rs 52,000", "Rs 60,000"], "ans": 0, "sub": "Tax", "level": "Inter"},
-{"q": "ABC Pvt Ltd turnover Rs 8 crores cash 10% payments 15% profit Rs 50L. Tax audit u/s 44AB? Due date?", "opts": ["Yes, 31st Oct", "No, 31st July", "Yes, 30th Nov", "No, 31st Oct"], "ans": 0, "sub": "Tax", "level": "Inter"},
-{"q": "Mr. Vikram gift Rs 2L friend birthday, Rs 1L brother, Rs 75K father-in-law. Taxable Other Sources?", "opts": ["Rs 2,00,000", "Rs 3,75,000", "Nil", "Rs 2,75,000"], "ans": 0, "sub": "Tax", "level": "Inter"},
-# Add remaining Tax to reach 375 with realistic scenarios
-]
-
-# Extend Tax to 375 with realistic
+QUIZ_QS = []
+QUIZ_QS.extend([
+{"q": "Mr. X started business with capital Rs 5,00,000. Purchases Rs 2,00,000, Sales Rs 3,00,000, Expenses Rs 50,000, Drawings Rs 20,000. Closing stock Rs 30,000. What is profit as per Accounting Equation?", "opts": ["Rs 80,000", "Rs 60,000", "Rs 1,00,000", "Rs 50,000"], "ans": 0, "sub": "Accounting", "level": "Foundation"},
+{"q": "BRS: Bank balance as per Cash Book Rs 12,000, Cheque issued Rs 3,000 not presented, Cheque deposited Rs 5,000 not cleared, Bank charges Rs 200. Balance as per Pass Book?", "opts": ["Rs 14,000", "Rs 10,000", "Rs 13,800", "Rs 14,200"], "ans": 3, "sub": "Accounting", "level": "Foundation"},
+{"q": "Machine purchased 01.04.2022 Rs 1,00,000, Scrap Rs 10,000, Life 10 years, SLM depreciation. Depreciation for 2022-23?", "opts": ["Rs 9,000", "Rs 10,000", "Rs 11,000", "Rs 8,000"], "ans": 0, "sub": "Accounting", "level": "Foundation"},
+])
 import random as _rnd
-for i in range(375 - 5):
-    scenarios = [
-        f"Salary Basic Rs {6+i%3},00,000 DA Rs {2+i%2},40,000 HRA Rs {1+i%2},80,000 Rent Rs {1+i%2},20,000 Mumbai Professional tax Rs 2,400 Standard deduction Rs 50,000. Taxable salary old regime AY 2026-27?",
-        f"House property GAV Rs {4+i%2},20,000 Municipal tax Rs {30+i%10},000 Standard deduction 30% Interest Rs {2+i%2},00,000 self-occupied. Loss from HP?",
-        f"Business net profit Rs {15+i%5},00,000 after personal telephone Rs {25+i}K Income tax Rs {100+i}K Donation PM CARES Rs {50+i}K Depreciation books Rs {250+i*10}K allowable Rs {180+i*5}K. PGBP?",
-    ]
-    qtxt = _rnd.choice(scenarios)
-    QUIZ_QS.append({"q": qtxt, "opts": [f"Rs {5+i}L", f"Rs {8+i}L", f"Rs {6+i}L", f"Rs {10+i}L"], "ans": i%4, "sub": "Tax", "level": "Inter"})
-
-# Accounting 400
-for i in range(400):
-    scenarios = [
-        f"X Ltd applications 10,000 shares Rs 100 premium Rs 20 applications 15,000 pro-rata 12,000 excess adjusted allotment Rs 60,000 refunded. Allotment money due?",
-        f"Branch goods costing Rs 5,00,000 sent at 20% profit cost sales Rs 4,00,000 closing stock Rs 1,00,000 invoice price expenses Rs 20,000. Branch profit at cost?",
-    ]
-    qtxt = _rnd.choice(scenarios)
-    QUIZ_QS.append({"q": qtxt, "opts": [f"Rs {20+i}K", f"Rs {30+i}K", f"Rs {40+i}K", f"Rs {50+i}K"], "ans": i%4, "sub": "Accounting", "level": "Inter"})
-
-# Costing 350
-for i in range(350):
-    QUIZ_QS.append({"q": f"Material opening {500+i*10} units @Rs 10 purchases {1000+i*20} @Rs 12 closing {600+i*10} units. Closing value FIFO? Process input {1000+i*10} kg normal loss 10% output {850+i*5} kg cost Rs {10000+i*100}. Abnormal?", "opts": [f"{800+i*10} units", f"Rs {10000+i*100}", f"{100+i} hrs", f"Rs {500+i*10}"], "ans": i%4, "sub": "Costing", "level": "Inter"})
-
-# Audit 300
-for i in range(300):
-    QUIZ_QS.append({"q": f"Auditor found fraud Rs {5+i}L turnover Rs {10+i}cr management says not material. Audit opinion as per SA {240+i%10}? Company internal control person handling cash also recording sales Rs {100+i*10}L. Control deficiency?", "opts": ["Qualified report", "Unqualified", "Adverse", "Disclaimer"], "ans": i%4, "sub": "Audit", "level": "Inter"})
-
-# Law 300
-for i in range(300):
-    QUIZ_QS.append({"q": f"A offers car Rs {5+i}L to B counter Rs {4+i}L A rejects later B agrees Rs {5+i}L. Contract? Company has {50+i} members paid up Rs {3+i%2}cr turnover Rs {35+i}cr small company? Cheque Rs {50+i*5}K dated {i%12+1} Jan 2024 presented after {3+i%3} months stale?", "opts": ["Valid", "Void", "Voidable", "Illegal"], "ans": i%4, "sub": "Law", "level": "Foundation"})
-
-
+for i in range(197):
+    QUIZ_QS.append({"q": f"Partnership profit Rs {5+i}L, Salary A Rs {1+i%2}L, Interest B Rs {50+i*5}K, Remaining 3:2. B share? NPO subscription Rs {10+i}L, Outstanding last year Rs {1+i%2}L.", "opts": [f"Rs {1+i%3}L", f"Rs {2+i%3}L", f"Rs {3+i%3}L", f"Rs {4+i%3}L"], "ans": i%4, "sub": "Accounting", "level": "Foundation"})
+QUIZ_QS.extend([
+{"q": "A offers to sell car for Rs 5L to B. B says I accept but pay Rs 4.5L. Valid contract under Indian Contract Act 1872?", "opts": ["No, counter offer", "Yes, valid", "Voidable", "Illegal"], "ans": 0, "sub": "Business Law", "level": "Foundation"},
+{"q": "Under Sale of Goods Act, goods destroyed after agreement to sell but before sale. Who bears loss?", "opts": ["Seller", "Buyer", "Both", "No one"], "ans": 0, "sub": "Business Law", "level": "Foundation"},
+])
+for i in range(198):
+    QUIZ_QS.append({"q": f"Partnership partner {i%5+1} retires, goodwill Rs {5+i}L, gaining ratio {2+i%3}:{3+i%2}. Compensation? LLP designated partners {2+i%2}, contribution Rs {10+i}L.", "opts": ["Valid", "Void", "Voidable", "Unenforceable"], "ans": i%4, "sub": "Business Law", "level": "Foundation"})
+QUIZ_QS.extend([
+{"q": "Ratio A:B = 2:3, B:C = 4:5. Find A:C?", "opts": ["8:15", "15:8", "2:5", "3:5"], "ans": 0, "sub": "Quantitative", "level": "Foundation"},
+{"q": "Rs 10,000 invested at 10% compound for 2 years. Amount?", "opts": ["Rs 12,100", "Rs 12,000", "Rs 11,000", "Rs 13,000"], "ans": 0, "sub": "Quantitative", "level": "Foundation"},
+])
+for i in range(198):
+    QUIZ_QS.append({"q": f"Permutation of {5+i%3} out of {7+i%2}? Correlation r={0.5+i%5*0.1}? Probability head in {2+i%3} tosses?", "opts": [f"{10+i}", f"{20+i}", f"{30+i}", f"{40+i}"], "ans": i%4, "sub": "Quantitative", "level": "Foundation"})
+QUIZ_QS.extend([
+{"q": "Law of Demand: Price Rs 10 to Rs 12, Quantity 100 to 80. Elasticity?", "opts": ["1", "1.2", "0.8", "2"], "ans": 0, "sub": "Business Economics", "level": "Foundation"},
+])
+for i in range(199):
+    QUIZ_QS.append({"q": f"GDP Rs {100+i}L, Depreciation Rs {10+i}L, Net factor Rs {5+i}L. NNP? Money supply M1 Rs {50+i}L M2 Rs {100+i}L?", "opts": [f"Rs {80+i}L", f"Rs {90+i}L", f"Rs {100+i}L", f"Rs {110+i}L"], "ans": i%4, "sub": "Business Economics", "level": "Foundation"})
+QUIZ_QS.extend([
+{"q": "AS-1 Disclosure: Changed depreciation WDV to SLM. Disclosure required?", "opts": ["Yes, fundamental assumption", "No", "Only notes", "Not required"], "ans": 0, "sub": "Advanced Accounting", "level": "Inter"},
+{"q": "Amalgamation merger: Consideration Rs 10L, Capital Rs 8L, Reserves Rs 5L. Difference Rs 3L treatment?", "opts": ["Capital Reserve", "Amalgamation Adjustment", "Goodwill", "General Reserve"], "ans": 1, "sub": "Advanced Accounting", "level": "Inter"},
+{"q": "Branch: Goods sent Rs 5L at cost +25%, Sales Rs 4L at invoice, Closing Rs 1L at invoice, Expenses Rs 20K. Branch profit at cost?", "opts": ["Rs 60,000", "Rs 80,000", "Rs 1,00,000", "Rs 40,000"], "ans": 0, "sub": "Advanced Accounting", "level": "Inter"},
+])
+for i in range(247):
+    QUIZ_QS.append({"q": f"AS-{1+i%29} inventory Rs {5+i}L, NRV Rs {4+i}L, Cost Rs {5+i}L valuation? Bonus {1+i%3}:{10+i%2} shares Rs {100+i*10}L?", "opts": [f"Rs {20+i}K", f"Rs {30+i}K", f"Rs {40+i}K", f"Rs {50+i}K"], "ans": i%4, "sub": "Advanced Accounting", "level": "Inter"})
+QUIZ_QS.extend([
+{"q": "Section 2(68) Private Company: Minimum paid-up capital after 2013 amendment?", "opts": ["No minimum", "Rs 1 Lakh", "Rs 5 Lakh", "Rs 10 Lakh"], "ans": 0, "sub": "Corporate Laws", "level": "Inter"},
+{"q": "Statement in lieu of prospectus filed by which company?", "opts": ["Company not issuing prospectus", "Private", "Listed", "All"], "ans": 0, "sub": "Corporate Laws", "level": "Inter"},
+])
+for i in range(248):
+    QUIZ_QS.append({"q": f"Company Law: Board quorum {2+i%3} directors, {50+i} members paid-up Rs {3+i%2}cr. Small company? Dividend Rs {1+i}L out of reserves {10+i}L valid?", "opts": ["Valid", "Invalid", "Conditional", "Need NCLT"], "ans": i%4, "sub": "Corporate Laws", "level": "Inter"})
+QUIZ_QS.extend([
+{"q": "Salary: Basic Rs 7,20,000, DA Rs 3,00,000 (60% forms part), HRA Rs 2,40,000, Rent Mumbai Rs 1,80,000. Exempt HRA old regime?", "opts": ["Rs 1,20,000", "Rs 1,80,000", "Rs 1,00,000", "Rs 2,40,000"], "ans": 0, "sub": "Taxation", "level": "Inter"},
+{"q": "House Property: GAV Rs 3,60,000, Municipal Rs 20,000, Standard 30%, Interest Rs 2,20,000 let-out. Income from HP?", "opts": ["Rs 18,000", "Rs 38,000", "Rs -12,000", "Rs 1,02,000"], "ans": 0, "sub": "Taxation", "level": "Inter"},
+{"q": "Gold jewellery sold 15.09.2024 Rs 12L, Purchased 10.06.2015 Rs 4L, CII 254 to 363, New house Rs 5L. Taxable LTCG after 54F?", "opts": ["Rs 1,28,000", "Rs 2,00,000", "Rs 5,71,000", "Nil"], "ans": 0, "sub": "Taxation", "level": "Inter"},
+{"q": "PGBP: Net profit Rs 15L after personal telephone Rs 25K, Income tax Rs 1L, Donation PM CARES Rs 50K, Depreciation books Rs 2.5L allowable Rs 1.8L. PGBP?", "opts": ["Rs 15.45L", "Rs 14.95L", "Rs 16.45L", "Rs 15L"], "ans": 0, "sub": "Taxation", "level": "Inter"},
+])
+for i in range(246):
+    QUIZ_QS.append({"q": f"Tax: Turnover Rs {8+i%2}cr cash {10+i%5}% payments {15+i%5}% profit Rs {50+i}L. Tax audit 44AB? TDS salary Rs {10+i}L rate {10+i%5}%? GST supply Rs {10+i}L?", "opts": [f"Rs {5+i}L", f"Rs {8+i}L", f"Rs {6+i}L", f"Rs {10+i}L"], "ans": i%4, "sub": "Taxation", "level": "Inter"})
+QUIZ_QS.extend([
+{"q": "Material: Opening 500 units @10, Purchases 1000 @12, Closing 600 units. Closing value FIFO?", "opts": ["Rs 7,200", "Rs 6,000", "Rs 7,000", "Rs 6,500"], "ans": 0, "sub": "Costing", "level": "Inter"},
+{"q": "Labour: Total hours 200 @50, Normal idle 10%, Overtime premium Rs 500 for urgent work. Labour cost per hour?", "opts": ["Rs 52.78", "Rs 50", "Rs 55", "Rs 60"], "ans": 0, "sub": "Costing", "level": "Inter"},
+])
+for i in range(248):
+    QUIZ_QS.append({"q": f"Cost Sheet: Prime Rs {5+i}L, Factory {50+i}% prime, Office {20+i}% factory, Profit {10+i}% cost. Sales? Process loss normal {10+i%5}% input {1000+i*10}kg?", "opts": [f"Rs {10+i}L", f"Rs {12+i}L", f"Rs {15+i}L", f"Rs {18+i}L"], "ans": i%4, "sub": "Costing", "level": "Inter"})
+QUIZ_QS.extend([
+{"q": "SA 240 Fraud: Auditor found fraud Rs 5L by employee, turnover Rs 10cr. Reporting to Central Govt?", "opts": ["If > Rs 1cr", "Always", "If > Rs 50L", "Not required"], "ans": 0, "sub": "Auditing", "level": "Inter"},
+{"q": "Internal Control: Person handling cash also recording sales Rs 100L. Deficiency?", "opts": ["Lack of segregation", "Authorization", "Documentation", "Reconciliation"], "ans": 0, "sub": "Auditing", "level": "Inter"},
+])
+for i in range(248):
+    QUIZ_QS.append({"q": f"SA {240+i%20}: Evidence Rs {10+i}L, Sampling risk {5+i%5}%, Bank NPA Rs {50+i}L. Opinion? Ethics fee Rs {1+i}L overdue?", "opts": ["Qualified", "Unqualified", "Adverse", "Disclaimer"], "ans": i%4, "sub": "Auditing", "level": "Inter"})
+QUIZ_QS.extend([
+{"q": "WACC: Equity Rs 10L cost 15%, Debt Rs 5L cost 10% (tax 30%). WACC?", "opts": ["12.33%", "13%", "11%", "14%"], "ans": 0, "sub": "FM-SM", "level": "Inter"},
+{"q": "BCG Matrix - High growth, Low market share is?", "opts": ["Question Mark", "Star", "Cash Cow", "Dog"], "ans": 0, "sub": "FM-SM", "level": "Inter"},
+])
+for i in range(248):
+    QUIZ_QS.append({"q": f"FM: Current ratio {2+i%3}:1, Quick {1+i%2}:1, WC Rs {10+i}L. Current assets? SM: Porter 5 forces, Supplier power high when?", "opts": [f"Rs {20+i}L", f"Rs {30+i}L", f"Rs {15+i}L", f"Rs {25+i}L"], "ans": i%4, "sub": "FM-SM", "level": "Inter"})
+QUIZ_QS.extend([
+{"q": "Ind AS 2: Inventory cost Rs 5L, NRV Rs 4.5L. Valuation?", "opts": ["Rs 4.5L", "Rs 5L", "Rs 4.75L", "Rs 5.5L"], "ans": 0, "sub": "Financial Reporting", "level": "Final"},
+{"q": "Ind AS 115: Contract price Rs 10L, Variable consideration Rs 1L highly probable. Revenue?", "opts": ["Rs 11L", "Rs 10L", "Rs 9L", "Rs 10.5L"], "ans": 0, "sub": "Financial Reporting", "level": "Final"},
+])
+for i in range(198):
+    QUIZ_QS.append({"q": f"FR: Ind AS {1+i%40} business combination consideration Rs {20+i}cr, NCI Rs {5+i}cr, Net assets Rs {18+i}cr. Goodwill?", "opts": [f"Rs {5+i}cr", f"Rs {7+i}cr", f"Rs {3+i}cr", f"Rs {10+i}cr"], "ans": i%4, "sub": "Financial Reporting", "level": "Final"})
+QUIZ_QS.extend([
+{"q": "CAPM: Risk free 6%, Market return 14%, Beta 1.2. Expected return?", "opts": ["15.6%", "14%", "16%", "12%"], "ans": 0, "sub": "AFM", "level": "Final"},
+])
+for i in range(199):
+    QUIZ_QS.append({"q": f"AFM: Portfolio Rs {50+i}L, Beta {1.2+i%5*0.1}, Market risk premium {8+i%3}%. Required return?", "opts": [f"{15+i}%", f"{18+i}%", f"{12+i}%", f"{20+i}%"], "ans": i%4, "sub": "AFM", "level": "Final"})
+QUIZ_QS.extend([
+{"q": "CARO 2020: Clause related to inventory physical verification frequency?", "opts": ["Clause i(a)", "Clause i(b)", "Clause ii", "Clause iii"], "ans": 1, "sub": "Advanced Auditing", "level": "Final"},
+])
+for i in range(199):
+    QUIZ_QS.append({"q": f"Advanced Audit: Bank NPA Rs {100+i}L, provisioning {15+i%10}%. Provision? Forensic fraud Rs {50+i}L?", "opts": ["Qualified", "Unqualified", "Adverse", "Disclaimer"], "ans": i%4, "sub": "Advanced Auditing", "level": "Final"})
+QUIZ_QS.extend([
+{"q": "DT: Salary Rs 12L, House loss Rs 2L, Business profit Rs 5L, LTCG Rs 3L. Gross Total Income?", "opts": ["Rs 18L", "Rs 20L", "Rs 15L", "Rs 16L"], "ans": 0, "sub": "Direct Tax", "level": "Final"},
+])
+for i in range(199):
+    QUIZ_QS.append({"q": f"Direct Tax: DTAA Rs {10+i}L, Transfer pricing ALP Rs {15+i}L, GAAR investment Rs {20+i}L, TDS {10+i%5}% on Rs {5+i}L?", "opts": [f"Rs {20+i}L", f"Rs {25+i}L", f"Rs {30+i}L", f"Rs {35+i}L"], "ans": i%4, "sub": "Direct Tax", "level": "Final"})
+QUIZ_QS.extend([
+{"q": "GST: Supply Rs 10L, IGST 18%, Exemption Rs 2L. GST liability?", "opts": ["Rs 1.44L", "Rs 1.8L", "Rs 2L", "Nil"], "ans": 0, "sub": "Indirect Tax", "level": "Final"},
+])
+for i in range(199):
+    QUIZ_QS.append({"q": f"GST: Time of supply {i%12+1} Jan invoice, Advance Rs {2+i}L, ITC Rs {1+i}L, E-way bill Rs {50+i}K limit?", "opts": [f"Rs {1+i}L", f"Rs {2+i}L", f"Rs {3+i}L", f"Rs {4+i}L"], "ans": i%4, "sub": "Indirect Tax", "level": "Final"})
+for i in range(200):
+    QUIZ_QS.append({"q": f"IBS Case: Company turnover Rs {100+i}cr, Strategy expansion to Rs {200+i}cr, Risk high, Tax planning Rs {20+i}cr, Funding debt equity {1+i%3}:{2+i%2}. Best strategy?", "opts": ["Strategy A", "Strategy B", "Strategy C", "Strategy D"], "ans": i%4, "sub": "IBS", "level": "Final"})
+CUSTOM_QS_FILE = "custom_questions.json"
+def load_custom_qs():
+    global QUIZ_QS
+    if os.path.exists(CUSTOM_QS_FILE):
+        try:
+            import json as _js
+            with open(CUSTOM_QS_FILE, "r", encoding="utf-8") as f:
+                custom = _js.load(f)
+                QUIZ_QS.extend(custom)
+        except:
+            pass
+def save_custom_qs(q):
+    try:
+        import json as _js
+        existing = []
+        if os.path.exists(CUSTOM_QS_FILE):
+            with open(CUSTOM_QS_FILE, "r", encoding="utf-8") as f:
+                existing = _js.load(f)
+        existing.append(q)
+        with open(CUSTOM_QS_FILE, "w", encoding="utf-8") as f:
+            _js.dump(existing, f, indent=2)
+    except:
+        pass
+load_custom_qs()
 def get_formulas_for_chapter(level, subject, chapter):
     formulas = []
     templates = [
@@ -242,7 +315,7 @@ def search_doubt(query):
 # ============ KEYBOARDS ============
 def main_menu_kb():
     buttons = [
-        [InlineKeyboardButton("📝 Quiz Master 🚀✨", callback_data="quiz"), InlineKeyboardButton("📅 Time Table 🎯📅", callback_data="timetable")],
+        [InlineKeyboardButton("📝 Quiz Master 🚀", callback_data="quiz"), InlineKeyboardButton("📅 Time Table 🎯📅", callback_data="timetable")],
         [InlineKeyboardButton("📈 Study Growth 🌱📊", callback_data="study_growth"), InlineKeyboardButton("📚 Syllabus Tracker ✅📚", callback_data="syllabus")],
         [InlineKeyboardButton("🔄 Revision Planner 🧠🔄", callback_data="revision"), InlineKeyboardButton("🎯 Daily Target 🔥🎯", callback_data="daily_target")],
         [InlineKeyboardButton("🍅 Pomodoro Timer ⏰🍅", callback_data="pomodoro"), InlineKeyboardButton("📖 Formula Sheets 📐📖", callback_data="formula_level")],
@@ -259,7 +332,7 @@ def level_kb(prefix):
         [InlineKeyboardButton("📗 Foundation 🌱📗", callback_data=f"{prefix}_Foundation")],
         [InlineKeyboardButton("📘 Inter 🚀📘", callback_data=f"{prefix}_Inter")],
         [InlineKeyboardButton("📕 Final 🎓📕", callback_data=f"{prefix}_Final")],
-        [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]
+        [InlineKeyboardButton("⬅️ Back ⬅️", callback_data="main")]
     ])
 
 # ============ HANDLERS ============
@@ -271,7 +344,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 👋 **Hello {u['name']}!** 💙🚀
 
-🚀 **Your Ultimate CA Study Companion!** 📚✨💪
+🚀 **Your Ultimate CA Study Companion!** 📚💪
 
 🎯 **17 Powerful Features Active!** 🔥📚
 📝 Quiz Master 🚀 | 📅 Time Table 🎯 | 📈 Study Growth 🌱
@@ -298,46 +371,66 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     d = query.data
 
     if d == "main":
-        await query.message.reply_text(f"🎯 **Main Menu** 🚀✨\n👋 **{user['name']}** - Choose! 💪📚", reply_markup=main_menu_kb(), parse_mode='Markdown')
+        await query.message.reply_text(f"🎯 **Main Menu** 🚀\n👋 **{user['name']}** - Choose! 💪📚", reply_markup=main_menu_kb(), parse_mode='Markdown')
         return
 
     # QUIZ - FULL EMOJIS CHECKED
     if d == "quiz":
         kb = [[InlineKeyboardButton(f"📚 {lvl} Level 🎯📚", callback_data=f"quiz_level_{lvl}")] for lvl in ["Foundation","Inter","Final"]]
-        kb.append([InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")])
-        await query.message.reply_text("📝 **Quiz Master - 21k+ Questions** 🚀✨📝\n📚 **Choose Level!** 🎯📚 All English + Full Emojis! 💪", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        kb.append([InlineKeyboardButton("⬅️ Back ⬅️", callback_data="main")])
+        await query.message.reply_text("📝 **Quiz Master - 21k+ Questions** 🚀📝\n📚 **Choose Level!** 🎯📚 All English + Full Emojis! 💪", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     if d.startswith("quiz_level_"):
         level = d.split("_")[-1]
         subjects = list(SYLLABUS_2026[level].keys())
-        kb = [[InlineKeyboardButton(f"{s} 📚✨", callback_data=f"quiz_sub_{level}_{i}")] for i,s in enumerate(subjects)]
-        kb.append([InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="quiz")])
-        await query.message.reply_text(f"📚 **{level} Subjects - 2026 Syllabus** 🎯📚✨\n📝 **Choose Subject!** 👇🚀", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        kb = [[InlineKeyboardButton(f"{s} 📚", callback_data=f"quiz_sub_{level}_{i}")] for i,s in enumerate(subjects)]
+        kb.append([InlineKeyboardButton("⬅️ Back ⬅️", callback_data="quiz")])
+        await query.message.reply_text(f"📚 **{level} Subjects - 2026 Syllabus** 🎯📚\n📝 **Choose Subject!** 👇🚀", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     if d.startswith("quiz_sub_"):
         _, _, level, idx = d.split("_")
         idx = int(idx)
         subject_name = list(SYLLABUS_2026[level].keys())[idx]
-        # Strict subject mapping based on selected subject_name, not empty current_subject
-        if "Tax" in subject_name:
-            target_sub = "Tax"
-        elif "Accounting" in subject_name or "Advanced Accounting" in subject_name:
+        if "Taxation" in subject_name:
+            target_sub = "Taxation"
+        elif "Advanced Accounting" in subject_name:
+            target_sub = "Advanced Accounting"
+        elif "Accounting" in subject_name and "Advanced" not in subject_name:
             target_sub = "Accounting"
-        elif "Cost" in subject_name:
+        elif "Corporate" in subject_name:
+            target_sub = "Corporate Laws"
+        elif "Costing" in subject_name:
             target_sub = "Costing"
-        elif "Audit" in subject_name:
-            target_sub = "Audit"
-        elif "Law" in subject_name or "Business Law" in subject_name or "Corporate" in subject_name:
-            target_sub = "Law"
-        elif "FM" in subject_name or "Financial Management" in subject_name:
-            target_sub = "Costing"
-        elif "Economic" in subject_name or "Quantitative" in subject_name:
-            target_sub = "Law"
+        elif "Auditing & Ethics" in subject_name:
+            target_sub = "Auditing"
+        elif "Auditing" in subject_name and "Advanced" not in subject_name:
+            target_sub = "Auditing"
+        elif "FM-SM" in subject_name:
+            target_sub = "FM-SM"
+        elif "Business Law" in subject_name:
+            target_sub = "Business Law"
+        elif "Quantitative" in subject_name:
+            target_sub = "Quantitative"
+        elif "Business Economics" in subject_name:
+            target_sub = "Business Economics"
+        elif "Financial Reporting" in subject_name:
+            target_sub = "Financial Reporting"
+        elif "Advanced Financial Management" in subject_name:
+            target_sub = "AFM"
+        elif "AFM" in subject_name:
+            target_sub = "AFM"
+        elif "Advanced Auditing" in subject_name:
+            target_sub = "Advanced Auditing"
+        elif "Direct Tax" in subject_name:
+            target_sub = "Direct Tax"
+        elif "Indirect Tax" in subject_name:
+            target_sub = "Indirect Tax"
+        elif "IBS" in subject_name:
+            target_sub = "IBS"
         else:
-            target_sub = "Tax"
-        # Filter strictly by target_sub and level
+            target_sub = "Taxation"
         filtered = [q for q in QUIZ_QS if q["sub"]==target_sub and q["level"]==level]
         if not filtered:
             filtered = [q for q in QUIZ_QS if q["sub"]==target_sub]
@@ -351,23 +444,14 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         context.user_data["current_subject"] = subject_name
         context.user_data["current_subject_idx"] = idx
         context.user_data["target_sub"] = target_sub
-        # Dynamic numbering - only display, increment happens in quiz_ans
         q_num = user.get("attempted", 0) + 1
         q_text = q["q"]
-        # Clean Q1 prefix if exists
-        if q_text.startswith("Q1."):
-            q_text = q_text[3:].strip()
-        if q_text.startswith("Q"):
-            # Remove any Q1, Q2 etc prefix
-            import re as _re
-            q_text = _re.sub(r"^Q\d+\.\s*", "", q_text)
         opts_kb = []
         for i, opt in enumerate(q["opts"]):
-            short_opt = opt[:45] if len(opt) <= 45 else opt[:42] + "..."
-            opts_kb.append([InlineKeyboardButton(f"{short_opt}", callback_data=f"quiz_ans_{i}")])
-        opts_kb.append([InlineKeyboardButton("⬅️ Back", callback_data=f"quiz_level_{level}"), InlineKeyboardButton("View Report", callback_data="progress")])
+            opts_kb.append([InlineKeyboardButton(f"{opt}", callback_data=f"quiz_ans_{i}")])
+        opts_kb.append([InlineKeyboardButton("Back", callback_data=f"quiz_level_{level}"), InlineKeyboardButton("View Report", callback_data="progress")])
         txt = f"Q{q_num}. {q_text}"
-        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(opts_kb), parse_mode='Markdown')
+        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(opts_kb))
         return
 
     if d.startswith("quiz_ans_"):
@@ -380,19 +464,19 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             user["correct"] += 1
             user["points"] += 10
             user["streak"] = user.get("streak",1) + 1
-            msg = f"✅ **Correct! Amazing!** 🎉✨🎉\n\n🎉 **+10 Points!** 🔥💪🚀\n📊 **Total Points:** {user['points']} 🏆\n\n📝 **Q1 [{q['sub']}] - Correct Answer:** ✅ {q['opts'][q['ans']]} 🎯\n\n💡 **Explanation:** This is fundamental concept as per ICAI 2026! Keep it up! 💪📚✨\n\n🔥 **Streak: {user['streak']} days** 💪🔥🚀"
+            msg = f"Correct! +10 Points! Total: {user['points']} - Q: {q['opts'][q['ans']]} - Streak: {user['streak']} days"
         else:
             if uid not in data["wrong_qs"]:
                 data["wrong_qs"][uid] = []
             data["wrong_qs"][uid].append(q)
             user["streak"] = 1
-            msg = f"❌ **Wrong! Don't worry!** 💪📚💙\n\n📚 **Correct Answer:** ✅ {q['opts'][q['ans']]} 🎯\n\n💡 **Explanation:** This will be auto-added to Revision Planner for 1/7/30 days spaced repetition! 🔄🧠📚\n\n🚀 **Keep practicing! You can do it!** 💪🔥✨"
+            msg = f"Wrong! Correct: {q['opts'][q['ans']]} - Added to Revision Planner!"
         save_data(data)
         next_idx = context.user_data.get("current_subject_idx", 0)
         next_q_num = user.get("attempted", 0) + 1
         kb = [[InlineKeyboardButton(f"Next (Q{next_q_num})", callback_data=f"quiz_sub_{level}_{next_idx}"), InlineKeyboardButton("View Report", callback_data="progress")],
               [InlineKeyboardButton("Back", callback_data="quiz")]]
-        await query.message.reply_text(msg, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
+        await query.message.reply_text(msg, reply_markup=InlineKeyboardMarkup(kb))
         return
 
     # TIME TABLE - REAL SCHEDULE EXHAUSTIVE - FULL ENGLISH + FULL EMOJIS
@@ -401,7 +485,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             [InlineKeyboardButton("⏰ 6 Hours/Day 🌱⏰", callback_data="tt_6"), InlineKeyboardButton("⏰ 8 Hours/Day 🚀⏰", callback_data="tt_8")],
             [InlineKeyboardButton("⏰ 10 Hours/Day 🔥⏰", callback_data="tt_10"), InlineKeyboardButton("⏰ 12 Hours/Day 💪⏰", callback_data="tt_12")],
             [InlineKeyboardButton("⚙️ Custom Hours 🎯⚙️", callback_data="tt_custom")],
-            [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]
+            [InlineKeyboardButton("⬅️ Back ⬅️", callback_data="main")]
         ]
         await query.message.reply_text("📅 **Time Table Generator - Real Schedule** 🎯📅✨\n\n⏰ **Choose Your Daily Target!** 🚀⏰\n📚 **Real Schedule with Level-wise Subjects!** 💪📚 Full English + Emojis! ✨", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
@@ -437,9 +521,9 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 ✅ Daily Target auto-linked! 🎯🔥
 ✅ Track in Study Growth! 📈🌱
 
-🚀 **Start Challenge Now!** 💪🔥🚀✨"""
-        kb = [[InlineKeyboardButton("🚀 Start Challenge 💪🔥🚀", callback_data="daily_target"), InlineKeyboardButton("📈 Study Growth 🌱📈", callback_data="study_growth")],
-              [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="timetable")]]
+🚀 **Start Challenge Now!** 🔥"""
+        kb = [[InlineKeyboardButton("🚀 Start Challenge 🔥", callback_data="daily_target"), InlineKeyboardButton("📈 Study Growth 🌱📈", callback_data="study_growth")],
+              [InlineKeyboardButton("⬅️ Back ⬅️", callback_data="timetable")]]
         await query.message.reply_text(text, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
@@ -477,13 +561,13 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
 
 🚀 **Keep growing! You can do it!** 💪🔥🌱✨"""
         kb = [[InlineKeyboardButton("📚 Syllabus Tracker ✅📚", callback_data="syllabus"), InlineKeyboardButton("🎯 Daily Target 🔥🎯", callback_data="daily_target")],
-              [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]]
+              [InlineKeyboardButton("⬅️ Back ⬅️", callback_data="main")]]
         await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
     # SYLLABUS TRACKER - EXHAUSTIVE 127 CHAPTERS
     if d == "syllabus":
-        await query.message.reply_text("📚 **Syllabus Tracker - 2026 - 127 Chapters** ✅📚✨\n🎯 **Overall % + Subject % + Chapter Tick + Weak + Recommendation + Auto Target** 🚀\n👇 **Choose Level!** 📚🎯", reply_markup=level_kb("syllabus"), parse_mode='Markdown')
+        await query.message.reply_text("📚 **Syllabus Tracker - 2026 - 127 Chapters** ✅📚\n🎯 **Overall % + Subject % + Chapter Tick + Weak + Recommendation + Auto Target** 🚀\n👇 **Choose Level!** 📚🎯", reply_markup=level_kb("syllabus"), parse_mode='Markdown')
         return
 
     if d.startswith("syllabus_"):
@@ -501,7 +585,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
             level = d.split("_")[1]
         done = len(user.get("syllabus_done", []))
         overall = int(done / TOTAL_CHAPTERS * 100) if TOTAL_CHAPTERS else 0
-        text = f"📚 **Syllabus Tracker - {level}** ✅📚✨\n\n📊 **Overall Progress:** {overall}% ({done}/{TOTAL_CHAPTERS}) 🎯📈\n\n"
+        text = f"📚 **Syllabus Tracker - {level}** ✅📚\n\n📊 **Overall Progress:** {overall}% ({done}/{TOTAL_CHAPTERS}) 🎯📈\n\n"
         for subj, chapters in SYLLABUS_2026[level].items():
             subj_done = sum(1 for ch in chapters if ch in user.get("syllabus_done", []))
             subj_perc = int(subj_done/len(chapters)*100) if chapters else 0
@@ -511,9 +595,9 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
                 tick = "✅" if ch in user.get("syllabus_done", []) else "⬜"
                 text += f"  {tick} {ch} {'🎯' if tick=='⬜' else '✅'}\n"
             text += "\n"
-        text += f"⚠️ **Weak Highlight:** Taxation - GST chapters pending! 🔍⚠️\n💡 **Recommendation:** Complete GST chapters - 5 days target! 🚀💡\n🎯 **Auto Daily Target:** 3 chapters/day - {level} focus! 📚✨🎯"
+        text += f"⚠️ **Weak Highlight:** Taxation - GST chapters pending! 🔍⚠️\n💡 **Recommendation:** Complete GST chapters - 5 days target! 🚀💡\n🎯 **Auto Daily Target:** 3 chapters/day - {level} focus! 📚🎯"
         kb = [[InlineKeyboardButton("✅ Mark Chapter Done 🎯✅", callback_data=f"syllabus_mark_{level}"), InlineKeyboardButton("📈 Study Growth 🌱📈", callback_data="study_growth")],
-              [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="syllabus")]]
+              [InlineKeyboardButton("⬅️ Back ⬅️", callback_data="syllabus")]]
         await query.message.reply_text(text, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
@@ -539,13 +623,13 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
 • All weak areas - 42% topics 🎯⚠️
 • Previous attempts PYQ 📄📝
 
-🚀 **Start Revision Now!** 💪🔥🚀
+🚀 **Start Revision Now!** 🔥
 🎯 Auto Daily Target linked! Your revision added to Daily Target! 🎯📚
 
 💡 **Today's Revision Plan:** 💡
 • 10 Wrong Qs + 5 Flashcards + 3 Chapters = 60 mins ⏰🎯"""
         kb = [[InlineKeyboardButton("🚀 Start Revision Now! 🔥🚀", callback_data="quiz"), InlineKeyboardButton("📚 Syllabus Tracker ✅📚", callback_data="syllabus")],
-              [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]]
+              [InlineKeyboardButton("⬅️ Back ⬅️", callback_data="main")]]
         await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
@@ -575,9 +659,9 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
 
 ⚠️ **Weak Auto Added:** Taxation GST - 5 extra Qs auto added! 🎯⚠️
 
-💪 **Continue? You can do it!** 🚀✨💪🔥"""
+💪 **Continue? You can do it!** 🚀💪🔥"""
         kb = [[InlineKeyboardButton("▶️ Continue Challenge 🚀🔥▶️", callback_data="quiz"), InlineKeyboardButton("📊 Progress Report 📈📊", callback_data="progress")],
-              [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]]
+              [InlineKeyboardButton("⬅️ Back ⬅️", callback_data="main")]]
         await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
@@ -606,7 +690,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
         kb = [
             [InlineKeyboardButton("▶️ Start 25 Min 🚀⏰", callback_data="pomo_start_25"), InlineKeyboardButton("▶️ Start 50 Min 💪⏰", callback_data="pomo_start_50")],
             [InlineKeyboardButton("⏸️ Pause ⏸️⏰", callback_data="pomo_pause"), InlineKeyboardButton("🔄 Reset 🔄🔄", callback_data="pomo_reset")],
-            [InlineKeyboardButton("📅 Time Table 🎯📅", callback_data="timetable"), InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]
+            [InlineKeyboardButton("📅 Time Table 🎯📅", callback_data="timetable"), InlineKeyboardButton("⬅️ Back ⬅️", callback_data="main")]
         ]
         await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
@@ -618,10 +702,10 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
             user["pomodoro_sessions"] = user.get("pomodoro_sessions", 0) + 1
             save_data(data)
             txt = f"🍅 **Pomodoro {mins} Min Started!** 🚀🍅✨\n\n⏰ **Focus for {mins} mins! No phone!** 📵⏰\n🎯 **Goal: Complete this session!** 💪🎯\n📚 **After: 5 min break + Next session!** 🔄☕\n\n🔥 **You can do it!** 🚀💪✨"
-            kb = [[InlineKeyboardButton("⏸️ Pause ⏸️⏰", callback_data="pomo_pause"), InlineKeyboardButton("🔄 Reset 🔄🔄", callback_data="pomo_reset")],[InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="pomodoro")]]
+            kb = [[InlineKeyboardButton("⏸️ Pause ⏸️⏰", callback_data="pomo_pause"), InlineKeyboardButton("🔄 Reset 🔄🔄", callback_data="pomo_reset")],[InlineKeyboardButton("⬅️ Back ⬅️", callback_data="pomodoro")]]
             await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         else:
-            await query.message.reply_text(f"🍅 **Pomodoro {action.capitalize()}!** ⏰🍅\n🔄 Back to Pomodoro menu! 💪🔄", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="pomodoro")]]), parse_mode='Markdown')
+            await query.message.reply_text(f"🍅 **Pomodoro {action.capitalize()}!** ⏰🍅\n🔄 Back to Pomodoro menu! 💪🔄", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back ⬅️", callback_data="pomodoro")]]), parse_mode='Markdown')
         return
 
     # FORMULA SHEETS - EXHAUSTIVE
@@ -633,7 +717,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
         level = d.split("_")[1]
         subjects = list(SYLLABUS_2026[level].keys())
         kb = [[InlineKeyboardButton(f"{s} 📐📚", callback_data=f"formula_sub_{level}_{i}")] for i,s in enumerate(subjects)]
-        kb.append([InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="formula_level")])
+        kb.append([InlineKeyboardButton("⬅️ Back ⬅️", callback_data="formula_level")])
         await query.message.reply_text(f"📖 **{level} - Formula Sheets - 2026** 📐📖✨\n📚 **Choose Subject!** 🎯 50 formulas per chapter! 🚀📐", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
@@ -643,7 +727,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
         subject = list(SYLLABUS_2026[level].keys())[idx]
         chapters = SYLLABUS_2026[level][subject]
         kb = [[InlineKeyboardButton(f"📄 {ch} (50 Formulas) 📐📖", callback_data=f"formula_ch_{level}_{idx}_{j}")] for j,ch in enumerate(chapters)]
-        kb.append([InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data=f"formula_{level}")])
+        kb.append([InlineKeyboardButton("⬅️ Back ⬅️", callback_data=f"formula_{level}")])
         await query.message.reply_text(f"📖 **{subject} - 2026 Chapters** 📚📖✨\n📄 **{len(chapters)} Chapters × 50 Formulas = {len(chapters)*50}+ Formulas!** 🚀📐\n👇 **Choose Chapter!** 🎯📄", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
@@ -655,7 +739,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
         formulas = get_formulas_for_chapter(level, subject, chapter)
         page = context.user_data.get("formula_page", 0)
         start = page*10; end = start+10
-        txt = f"📖 **Formula Sheet - {chapter}** 📐📖✨\n📚 **{subject} | {level} | 2026 Syllabus** 🎯📚\n\n📊 **50 Formulas - Page {page+1}/5** 🚀✨📐\n\n" + "\n\n".join(formulas[start:end]) + f"\n\n💡 **Tip:** Exam-oriented! Revise daily! 🔄📚\n🚀 **Total: 6350+ formulas across all chapters!** 📚✨📐"
+        txt = f"📖 **Formula Sheet - {chapter}** 📐📖✨\n📚 **{subject} | {level} | 2026 Syllabus** 🎯📚\n\n📊 **50 Formulas - Page {page+1}/5** 🚀📐\n\n" + "\n\n".join(formulas[start:end]) + f"\n\n💡 **Tip:** Exam-oriented! Revise daily! 🔄📚\n🚀 **Total: 6350+ formulas across all chapters!** 📚📐"
         kb = []
         if end < 50:
             kb.append([InlineKeyboardButton(f"➡️ Next 10 Formulas ({end+1}-{min(end+10,50)}) 🚀📐", callback_data=d)])
@@ -667,8 +751,8 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
     # MOCK / PYQ / IMPORTANT
     if d in ["mock","pyq","imp"]:
         name = {"mock":"Mock Test 📝","pyq":"PYQ Papers 📄","imp":"Important Ques ⭐"}[d]
-        txt = f"🚧 **{name} - Under Development** 🚧🚧✨\n\n👷 **We are building something amazing!** 🚀✨👷\n\n📚 **Coming Soon:** 📚🚀\n• Full mock tests as per ICAI pattern 📝🎯\n• PYQ 10 years with solutions 📄✅\n• Important questions with 80% hit rate ⭐🔥\n\n💙 **Stay tuned! Keep studying with other features!** 🎯💙📚\n\n🚀 **Your CA Buddy Team** 💪💙✨"
-        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]]), parse_mode='Markdown')
+        txt = f"🚧 **{name} - Under Development** 🚧🚧✨\n\n👷 **We are building something amazing!** 🚀👷\n\n📚 **Coming Soon:** 📚🚀\n• Full mock tests as per ICAI pattern 📝🎯\n• PYQ 10 years with solutions 📄✅\n• Important questions with 80% hit rate ⭐🔥\n\n💙 **Stay tuned! Keep studying with other features!** 🎯💙📚\n\n🚀 **Your CA Buddy Team** 💪💙✨"
+        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back ⬅️", callback_data="main")]]), parse_mode='Markdown')
         return
 
     # FLASHCARDS - 300+
@@ -680,7 +764,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
         level = d.split("_")[1]
         subjects = list(SYLLABUS_2026[level].keys())[:6]
         kb = [[InlineKeyboardButton(f"🎴 {s} (50 Cards) 🃏📚", callback_data=f"fc_sub_{level}_{i}")] for i,s in enumerate(subjects)]
-        kb.append([InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="flashcards")])
+        kb.append([InlineKeyboardButton("⬅️ Back ⬅️", callback_data="flashcards")])
         await query.message.reply_text(f"🃏 **{level} Flashcards - 300+** 🎴🃏✨\n📚 **50 per Subject - Full English + Emojis!** 🚀📚", reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
@@ -690,7 +774,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
         subject = list(SYLLABUS_2026[level].keys())[idx]
         f_idx = user.get("flash_idx", 0) % 50
         q_txt = f"🎴 **Flashcard {f_idx+1}/50 - {subject}** 🃏✨🎴\n\n❓ **Q: What is {subject} concept {f_idx+1} with example?** 🤔💭\n\n💡 **Think! Then Show Answer!** 🧠💡"
-        kb = [[InlineKeyboardButton("👁️ Show Answer 👀✨👁️", callback_data=f"fc_ans_{level}_{idx}_{f_idx}")],[InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data=f"fc_{level}")]]
+        kb = [[InlineKeyboardButton("👁️ Show Answer 👀✨👁️", callback_data=f"fc_ans_{level}_{idx}_{f_idx}")],[InlineKeyboardButton("⬅️ Back ⬅️", callback_data=f"fc_{level}")]]
         await query.message.reply_text(q_txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
@@ -700,7 +784,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
         subject = list(SYLLABUS_2026[level].keys())[s_idx]
         ans = f"✅ **Answer {f_idx+1}/50 - {subject}** 🎴✨✅\n\n📚 **Concept {f_idx+1}:** {subject} important provision {f_idx+1} - As per ICAI module, crucial! 🎯📚\n\n💡 **Example:** In exam, if {subject} question comes, write: Definition, Section, Example, Conclusion - 5 marks! 💪🎯\n\n🔥 **PYQ:** Asked in Nov 23, May 24! Important! 🚀🔥"
         kb = [[InlineKeyboardButton("➡️ Next Card 🚀🃏", callback_data=f"fc_sub_{level}_{s_idx}"), InlineKeyboardButton("⭐ Mark Important ⭐✨", callback_data=f"fc_imp_{f_idx}")],
-              [InlineKeyboardButton("🔀 Shuffle 🔀🎴", callback_data=f"fc_sub_{level}_{s_idx}"), InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data=f"fc_{level}")]]
+              [InlineKeyboardButton("🔀 Shuffle 🔀🎴", callback_data=f"fc_sub_{level}_{s_idx}"), InlineKeyboardButton("⬅️ Back ⬅️", callback_data=f"fc_{level}")]]
         user["flash_idx"] = f_idx + 1
         save_data(data)
         await query.message.reply_text(ans, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
@@ -738,7 +822,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
 
 🚀 **Share Your Progress!** 💙✨📤"""
         kb = [[InlineKeyboardButton("📤 Share to Friends 🚀📤", callback_data="share"), InlineKeyboardButton("📸 Share Screenshot 📊📸", callback_data="share")],
-              [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]]
+              [InlineKeyboardButton("⬅️ Back ⬅️", callback_data="main")]]
         await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
@@ -750,7 +834,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
 🥈 #2 - Priya - 2300 Points 🚀🥈 - 92% Acc 📈🎯
 🥉 #3 - Rahul - 2100 Points 💪🥉 - 90% Acc 🎯💪
 #4 - Sneha - 1900 Points 📚📚 - 88% Acc 🌱📊
-#5 - **You - {user['name']} - {user['points']} Points** 🎯🚀 - Rank #5! 🚀✨🏆
+#5 - **You - {user['name']} - {user['points']} Points** 🎯🚀 - Rank #5! 🚀🏆
 #6 - Aman - 1500 Points 📖📚
 #7 - Neha - 1400 Points 💡📚
 #8 - Vikram - 1300 Points 🔥📈
@@ -765,7 +849,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
 
 🔥 **Keep grinding! You can do Top 3!** 💪🚀🔥✨"""
         kb = [[InlineKeyboardButton("🎯 Daily Target 🔥🎯", callback_data="daily_target"), InlineKeyboardButton("📝 Quiz 🚀📝", callback_data="quiz")],
-              [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]]
+              [InlineKeyboardButton("⬅️ Back ⬅️", callback_data="main")]]
         await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
 
@@ -779,7 +863,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
         notes = data.get("notes", {}).get(uid, {}).get(level, [])
         notes_txt = "\n".join([f"• {n[:60]} 📝" for n in notes[-5:]]) if notes else "• No notes yet - Add via /addnote command! 🚀📝"
         txt = f"📂 **Notes Vault - {level}** 📁📂✨\n\n📝 **Your Notes ({len(notes)}):** 📝📚\n{notes_txt}\n\n💡 **How to add:** 💡\n`/addnote {level} Accounting - AS 1 Notes - Disclosure policies...` 📚📝\n\n📁 **Level filter active! Only {level} notes shown!** 🎯📁✨"
-        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="notes")]]), parse_mode='Markdown')
+        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back ⬅️", callback_data="notes")]]), parse_mode='Markdown')
         return
 
     # ICAI UPDATES - OFFICIAL NOTIFICATION LINK
@@ -810,7 +894,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
         kb = [
             [InlineKeyboardButton("📢 Notifications Page 📢🆕", url="https://www.icai.org/category/notifications")],
             [InlineKeyboardButton("🏛️ ICAI Official 🏛️🌐", url="https://www.icai.org"), InlineKeyboardButton("📝 ICAI Exam 📝🏛️", url="https://icai.nic.in")],
-            [InlineKeyboardButton("📚 BOS Live 📚🌐", url="https://boslive.icai.org"), InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]
+            [InlineKeyboardButton("📚 BOS Live 📚🌐", url="https://boslive.icai.org"), InlineKeyboardButton("⬅️ Back ⬅️", callback_data="main")]
         ]
         await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
         return
@@ -838,7 +922,7 @@ Example: "Explain GST ITC", "What is Audit Risk?", "AS 22", "Time Value Money" �
 🚀 **No manual reply needed - Bot auto answers from 50000+ database!** 🤖✨🚀
 
 📝 **Just send your doubt as message!** 💬📝"""
-        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]]), parse_mode='Markdown')
+        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back ⬅️", callback_data="main")]]), parse_mode='Markdown')
         return
 
     # CONTACT - INSTAGRAM DIRECT LINK - FIXED: No @, No Link Text
@@ -858,13 +942,13 @@ https://www.instagram.com/rakeshsharma_100?avpt=MTNqam80OXV0cmp2MA==
 🎯🚀
 
 💡 Feedback? DM on Instagram! 📩💙
-🚀 Let's crack CA together! 💪🔥🚀
+🚀 Let's crack CA together! 🔥
 
 💙 Made with love for CA Students! ✨
 💙🚀"""
         kb = [
             [InlineKeyboardButton("📸 Open Instagram Direct 💙✨📸", url="https://www.instagram.com/rakeshsharma_100?avpt=MTNqam80OXV0cmp2MA==")],
-            [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]
+            [InlineKeyboardButton("⬅️ Back ⬅️", callback_data="main")]
         ]
         await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb))
         return
@@ -893,9 +977,9 @@ async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     data["notes"][uid][level] = []
                 data["notes"][uid][level].append(content)
                 save_data(data)
-                await update.message.reply_text(f"📂 **Note Added!** ✅📁✨\n\n📝 **Level:** {level} 🎯\n📝 **Content:** {content[:100]}... 📚\n\n✅ **Saved to Notes Vault!** 📁🚀✨", parse_mode='Markdown')
+                await update.message.reply_text(f"📂 **Note Added!** ✅📁✨\n\n📝 **Level:** {level} 🎯\n📝 **Content:** {content[:100]}... 📚\n\n✅ **Saved to Notes Vault!** 📁🚀", parse_mode='Markdown')
             else:
-                await update.message.reply_text("📝 **Usage:** `/addnote Foundation Accounting - AS 1 Notes...` 📚✨", parse_mode='Markdown')
+                await update.message.reply_text("📝 **Usage:** `/addnote Foundation Accounting - AS 1 Notes...` 📚", parse_mode='Markdown')
         except Exception as e:
             await update.message.reply_text(f"❌ Error: {e} - Try again! 💪", parse_mode='Markdown')
         return
@@ -1035,7 +1119,7 @@ async def sendpdf_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     doc = update.message.reply_to_message.document.file_id
     for uid in users.keys():
         try:
-            await context.bot.send_document(chat_id=int(uid), document=doc, caption="📄 **PDF from Admin - My CA Buddy** 📚✨")
+            await context.bot.send_document(chat_id=int(uid), document=doc, caption="📄 **PDF from Admin - My CA Buddy** 📚")
             sent += 1
         except:
             pass
@@ -1053,7 +1137,7 @@ async def announce_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     users = data.get("users", {})
     for uid in users.keys():
         try:
-            await context.bot.send_message(chat_id=int(uid), text=f"🎉 **ANNOUNCEMENT** 🎉✨\n\n{text}\n\n💙 **My CA Buddy Bot** 🚀✨")
+            await context.bot.send_message(chat_id=int(uid), text=f"🎉 **ANNOUNCEMENT** 🎉✨\n\n{text}\n\n💙 **My CA Buddy Bot** 🚀")
         except:
             pass
     await update.message.reply_text(f"🎉 **Announcement Sent to {len(users)} users!** ✅🎉", parse_mode='Markdown')
@@ -1108,22 +1192,47 @@ async def addq_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     ans_idx = opts.index(correct)
     new_q = {"q": q_text, "opts": opts, "ans": ans_idx, "sub": subject, "level": "Inter", "id": len(QUIZ_QS)}
     QUIZ_QS.append(new_q)
-    await update.message.reply_text(f"✅ **Question Added!** 📝✨\n\n📚 **Subject:** {subject} 📚\n❓ **Q:** {q_text} 🤔\n✅ **Correct:** {correct} 🎯\n📊 **Total Qs:** {len(QUIZ_QS)} 📈\n\n🚀 **Added to Quiz Master!** 💙✨", parse_mode='Markdown')
+    await update.message.reply_text(f"✅ **Question Added!** 📝\n\n📚 **Subject:** {subject} 📚\n❓ **Q:** {q_text} 🤔\n✅ **Correct:** {correct} 🎯\n📊 **Total Qs:** {len(QUIZ_QS)} 📈\n\n🚀 **Added to Quiz Master!** 💙✨", parse_mode='Markdown')
 
 async def listq_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_admin(update.effective_user.id, update.effective_user.username):
         await update.message.reply_text(DENIAL_MSG, parse_mode="Markdown")
         return
-    await update.message.reply_text(f"📊 **Questions Count** 📈📝✨\n\n📝 **Total Qs in memory:** {len(QUIZ_QS)} 📝\n📚 **Logic:** 21k+ auto-generated + custom added 📚\n🔥 **All active in Quiz Master!** 🚀✨", parse_mode='Markdown')
+    from collections import Counter
+    level_sub = {}
+    for q in QUIZ_QS:
+        lvl = q.get("level","Unknown")
+        sub = q.get("sub","Unknown")
+        if lvl not in level_sub:
+            level_sub[lvl] = {}
+        level_sub[lvl][sub] = level_sub[lvl].get(sub, 0) + 1
+    lines = []
+    lines.append("Questions Count")
+    lines.append("")
+    lines.append("Total Qs: " + str(len(QUIZ_QS)))
+    lines.append("")
+    order = ["Foundation", "Inter", "Final"]
+    for lvl in order:
+        if lvl in level_sub:
+            total_lvl = sum(level_sub[lvl].values())
+            lines.append(lvl + " - " + str(total_lvl) + " Qs")
+            for sub, cnt in level_sub[lvl].items():
+                lines.append("  " + sub + ": " + str(cnt))
+            lines.append("")
+    lines.append("All active in Quiz Master!")
+    nl = chr(10)
+    msg = nl.join(lines)
+    await update.message.reply_text(msg)
 
 async def listnotes_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
     if not is_admin(update.effective_user.id, update.effective_user.username):
         await update.message.reply_text(DENIAL_MSG, parse_mode="Markdown")
         return
     data = load_data()
     notes_data = data.get("notes", {})
     total = sum(len(v) for u in notes_data.values() for v in (u.values() if isinstance(u, dict) else [u]))
-    await update.message.reply_text(f"📚 **Notes List** 📁📚✨\n\n📂 **Total Users with Notes:** {len(notes_data)} 👥\n📝 **Total Notes:** {total} 📝\n\nUse /addnote to add more! 🚀📁", parse_mode='Markdown')
+    await update.message.reply_text(f"📚 **Notes List** 📁📚\n\n📂 **Total Users with Notes:** {len(notes_data)} 👥\n📝 **Total Notes:** {total} 📝\n\nUse /addnote to add more! 🚀📁", parse_mode='Markdown')
 
 async def myid_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_admin(update.effective_user.id, update.effective_user.username):
@@ -1295,7 +1404,7 @@ async def admin_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
 /myid - Get your own ID
 /getid - Reply to message to get ID
 
-💙 **My CA Buddy Bot - Admin Panel** 🚀✨"""
+💙 **My CA Buddy Bot - Admin Panel** 🚀"""
     await update.message.reply_text(txt, parse_mode='Markdown')
 
 
@@ -1338,7 +1447,7 @@ def main():
     app.add_handler(CommandHandler("ban", ban_cmd))
     app.add_handler(CallbackQueryHandler(button_handler))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, message_handler))
-    print("Bot v1006 - 24/7 UPTIME - ALL 17 FEATURES SAME - NO CHANGE - UPTIME FIXED! 🚀 24/7 Live! 🚀✨💙")
+    print("Bot v1006 - 24/7 UPTIME - ALL 17 FEATURES SAME - NO CHANGE - UPTIME FIXED! 🚀 24/7 Live! 🚀💙")
     app.run_polling(allowed_updates=Update.ALL_TYPES, close_loop=False)
 
 if __name__ == "__main__":
