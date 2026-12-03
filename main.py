@@ -374,9 +374,32 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
   data = load_data()
   u = get_user(data, update.effective_user.id, update.effective_user.first_name)
   save_data(data)
-  text = f"""🌟 **Welcome to CA Buddy Bot!** **Hello {u['name']}!** 💙 **Your Ultimate CA Study Companion!** 📚 **17 Powerful Features Active!** 🔥 Quiz Master 🚀 | 📅 Time Table | 📈 Study Growth Syllabus Tracker ✅ | 🔄 Revision Planner | 🎯 Daily Target Pomodoro Timer ⏰ | 📖 Formula Sheets | 📝 Mock Test PYQ Papers 🚧 | ⭐ Important Ques 🚧 | 🃏 Flashcards 🎴 Progress Report 📈 | 🏆 Leaderboard | 📂 Notes Vault️ ICAI Updates 📢 | ❓ Doubt Section (50k+ Auto! 🤖)
+  text = f"""🌟 Welcome to CA Buddy Bot! 🌟
+Hello {u['name']}!
 
-💪 **Let's crack CA together! You can do it!** 🚀 **Choose your power!** 🎯"""
+💙 Your Ultimate CA Study Companion!
+📚 17 Powerful Features Active!
+
+📝 Quiz Master
+📅 Time Table
+📈 Study Growth
+📚 Syllabus Tracker
+🔄 Revision Planner
+🎯 Daily Target
+⏰ Pomodoro Timer
+📖 Formula Sheets
+📝 Mock Test
+📄 PYQ Papers
+⭐ Important Ques
+🃏 Flashcards
+📊 Progress Report
+🏆 Leaderboard
+📂 Notes Vault
+🏛️ ICAI Updates
+❓ Doubt Section (50k+ Auto!)
+
+💪 Let's crack CA together! You can do it!
+🚀 Choose your power!"""
   await update.message.reply_text(text, reply_markup=main_menu_kb(), parse_mode='Markdown')
 
 async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -531,7 +554,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
       user["correct"] = user.get("correct", 0) + 1
       txt = f"✅ Correct! {correct_text}"
     else:
-      txt = f"❌ Wrong! Correct: {correct_text}"
+      txt = f"❌ Wrong! Correct: {correct_text} - Added to Revision Planner!"
       # Add to revision
       if "revision" not in user:
         user["revision"] = []
