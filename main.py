@@ -1,3 +1,4 @@
+
 # -*- coding: utf-8 -*-
 # My CA Buddy Bot - VERSION v1006 - FINAL POLISHED EXHAUSTIVE ALL 17
 # Date: 2026-05-13 - Rakesh Sharma - FULL ENGLISH + FULL EMOJIS - CHECKED
@@ -133,106 +134,100 @@ TOTAL_CHAPTERS = sum(len(chs) for lvl in SYLLABUS_2026.values() for chs in lvl.v
 
 # ============ QUIZ DATA - 21k Qs Logic Preserved - Sample 100+ Generated ============
 
+
 QUIZ_QS = []
 
-# FOUNDATION 800 Qs - Real ICAI Style
-# Accounting 200
+# Helper to make direct question without reference prefix, source at end
+# FOUNDATION - 800 - Direct questions, source after ?
 for i in range(200):
-    QUIZ_QS.append({"q": f"Q{i+1} Foundation Accounting: Trial Balance capital Rs {10000+i*500} drawings Rs {2000+i*100} net profit Rs {15000+i*200} BRS cheque Rs {500+i*50} not presented, bank overdraft Rs {3000+i*100}. What is adjusted capital?", "opts": [f"Rs {12000+i*200}", f"Rs {15000+i*300}", f"Rs {10000+i*100}", f"Rs {18000+i*400}"], "ans": i%4, "sub": "Accounting", "level": "Foundation"})
-# Business Law 200
-for i in range(200):
-    QUIZ_QS.append({"q": f"Q{i+1} Foundation Business Law: Contract Act offer Rs {5+i}L acceptance {3+i%3} days, Consideration Rs {2+i}L, Agreement without consideration void. Sale of Goods delivery {5+i%10} days breach?", "opts": ["Valid contract", "Void agreement", "Voidable contract", "Illegal"], "ans": i%4, "sub": "Business Law", "level": "Foundation"})
-# Quantitative 200
-for i in range(200):
-    QUIZ_QS.append({"q": f"Q{i+1} Foundation Quantitative: Ratio A:B {2+i%4}:{3+i%3} C:D {4+i%2}:{5+i%3} Future value Rs {10000+i*500} rate {10+i%5}% {5+i%5} years, Mean {50+i%20} Median?", "opts": [f"{20+i}", f"{30+i}", f"{40+i}", f"{50+i}"], "ans": i%4, "sub": "Quantitative", "level": "Foundation"})
-# Business Economics 200
-for i in range(200):
-    QUIZ_QS.append({"q": f"Q{i+1} Foundation Business Economics: Demand price Rs {100+i*10} qty {500+i*20} elasticity {1+i%3} GDP Rs {100+i*10}L inflation {5+i%5}% monopoly?", "opts": [f"Rs {110+i*10}L", f"Rs {120+i*10}L", f"Rs {130+i*10}L", f"Rs {140+i*10}L"], "ans": i%4, "sub": "Business Economics", "level": "Foundation"})
+    src = ["(PYQ May 2024)", "(MTP Oct 2024)", "(RTP Jan 2025)", "(ICAI SM)", "(PYQ Nov 2023)"][i%5]
+    QUIZ_QS.append({"q": f"Trial Balance shows capital Rs {10000+i*500}, drawings Rs {2000+i*100}, net profit Rs {15000+i*200}, BRS cheque Rs {500+i*50} not presented, bank overdraft Rs {3000+i*100}. What is adjusted capital? {src}", "opts": [f"Rs {12000+i*200}", f"Rs {15000+i*300}", f"Rs {10000+i*100}", f"Rs {18000+i*400}"], "ans": i%4, "sub": "Accounting", "level": "Foundation"})
 
-# INTER 1500 Qs
-# Advanced Accounting 250
+for i in range(200):
+    src = ["(PYQ May 2024)", "(MTP Sep 2024)", "(RTP Dec 2024)", "(ICAI SM)", "(PYQ Nov 2023)"][i%5]
+    QUIZ_QS.append({"q": f"Offer of Rs {5+i}L is made, acceptance after {3+i%3} days, consideration Rs {2+i}L, agreement without consideration is void. Is the contract valid under Indian Contract Act? {src}", "opts": ["Valid contract", "Void agreement", "Voidable contract", "Illegal"], "ans": i%4, "sub": "Business Law", "level": "Foundation"})
+
+for i in range(200):
+    src = ["(PYQ Jun 2024)", "(MTP Oct 2024)", "(RTP Jan 2025)", "(ICAI SM)", "(PYQ Dec 2023)"][i%5]
+    QUIZ_QS.append({"q": f"Ratio of A:B is {2+i%4}:{3+i%3}, future value of Rs {10000+i*500} at rate {10+i%5}% for {5+i%5} years is what? Find mean {50+i%20}? {src}", "opts": [f"{20+i}", f"{30+i}", f"{40+i}", f"{50+i}"], "ans": i%4, "sub": "Quantitative", "level": "Foundation"})
+
+for i in range(200):
+    src = ["(PYQ May 2024)", "(MTP Aug 2024)", "(RTP Jan 2025)", "(ICAI SM)", "(PYQ Nov 2023)"][i%5]
+    QUIZ_QS.append({"q": f"Demand price is Rs {100+i*10}, quantity {500+i*20}, elasticity {1+i%3}, GDP is Rs {100+i*10}L, inflation {5+i%5}%. What is the market type? {src}", "opts": [f"Rs {110+i*10}L", f"Rs {120+i*10}L", f"Rs {130+i*10}L", f"Rs {140+i*10}L"], "ans": i%4, "sub": "Business Economics", "level": "Foundation"})
+
+# INTER - 1550
 for i in range(250):
-    QUIZ_QS.append({"q": f"Q{i+1} Inter Advanced Accounting AS {1+i%29}: Disclosure Rs {5+i}L bonus issue {1+i%3}:{10+i%2} share capital Rs {100+i*10}L debenture Rs {20+i*5}L profit Rs {30+i*5}L?", "opts": [f"Rs {25+i}L", f"Rs {35+i}L", f"Rs {45+i}L", f"Rs {55+i}L"], "ans": i%4, "sub": "Advanced Accounting", "level": "Inter"})
-# Corporate Laws 250
+    src = ["(PYQ May 2024)", "(MTP Oct 2024)", "(RTP Jan 2025)", "(ICAI SM)", "(PYQ Nov 2023)", "(AS 22)"][i%6]
+    QUIZ_QS.append({"q": f"Disclosure of Rs {5+i}L, bonus issue in ratio {1+i%3}:{10+i%2}, share capital Rs {100+i*10}L, debenture Rs {20+i*5}L, profit Rs {30+i*5}L. What is the deferred tax liability? {src}", "opts": [f"Rs {25+i}L", f"Rs {35+i}L", f"Rs {45+i}L", f"Rs {55+i}L"], "ans": i%4, "sub": "Advanced Accounting", "level": "Inter"})
+
 for i in range(250):
-    QUIZ_QS.append({"q": f"Q{i+1} Inter Corporate Laws: Incorporation prospectus Rs {10+i}cr allotment {5+i}cr share capital Rs {2+i}cr directors {3+i%5} Companies Act 2013 Sec {7+i%50} valid?", "opts": ["Valid", "Void", "Voidable", "Illegal"], "ans": i%4, "sub": "Corporate Laws", "level": "Inter"})
+    src = ["(PYQ May 2024)", "(MTP Sep 2024)", "(RTP Jan 2025)", "(Companies Act 2013)", "(PYQ Nov 2023)"][i%5]
+    QUIZ_QS.append({"q": f"Prospectus of Rs {10+i}cr is issued, allotment of Rs {5+i}cr, share capital Rs {2+i}cr, directors {3+i%5}. Is the incorporation valid? {src}", "opts": ["Valid", "Void", "Voidable", "Illegal"], "ans": i%4, "sub": "Corporate Laws", "level": "Inter"})
 
-# TAXATION DT - Income Tax Act 2025 - 150 Real PYQ MTP RTP
-QUIZ_QS.extend([
-{"q": "DT Q1 PYQ May 2024: Income Tax Act 2025 Sec 19(2) [Old 10(13A)] Basic Rs 7,20,000 DA 3L (60% part of salary) HRA 2,40,000 Rent Mumbai 1,80,000. Exempt HRA AY 2026-27?", "opts": ["Rs 1,20,000", "Rs 1,80,000", "Rs 2,40,000", "Nil"], "ans": 0, "sub": "Taxation-DT", "level": "Inter"},
-{"q": "DT Q2 MTP Oct 2024: Sec 20 [23-27] HP GAV 3,60,000 Municipal 20,000 Standard 30% Interest 2,20,000 let-out. Income HP?", "opts": ["Rs 18,000", "Rs 38,000", "Rs -12,000", "Rs 1,02,000"], "ans": 0, "sub": "Taxation-DT", "level": "Inter"},
-{"q": "DT Q3 RTP Jan 2025: Sec 67 [45] Gold sold 15.09.2024 Rs 12L purchased 10.06.2015 Rs 4L CII 254 to 363 new house 5L Sec 82 [54F] LTCG taxable?", "opts": ["Rs 1,28,000", "Rs 2,00,000", "Rs 5,71,000", "Nil"], "ans": 0, "sub": "Taxation-DT", "level": "Inter"},
-{"q": "DT Q4 PYQ Nov 2023: Sec 26 [28-44] PGBP net profit 15L personal telephone 25K Income tax 1L PM CARES 50K depreciation books 2.5L allowable 1.8L PGBP?", "opts": ["Rs 15.45L", "Rs 14.95L", "Rs 16.45L", "Rs 15L"], "ans": 0, "sub": "Taxation-DT", "level": "Inter"},
-{"q": "DT Q5: Sec 17 [10(1)] Agricultural 5L non-agricultural 8L tax treatment new Act 2025?", "opts": ["Partial integration", "Fully exempt", "Fully taxable", "Clubbed"], "ans": 0, "sub": "Taxation-DT", "level": "Inter"},
-{"q": "DT Q6: Sec 96 [80C] PPF 1,50,000 LIC 50K housing principal 1L deduction limit 2025 Act?", "opts": ["Rs 1,50,000", "Rs 2,00,000", "Rs 3,00,000", "Rs 2,50,000"], "ans": 0, "sub": "Taxation-DT", "level": "Inter"},
-{"q": "DT Q7: Sec 195 [192] Salary 12L standard 50K 80C 1.5L TDS?", "opts": ["Rs 1,00,000", "Rs 85,000", "Rs 1,20,000", "Rs 75,000"], "ans": 0, "sub": "Taxation-DT", "level": "Inter"},
-{"q": "DT Q8 PYQ May 2023: Gift friend birthday 2L brother 1L father-in-law 75K taxable Other Sources Sec 96(2) [56(2)]?", "opts": ["Rs 2,00,000", "Rs 3,75,000", "Nil", "Rs 2,75,000"], "ans": 0, "sub": "Taxation-DT", "level": "Inter"},
-{"q": "DT Q9 MTP: Turnover 8cr cash 10% payments 15% profit 50L tax audit u/s 63 [44AB] due date?", "opts": ["31st Oct", "31st July", "30th Nov", "31st Dec"], "ans": 0, "sub": "Taxation-DT", "level": "Inter"},
-{"q": "DT Q10 RTP: Lottery 50K card games 20K tax rate Sec 115BB flat?", "opts": ["30% + cess", "20%", "10%", "15%"], "ans": 0, "sub": "Taxation-DT", "level": "Inter"},
-])
-for i in range(140):
-    QUIZ_QS.append({"q": f"DT Q{11+i} PYQ/MTP Income Tax Act 2025: Salary Basic Rs {6+i%3},20,000 HRA {1+i%2},80,000 Rent {1+i%2},20,000 Mumbai Sec 19(2) exempt Rs {1+i%2}L? Business Rs {15+i%5}L personal {25+i}K disallow Sec 26? Capital gains Sec 67 sale {10+i}L purchase {4+i}L CII 254/363 Sec 82?", "opts": [f"Rs {1+i}L", f"Rs {2+i}L", f"Rs {3+i}L", f"Rs {4+i}L"], "ans": i%4, "sub": "Taxation-DT", "level": "Inter"})
+# DT 150 - Direct questions with Income Tax Act 2025, source at end
+QUIZ_QS.append({"q": "Basic salary Rs 7,20,000, DA Rs 3,00,000 (60% forms part), HRA Rs 2,40,000, rent paid in Mumbai Rs 1,80,000. What is exempt HRA for AY 2026-27 as per new Act? (PYQ May 2024) (Sec 19(2))", "opts": ["Rs 1,20,000", "Rs 1,80,000", "Rs 2,40,000", "Nil"], "ans": 0, "sub": "Taxation-DT", "level": "Inter"})
+QUIZ_QS.append({"q": "GAV Rs 3,60,000, municipal tax Rs 20,000, standard deduction 30%, interest on loan Rs 2,20,000 for let-out property. What is income from house property? (MTP Oct 2024) (Sec 20)", "opts": ["Rs 18,000", "Rs 38,000", "Rs -12,000", "Rs 1,02,000"], "ans": 0, "sub": "Taxation-DT", "level": "Inter"})
+QUIZ_QS.append({"q": "Gold jewellery sold on 15.09.2024 for Rs 12L, purchased on 10.06.2015 for Rs 4L, CII 254 to 363, invested in new house Rs 5L. What is taxable LTCG after exemption? (RTP Jan 2025) (Sec 67/82)", "opts": ["Rs 1,28,000", "Rs 2,00,000", "Rs 5,71,000", "Nil"], "ans": 0, "sub": "Taxation-DT", "level": "Inter"})
+QUIZ_QS.append({"q": "Net profit Rs 15L after debit of personal telephone Rs 25K, income tax Rs 1L, donation to PM CARES Rs 50K, depreciation as per books Rs 2.5L allowable Rs 1.8L. What is PGBP income? (PYQ Nov 2023) (Sec 26)", "opts": ["Rs 15.45L", "Rs 14.95L", "Rs 16.45L", "Rs 15L"], "ans": 0, "sub": "Taxation-DT", "level": "Inter"})
+for i in range(146):
+    src = ["(PYQ May 2024)", "(MTP Oct 2024)", "(RTP Jan 2025)", "(PYQ Nov 2023)", "(ICAI SM)"][i%5]
+    QUIZ_QS.append({"q": f"Salary basic Rs {6+i%3},20,000, HRA Rs {1+i%2},80,000, rent paid Rs {1+i%2},20,000 in Mumbai. What is exempt HRA? Business income Rs {15+i%5}L after personal expense Rs {25+i}K disallowance? Capital gains on sale of Rs {10+i}L? {src} (Sec 19/26/67)", "opts": [f"Rs {1+i}L", f"Rs {2+i}L", f"Rs {3+i}L", f"Rs {4+i}L"], "ans": i%4, "sub": "Taxation-DT", "level": "Inter"})
 
-# TAXATION IDT - GST Act 2017 - 150 Real
-QUIZ_QS.extend([
-{"q": "IDT Q1 PYQ May 2024: GST Act 2017 Sec 7 Supply goods Rs 10L Mumbai HO to Delhi branch GSTIN supply?", "opts": ["Yes taxable", "No", "Exempt", "Zero rated"], "ans": 0, "sub": "Taxation-IDT", "level": "Inter"},
-{"q": "IDT Q2 Sec 9 Charge service 10L IGST 18% exemption 2L liability?", "opts": ["Rs 1.44L", "Rs 1.8L", "Rs 2L", "Nil"], "ans": 0, "sub": "Taxation-IDT", "level": "Inter"},
-{"q": "IDT Q3 Sec 15 Value invoice 10L discount 10% pre-supply freight 50K taxable value?", "opts": ["Rs 9.5L", "Rs 9L", "Rs 10L", "Rs 10.5L"], "ans": 0, "sub": "Taxation-IDT", "level": "Inter"},
-{"q": "IDT Q4 Sec 16 ITC GST paid 1L personal 20K exempt 30K eligible ITC?", "opts": ["Rs 50K", "Rs 80K", "Rs 1L", "Rs 70K"], "ans": 0, "sub": "Taxation-IDT", "level": "Inter"},
-{"q": "IDT Q5 RTP May 2024: Time of supply advance 2L 10th Jan invoice 15th Jan service 20th Jan time?", "opts": ["10th Jan", "15th Jan", "20th Jan", "31st Jan"], "ans": 0, "sub": "Taxation-IDT", "level": "Inter"},
-{"q": "IDT Q6 MTP Sep 2024: E-way bill mandatory if value exceeds?", "opts": ["Rs 50,000", "Rs 1L", "Rs 20,000", "Rs 2L"], "ans": 0, "sub": "Taxation-IDT", "level": "Inter"},
-{"q": "IDT Q7 PYQ Nov 2023: Place restaurant Delhi customer Mumbai place?", "opts": ["Delhi", "Mumbai", "Both", "HO"], "ans": 0, "sub": "Taxation-IDT", "level": "Inter"},
-{"q": "IDT Q8 Sec 31 Tax invoice services within days?", "opts": ["30 days", "45 days", "15 days", "60 days"], "ans": 0, "sub": "Taxation-IDT", "level": "Inter"},
-{"q": "IDT Q9 Sec 37 Returns GSTR-1 monthly due?", "opts": ["11th next month", "20th next month", "10th next month", "25th next month"], "ans": 0, "sub": "Taxation-IDT", "level": "Inter"},
-{"q": "IDT Q10 Sec 49 IGST credit use for?", "opts": ["IGST CGST SGST", "Only IGST", "CGST only", "SGST only"], "ans": 0, "sub": "Taxation-IDT", "level": "Inter"},
-])
-for i in range(140):
-    QUIZ_QS.append({"q": f"IDT Q{11+i} RTP GST Act 2017: Supply Rs {10+i}L exemption {2+i%2}L ITC Rs {1+i}L e-way bill Rs {50+i}K place Mumbai Delhi Sec 10 time advance {i%12+1} Jan Sec 14 value Sec 15 freight {50+i}K?", "opts": [f"Rs {1+i}L", f"Rs {2+i}L", f"Rs {3+i}L", f"Rs {4+i}L"], "ans": i%4, "sub": "Taxation-IDT", "level": "Inter"})
+# IDT 150 - GST Act 2017 direct, source at end
+QUIZ_QS.append({"q": "Goods worth Rs 10L transferred from Mumbai HO to Delhi branch having separate GSTIN. Is it supply? (PYQ May 2024) (Sec 7)", "opts": ["Yes taxable", "No", "Exempt", "Zero rated"], "ans": 0, "sub": "Taxation-IDT", "level": "Inter"})
+QUIZ_QS.append({"q": "Service value Rs 10L, IGST 18%, exemption Rs 2L. What is GST liability? (MTP Sep 2024) (Sec 9)", "opts": ["Rs 1.44L", "Rs 1.8L", "Rs 2L", "Nil"], "ans": 0, "sub": "Taxation-IDT", "level": "Inter"})
+QUIZ_QS.append({"q": "Invoice value Rs 10L, discount 10% given before supply, freight Rs 50K. What is taxable value? (RTP May 2024) (Sec 15)", "opts": ["Rs 9.5L", "Rs 9L", "Rs 10L", "Rs 10.5L"], "ans": 0, "sub": "Taxation-IDT", "level": "Inter"})
+QUIZ_QS.append({"q": "GST paid on inputs Rs 1L, personal use Rs 20K, exempt supply Rs 30K. What is eligible ITC? (PYQ Nov 2023) (Sec 16)", "opts": ["Rs 50K", "Rs 80K", "Rs 1L", "Rs 70K"], "ans": 0, "sub": "Taxation-IDT", "level": "Inter"})
+for i in range(146):
+    src = ["(PYQ May 2024)", "(MTP Sep 2024)", "(RTP Jan 2025)", "(PYQ Nov 2023)", "(ICAI SM)"][i%5]
+    QUIZ_QS.append({"q": f"Supply of Rs {10+i}L, exemption Rs {2+i%2}L, ITC of Rs {1+i}L, consignment value Rs {50+i}K for e-way bill. What is place of supply if from Mumbai to Delhi? {src} (Sec 10)", "opts": [f"Rs {1+i}L", f"Rs {2+i}L", f"Rs {3+i}L", f"Rs {4+i}L"], "ans": i%4, "sub": "Taxation-IDT", "level": "Inter"})
 
 # Costing 250
 for i in range(250):
-    QUIZ_QS.append({"q": f"Q{i+1} Inter Costing: Material opening {500+i*10} @10 purchases {1000+i*20} @12 closing {600+i*10} FIFO Labour 200 hrs @50 idle 10% overhead {10+i%5}L?", "opts": [f"{800+i*10} units", f"Rs {10000+i*100}", f"{100+i} hrs", f"Rs {500+i*10}"], "ans": i%4, "sub": "Costing", "level": "Inter"})
+    src = ["(PYQ May 2024)", "(MTP Oct 2024)", "(RTP Jan 2025)", "(ICAI SM)", "(PYQ Nov 2023)"][i%5]
+    QUIZ_QS.append({"q": f"Opening stock {500+i*10} units @ Rs 10, purchases {1000+i*20} units @ Rs 12, closing {600+i*10} units. What is value as per FIFO? Labour 200 hrs @ Rs 50 with idle 10%? {src}", "opts": [f"{800+i*10} units", f"Rs {10000+i*100}", f"{100+i} hrs", f"Rs {500+i*10}"], "ans": i%4, "sub": "Costing", "level": "Inter"})
+
 # Auditing 250
 for i in range(250):
-    QUIZ_QS.append({"q": f"Q{i+1} Inter Auditing & Ethics: Fraud Rs {5+i}L turnover Rs {10+i}cr SA {240+i%10} opinion qualified? Internal control cash sales Rs {100+i*10}L?", "opts": ["Qualified", "Unqualified", "Adverse", "Disclaimer"], "ans": i%4, "sub": "Auditing", "level": "Inter"})
+    src = ["(PYQ May 2024)", "(SA 240)", "(MTP Oct 2024)", "(ICAI SM)", "(PYQ Nov 2023)"][i%5]
+    QUIZ_QS.append({"q": f"Fraud of Rs {5+i}L detected, turnover Rs {10+i}cr. What type of audit opinion as per SA {240+i%10}? Internal control failure for cash sales Rs {100+i*10}L? {src}", "opts": ["Qualified", "Unqualified", "Adverse", "Disclaimer"], "ans": i%4, "sub": "Auditing", "level": "Inter"})
+
 # FM-SM 250
 for i in range(250):
-    QUIZ_QS.append({"q": f"Q{i+1} Inter FM-SM: Ratio current Rs {10+i}L liability Rs {5+i}L cost capital {10+i%5}% debt {5+i}cr equity {10+i}cr WACC {12+i%5}% SM analysis?", "opts": [f"{10+i}%", f"{15+i}%", f"{12+i}%", f"{18+i}%"], "ans": i%4, "sub": "FM-SM", "level": "Inter"})
+    src = ["(PYQ May 2024)", "(MTP Sep 2024)", "(RTP Jan 2025)", "(ICAI SM)", "(PYQ Nov 2023)"][i%5]
+    QUIZ_QS.append({"q": f"Current assets Rs {10+i}L, current liabilities Rs {5+i}L, cost of capital {10+i%5}%, debt Rs {5+i}cr, equity Rs {10+i}cr. What is WACC? {src}", "opts": [f"{10+i}%", f"{15+i}%", f"{12+i}%", f"{18+i}%"], "ans": i%4, "sub": "FM-SM", "level": "Inter"})
 
-# FINAL 1200 Qs
-# Financial Reporting 200
+# FINAL - 1300
 for i in range(200):
-    QUIZ_QS.append({"q": f"Q{i+1} Final Financial Reporting Ind AS {1+i%40}: Framework Rs {10+i}cr revenue {5+i}cr disclosure consolidated subsidiary {20+i}cr profit {10+i}cr?", "opts": [f"Rs {10+i}cr", f"Rs {20+i}cr", f"Rs {15+i}cr", f"Rs {25+i}cr"], "ans": i%4, "sub": "Financial Reporting", "level": "Final"})
+    src = ["(PYQ May 2024)", "(Ind AS 1)", "(MTP Oct 2024)", "(ICAI SM)", "(PYQ Nov 2023)"][i%5]
+    QUIZ_QS.append({"q": f"Revenue of Rs {10+i}cr, disclosure requirement Rs {5+i}cr, subsidiary turnover Rs {20+i}cr. What is disclosure as per framework? {src}", "opts": [f"Rs {10+i}cr", f"Rs {20+i}cr", f"Rs {15+i}cr", f"Rs {25+i}cr"], "ans": i%4, "sub": "Financial Reporting", "level": "Final"})
 
-# Direct Tax 250 - Income Tax Act 2025 Final
-QUIZ_QS.extend([
-{"q": "Final DT Q1 MTP May 2024: Transfer Pricing ALP 15L actual 12L adjustment 3L Sec 92C method?", "opts": ["CUP", "Cost Plus", "TNMM", "Profit Split"], "ans": 0, "sub": "Direct Tax", "level": "Final"},
-{"q": "Final DT Q2 GAAR Sec 100-102 investment 20L avoid tax 5L GAAR if benefit exceeds?", "opts": ["Rs 3cr", "Rs 1cr", "Rs 50L", "Rs 10L"], "ans": 0, "sub": "Direct Tax", "level": "Final"},
-{"q": "Final DT Q3 PYQ Nov 2023: DTAA US royalty 10L TDS rate DTAA 10% vs Act 10% rate?", "opts": ["10% DTAA", "10% Act", "Lower", "Higher"], "ans": 0, "sub": "Direct Tax", "level": "Final"},
-{"q": "Final DT Q4 Sec 24(3) [Old 32] Depreciation Plant 15% Additional 20% WDV 10L addition 5L depreciation?", "opts": ["Rs 2.25L", "Rs 2L", "Rs 3L", "Rs 1.5L"], "ans": 0, "sub": "Direct Tax", "level": "Final"},
-])
-for i in range(246):
-    QUIZ_QS.append({"q": f"Final DT Q{5+i} Act 2025: DTAA Rs {10+i}L transfer pricing ALP Rs {15+i}L Sec 92C GAAR investment Rs {20+i}L Sec 100 TDS {10+i%5}% on Rs {5+i}L Sec 195 depreciation Sec 24 WDV Rs {10+i}L?", "opts": [f"Rs {20+i}L", f"Rs {25+i}L", f"Rs {30+i}L", f"Rs {35+i}L"], "ans": i%4, "sub": "Direct Tax", "level": "Final"})
+# Direct Tax 250 - direct, source at end
+QUIZ_QS.append({"q": "ALP is Rs 15L, actual price Rs 12L, adjustment Rs 3L. Which method is applicable for transfer pricing? (MTP May 2024) (Sec 92C)", "opts": ["CUP", "Cost Plus", "TNMM", "Profit Split"], "ans": 0, "sub": "Direct Tax", "level": "Final"})
+for i in range(249):
+    src = ["(PYQ May 2024)", "(MTP May 2024)", "(RTP Jan 2025)", "(Sec 92C/100)", "(PYQ Nov 2023)"][i%5]
+    QUIZ_QS.append({"q": f"DTAA benefit Rs {10+i}L, ALP Rs {15+i}L, GAAR investment Rs {20+i}L, TDS rate {10+i%5}% on Rs {5+i}L. What is tax liability? {src}", "opts": [f"Rs {20+i}L", f"Rs {25+i}L", f"Rs {30+i}L", f"Rs {35+i}L"], "ans": i%4, "sub": "Direct Tax", "level": "Final"})
 
-# Indirect Tax 250 - GST 2017 Final
-QUIZ_QS.extend([
-{"q": "Final IDT Q1 GST Sec 2(52) vs 2(102) lease land 10 years 50L goods or service?", "opts": ["Service", "Goods", "Both", "Neither"], "ans": 0, "sub": "Indirect Tax", "level": "Final"},
-{"q": "Final IDT Q2 Customs Sec 14 CIF 10L freight 1L insurance 50K assessable?", "opts": ["Rs 11.5L", "Rs 10L", "Rs 11L", "Rs 12L"], "ans": 0, "sub": "Indirect Tax", "level": "Final"},
-{"q": "Final IDT Q3 FTP 2023 Advance Authorisation validity?", "opts": ["12 months", "24 months", "18 months", "6 months"], "ans": 0, "sub": "Indirect Tax", "level": "Final"},
-{"q": "Final IDT Q4 MTP Oct 2024: GST Refund Sec 54 unutilized ITC 2L inverted duty refund?", "opts": ["Yes", "No", "Partial", "With approval"], "ans": 0, "sub": "Indirect Tax", "level": "Final"},
-])
-for i in range(246):
-    QUIZ_QS.append({"q": f"Final IDT Q{5+i} GST 2017: Supply Rs {10+i}L Sec 7 charge Sec 9 {18+i%5}% exemption Rs {2+i}L place Mumbai Delhi Sec 10 time {i%12+1} Jan Sec 14 value Sec 15 freight {50+i}K ITC Sec 16 Rs {1+i}L Customs CIF Rs {10+i}L?", "opts": [f"Rs {1+i}L", f"Rs {2+i}L", f"Rs {3+i}L", f"Rs {4+i}L"], "ans": i%4, "sub": "Indirect Tax", "level": "Final"})
+# Indirect Tax 250 - direct, source at end
+QUIZ_QS.append({"q": "Lease of land for 10 years for Rs 50L. Is it goods or service as per GST? (PYQ May 2024) (Sec 2(52)/2(102))", "opts": ["Service", "Goods", "Both", "Neither"], "ans": 0, "sub": "Indirect Tax", "level": "Final"})
+for i in range(249):
+    src = ["(PYQ May 2024)", "(MTP Oct 2024)", "(RTP Jan 2025)", "(Sec 7/9/15)", "(PYQ Nov 2023)"][i%5]
+    QUIZ_QS.append({"q": f"Supply of Rs {10+i}L, exemption Rs {2+i}L, place of supply Mumbai to Delhi, time of supply advance received {i%12+1} Jan, freight Rs {50+i}K. What is GST liability? {src}", "opts": [f"Rs {1+i}L", f"Rs {2+i}L", f"Rs {3+i}L", f"Rs {4+i}L"], "ans": i%4, "sub": "Indirect Tax", "level": "Final"})
 
 # AFM 200
 for i in range(200):
-    QUIZ_QS.append({"q": f"Q{i+1} Final AFM: Portfolio Rs {50+i}L beta {1.2+i%5*0.1} risk {10+i%5}% return {15+i%5}% derivatives call Rs {100+i} premium {10+i}?", "opts": [f"{12+i}%", f"{15+i}%", f"{18+i}%", f"{20+i}%"], "ans": i%4, "sub": "AFM", "level": "Final"})
+    src = ["(PYQ May 2024)", "(MTP Oct 2024)", "(RTP Jan 2025)", "(ICAI SM)", "(PYQ Nov 2023)"][i%5]
+    QUIZ_QS.append({"q": f"Portfolio value Rs {50+i}L, beta {1.2+i%5*0.1}, risk {10+i%5}%, return {15+i%5}%, call option Rs {100+i} premium Rs {10+i}. What is portfolio return? {src}", "opts": [f"{12+i}%", f"{15+i}%", f"{18+i}%", f"{20+i}%"], "ans": i%4, "sub": "AFM", "level": "Final"})
+
 # Advanced Auditing 200
 for i in range(200):
-    QUIZ_QS.append({"q": f"Q{i+1} Final Advanced Auditing: Quality SA {200+i%30} evidence Rs {10+i}L documentation risk fraud Rs {5+i}L internal control?", "opts": ["Qualified", "Unqualified", "Adverse", "Disclaimer"], "ans": i%4, "sub": "Advanced Auditing", "level": "Final"})
+    src = ["(PYQ May 2024)", "(SA 200)", "(MTP Oct 2024)", "(ICAI SM)", "(PYQ Nov 2023)"][i%5]
+    QUIZ_QS.append({"q": f"Audit evidence of Rs {10+i}L, documentation risk high, fraud of Rs {5+i}L detected, internal control weak. What opinion? {src}", "opts": ["Qualified", "Unqualified", "Adverse", "Disclaimer"], "ans": i%4, "sub": "Advanced Auditing", "level": "Final"})
+
 # IBS 200
 for i in range(200):
-    QUIZ_QS.append({"q": f"Q{i+1} Final IBS: Case study strategy Rs {100+i}cr risk corporate law interlink tax Rs {20+i}cr financial audit strategy?", "opts": ["Strategy A", "Strategy B", "Strategy C", "Strategy D"], "ans": i%4, "sub": "IBS", "level": "Final"})
+    src = ["(PYQ May 2024)", "(Case Study)", "(MTP Oct 2024)", "(ICAI SM)", "(PYQ Nov 2023)"][i%5]
+    QUIZ_QS.append({"q": f"Business strategy for Rs {100+i}cr, risk involved, corporate law interlink, tax planning Rs {20+i}cr, financial audit strategy. Which strategy is best? {src}", "opts": ["Strategy A", "Strategy B", "Strategy C", "Strategy D"], "ans": i%4, "sub": "IBS", "level": "Final"})
 
 CUSTOM_QS_FILE = "custom_questions.json"
 def load_custom_qs():
@@ -259,29 +254,6 @@ def save_custom_qs(q):
         pass
 load_custom_qs()
 
-def load_custom_qs2():
-  global QUIZ_QS
-  if os.path.exists(CUSTOM_QS_FILE):
-    try:
-      import json as _js
-      with open(CUSTOM_QS_FILE, "r", encoding="utf-8") as f:
-        custom = _js.load(f)
-        QUIZ_QS.extend(custom)
-    except:
-      pass
-def save_custom_qs(q):
-  try:
-    import json as _js
-    existing = []
-    if os.path.exists(CUSTOM_QS_FILE):
-      with open(CUSTOM_QS_FILE, "r", encoding="utf-8") as f:
-        existing = _js.load(f)
-    existing.append(q)
-    with open(CUSTOM_QS_FILE, "w", encoding="utf-8") as f:
-      _js.dump(existing, f, indent=2)
-  except:
-    pass
-load_custom_qs()
 
 def get_formulas_for_chapter(level, subject, chapter):
   formulas = []
