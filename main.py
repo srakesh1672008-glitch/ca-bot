@@ -2739,9 +2739,12 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         fl = [q for q in QUIZ_QS if sub_name.lower() in q.get("sub","").lower() and q.get("level","").lower() == lvl.lower()]
         if fl:
             return fl
-        # 4. NO fallback to other subjects - galat subject dikhana band
-        # Foundation ke liye bhi same - koi dusra subject nahi dikhayenge
-        return []
+        # 4. FALLBACK - taki button kabhi dead na lage - same level ke questions dikhao
+        fl = [q for q in QUIZ_QS if q.get("level","").lower() == lvl.lower()]
+        if fl:
+            return fl
+        # 5. Last fallback - koi bhi question
+        return QUIZ_QS[:50]
 
     # === NEW FLOW AS PER USER: Level -> Subject -> Individual MCQ / Case Scenarios for Inter & Final ===
     all_f = get_questions(target_sub, level)
@@ -2836,6 +2839,9 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
       filtered = [q for q in all_filtered if not q.get("case") or len(q.get("case","").strip()) < 30]
     else:
       filtered = [q for q in all_filtered if q.get("case") and len(q.get("case","").strip()) >= 30]
+    if not filtered:
+      # FALLBACK: agar is type me nahi mila to dusra type dikhao, button dead nahi hoga
+      filtered = all_filtered
     if not filtered:
       await query.message.reply_text(f"❌ No {mode} questions for {target_sub} - {level}. Try other type.")
       return
