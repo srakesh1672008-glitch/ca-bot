@@ -170,24 +170,24 @@ def get_formulas_for_chapter(level, subject, chapter):
 # ============ KEYBOARDS ============
 def main_menu_kb():
     buttons = [
-        [InlineKeyboardButton("📝 Quiz Master 🚀✨", callback_data="quiz"), InlineKeyboardButton("📅 Time Table 🎯📅", callback_data="timetable")],
-        [InlineKeyboardButton("📈 Study Growth 🌱📊", callback_data="study_growth"), InlineKeyboardButton("📚 Syllabus Tracker ✅📚", callback_data="syllabus")],
-        [InlineKeyboardButton("🔄 Revision Planner 🧠🔄", callback_data="revision"), InlineKeyboardButton("🎯 Daily Target 🔥🎯", callback_data="daily_target")],
-        [InlineKeyboardButton("🍅 Pomodoro Timer ⏰🍅", callback_data="pomodoro"), InlineKeyboardButton("📖 Formula Sheets 📐📖", callback_data="formula_level")],
-        [InlineKeyboardButton("📝 Mock Test 🚧🚧", callback_data="mock"), InlineKeyboardButton("📄 PYQ Papers 🚧📄", callback_data="pyq")],
-        [InlineKeyboardButton("⭐ Important Ques 🚧⭐", callback_data="imp"), InlineKeyboardButton("🃏 Flashcards 🎴🃏", callback_data="flashcards")],
-        [InlineKeyboardButton("📊 Progress Report 📈📊", callback_data="progress"), InlineKeyboardButton("🏆 Leaderboard 🥇🏆", callback_data="leaderboard")],
-        [InlineKeyboardButton("📂 Notes Vault 📁📂", callback_data="notes"), InlineKeyboardButton("🏛️ ICAI Updates 📢🏛️", callback_data="icai")],
-        [InlineKeyboardButton("📞 Contact Me 💙📞", callback_data="contact")],
+        [InlineKeyboardButton("📝 Quiz Master", callback_data="quiz"), InlineKeyboardButton("📅 Time Table", callback_data="timetable")],
+        [InlineKeyboardButton("📈 Study Growth", callback_data="study_growth"), InlineKeyboardButton("📚 Syllabus Tracker", callback_data="syllabus")],
+        [InlineKeyboardButton("🔄 Revision Planner", callback_data="revision"), InlineKeyboardButton("🎯 Daily Target", callback_data="daily_target")],
+        [InlineKeyboardButton("🍅 Pomodoro Timer", callback_data="pomodoro"), InlineKeyboardButton("📖 Formula Sheets", callback_data="formula_level")],
+        [InlineKeyboardButton("📝 Mock Test", callback_data="mock"), InlineKeyboardButton("📄 PYQ Papers", callback_data="pyq")],
+        [InlineKeyboardButton("⭐ Important Ques", callback_data="imp"), InlineKeyboardButton("🃏 Flashcards", callback_data="flashcards")],
+        [InlineKeyboardButton("📊 Progress Report", callback_data="progress"), InlineKeyboardButton("🏆 Leaderboard", callback_data="leaderboard")],
+        [InlineKeyboardButton("📂 Notes Vault", callback_data="notes"), InlineKeyboardButton("🏛️ ICAI Updates", callback_data="icai")],
+        [InlineKeyboardButton("📞 Contact Me", callback_data="contact")],
     ]
     return InlineKeyboardMarkup(buttons)
 
 def level_kb(prefix):
     return InlineKeyboardMarkup([
-        [InlineKeyboardButton("📗 Foundation 🌱📗", callback_data=f"{prefix}_Foundation")],
-        [InlineKeyboardButton("📘 Inter 🚀📘", callback_data=f"{prefix}_Inter")],
-        [InlineKeyboardButton("📕 Final 🎓📕", callback_data=f"{prefix}_Final")],
-        [InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data="main")]
+        [InlineKeyboardButton("📗 Foundation", callback_data=f"{prefix}_Foundation")],
+        [InlineKeyboardButton("📘 Inter", callback_data=f"{prefix}_Inter")],
+        [InlineKeyboardButton("📕 Final", callback_data=f"{prefix}_Final")],
+        [InlineKeyboardButton("⬅️ Back", callback_data="main")]
     ])
 
 # ============ HANDLERS ============
@@ -247,15 +247,64 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         _, _, level, idx = d.split("_")
         idx = int(idx)
         subject_name = list(SYLLABUS_2026[level].keys())[idx]
-        # Filter Qs for this level
-        filtered = [q for q in QUIZ_QS if q["level"]==level] or QUIZ_QS
+        # Map subject name to short sub code used in QUIZ_QS
+        if "Advanced Accounting" in subject_name:
+            target_sub = "Adv Acc"
+        elif "Corporate" in subject_name or "Other Laws" in subject_name:
+            target_sub = "Law"
+        elif "Taxation" in subject_name:
+            target_sub = "Tax"
+        elif "Costing" in subject_name:
+            target_sub = "Costing"
+        elif "Auditing" in subject_name:
+            target_sub = "Audit"
+        elif "FM-SM" in subject_name or "Financial Management" in subject_name:
+            target_sub = "FM-SM"
+        elif "Accounting" in subject_name:
+            target_sub = "Accounting"
+        elif "Business Law" in subject_name:
+            target_sub = "Law"
+        elif "Quantitative" in subject_name:
+            target_sub = "QT"
+        elif "Business Economics" in subject_name or "Economics" in subject_name:
+            target_sub = "Economics"
+        elif "Financial Reporting" in subject_name:
+            target_sub = "FR"
+        elif "Advanced Financial" in subject_name:
+            target_sub = "AFM"
+        elif "Advanced Auditing" in subject_name:
+            target_sub = "Audit"
+        elif "Direct Tax" in subject_name:
+            target_sub = "DT"
+        elif "Indirect Tax" in subject_name:
+            target_sub = "IDT"
+        elif "IBS" in subject_name:
+            target_sub = "FR"
+        else:
+            target_sub = subject_name.strip()
+        # Filter Qs by level and sub - FIXED SUBJECT FILTER
+        filtered = [q for q in QUIZ_QS if q.get("level","").lower() == level.lower() and q.get("sub","").lower() == target_sub.lower()]
+        if not filtered:
+            filtered = [q for q in QUIZ_QS if q.get("level","").lower() == level.lower() and target_sub.lower() in q.get("sub","").lower()]
+        if not filtered:
+            filtered = [q for q in QUIZ_QS if q.get("level","").lower() == level.lower()]
+        if not filtered:
+            filtered = QUIZ_QS
         q = random.choice(filtered)
         context.user_data["current_q"] = q
         context.user_data["current_level"] = level
-        opts_kb = [[InlineKeyboardButton(f"🔹 {opt} 📝", callback_data=f"quiz_ans_{i}")] for i,opt in enumerate(q["opts"])]
-        opts_kb.append([InlineKeyboardButton("⬅️ Back 🔙⬅️", callback_data=f"quiz_level_{level}"), InlineKeyboardButton("📊 View Report 📈📊", callback_data="progress")])
-        txt = f"📝 **Q1 [{q['sub']}] ❓** 📝✨\n\n📚 **{q['sub']}** 📚\n\n❓ **{q['q']}** 🤔💭\n\n🎯 **What next?** 🚀✨👇"
-        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(opts_kb), parse_mode='Markdown')
+        # Clean question - remove references like "Audit Concept 35:"
+        import re
+        clean_q = q["q"]
+        clean_q = re.sub(r'^[A-Za-z\s\-]+ Concept \d+\s*:\s*', '', clean_q, flags=re.I)
+        clean_q = re.sub(r'^\s*Q\d+\s*[:\.\-]?\s*', '', clean_q)
+        clean_q = clean_q.strip()
+        # Single emoji only - no double
+        opts_kb = [[InlineKeyboardButton(f"{chr(65+i)}. {opt}", callback_data=f"quiz_ans_{i}")] for i,opt in enumerate(q["opts"])]
+        opts_kb.append([InlineKeyboardButton("⬅️ Back", callback_data=f"quiz_level_{level}"), InlineKeyboardButton("📊 View Report", callback_data="progress")])
+        q_num = user.get("attempted", 0) + 1
+        txt = f"Q{q_num}. {clean_q}\n\n" + "\n".join([f"({chr(65+i)}) {o}" for i, o in enumerate(q["opts"])])
+        await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(opts_kb))
         return
 
     if d.startswith("quiz_ans_"):
