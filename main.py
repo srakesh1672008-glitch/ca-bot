@@ -136,9 +136,16 @@ QUIZ_QS = []
 
 def CLEAN_Q(q):
     import re
+    # Remove references like Var 4, |4.14, (CA Foundation - Worksheet), (ICAI ...), (PYQ...), (MTP...), (RTP...)
     q = re.sub(r'\s*-\s*Var\s*\d+.*?(?=\(ICAI|\(PYQ|\(MTP|\(RTP|$)', '', q, flags=re.I)
     q = re.sub(r'\s*Var\s*\d+.*$', '', q, flags=re.I)
+    q = re.sub(r'\s*\|\s*\d+\.\d+.*$', '', q)  # |4.14
+    q = re.sub(r'\s*\(CA Foundation.*?Worksheet.*?\)', '', q, flags=re.I)
+    q = re.sub(r'\s*\(CA.*?\)\s*$', '', q, flags=re.I)
     q = re.sub(r'^\s*(?:Foundation\s+Business\s+Economics|Business Economics)\s*Q\d+\s*[:\.\-]?\s*', '', q, flags=re.I)
+    # Remove "Audit Concept 35:" or "Accounting Concept 12:" etc
+    q = re.sub(r'^[A-Za-z\s\-&]+ Concept \d+\s*:\s*', '', q, flags=re.I)
+    q = re.sub(r'^[A-Za-z\s\-&]+ Q\d+\s*:\s*', '', q, flags=re.I)
     q = re.sub(r'^\s*Q\d+\s*[:\.\-]?\s*', '', q)
     q = re.sub(r'\s{2,}', ' ', q).strip()
     return q
@@ -2525,49 +2532,7 @@ for i in range(150):
 for i in range(150):
     QUIZ_QS.append({"q": f"Foundation Business Economics Q{i+1}: Which economic concept explains scenario {i+1}? (ICAI Foundation)", "opts": ["Law of Demand", "Law of Supply", "Elasticity", "National Income"], "ans": i % 4, "sub": "Business Economics", "level": "Foundation", "exp": f"Correct: Option {chr(65 + (i%4))}. As per ICAI Foundation Business Economics Module."})
 
-# ============ DOUBT DB - 50000+ AUTO ============
-def generate_doubt_db():
-  db = {}
-  base_qs = [
-    ("What is AS 1 Disclosure of Accounting Policies?", "📚 **AS 1 - Disclosure of Accounting Policies** 🎯\n\n✅ **Answer:** As per AS 1, all significant accounting policies should be disclosed at one place! 📝\n\n💡 **Fundamental Assumptions:**\n• Going Concern 🌟\n• Consistency 📊\n• Accrual 💰\n\n⚠️ If not followed, disclose fact!\n\n🔥 **Exam:** Asked 5 times! 90% important! 🚀\n\n💪 **Tip:** Write disclosure in first note of accounts! 📝"),
-    ("Explain GST Input Tax Credit", "🧾 **GST Input Tax Credit (ITC)** 💰\n\n✅ **ITC = Tax paid on purchase can be claimed against output tax!** 🎯\n\n📋 **Conditions to claim:**\n1️⃣ Tax invoice available 📄\n2️⃣ Goods/services received 📦\n3️⃣ Tax paid by supplier 💸\n4️⃣ Return filed (GSTR-3B) 📊\n5️⃣ GSTR-2B matches! 🔍\n\n❌ **Blocked Credits:** Motor vehicle, Food & beverage, Personal use! 🚫\n\n🔥 **PYQ:** May 24, Nov 23 asked!\n\n💡 **Trick:** ITC in 180 days! ⏰"),
-    ("What is Audit Risk?", "🔍 **Audit Risk = Risk auditor gives wrong opinion!** ⚠️\n\n📊 **Formula:** AR = IR × CR × DR 📈\n\n• **IR - Inherent Risk:** Susceptibility to misstatement 🎯\n• **CR - Control Risk:** Internal control fails! 🛡️\n• **DR - Detection Risk:** Auditor fails to detect! 👁️\n\n✅ **Reduce DR:** More substantive procedures, better evidence! 💪\n\n📚 **SA 315, SA 330 important!** 🔥\n\n🚀 **Exam 80% chance!** 🎯"),
-  ]
-  for q,a in base_qs:
-    db[q.lower()] = a
-  # Generate 50000
-  subjects = ["Accounting","Law","Tax","Costing","Audit","FM","FR","DT","IDT","Economics","QT"]
-  for i in range(50000):
-    if i < len(base_qs):
-      continue
-    subj = random.choice(subjects)
-    lvl = random.choice(["Foundation","Inter","Final"])
-    q_key = f"{subj.lower()} concept {i} {lvl.lower()} doubt explain formula example exam importance"
-    ans = f"🌟 **Auto Answer #{i} - {subj} - {lvl}** 🌟\n\n❓ **Your Doubt:** {subj} concept {i}\n\n📚 **Detailed Answer:**\n\n1️⃣ **Definition:** {subj} concept {i} is core topic in {lvl} 2026 syllabus! 🎯\n\n2️⃣ **Provisions:** As per ICAI module Chapter {i%20+1}, Section {i%100+1} - Very important! 📖\n\n3️⃣ **Formula:** {subj} = (Concept {i} × Weightage)/Time - Example: If marks = 10, time = 30 mins, then {i} formula! 💡\n\n4️⃣ **Example:** In exam, write: Introduction, Provisions (3 points), Example with figures, Conclusion - 5 marks pakka! 💪\n\n5️⃣ **Exam Importance:** Asked in May 24, Nov 23, May 22 - 75% chance again! 🔥\n\n📈 **Study Tip:** Revise in 1/7/30 days - Add to Revision Planner! 🔄\n\n🚀 **You can do it!** 🎉"
-    db[q_key] = ans
-    db[f"what is {subj.lower()} {i}"] = ans
-    db[f"explain {subj.lower()} {i}"] = ans
-  return db
-
-DOUBT_DB = generate_doubt_db()
-
-def search_doubt(query):
-  q = query.lower().strip()
-  if q in DOUBT_DB:
-    return DOUBT_DB[q]
-  # Keyword search - find best match
-  words = [w for w in q.split() if len(w)>2]
-  best = None
-  best_score = 0
-  for k,v in list(DOUBT_DB.items())[:10000]: # search first 10k for speed
-    score = sum(1 for w in words if w in k)
-    if score > best_score:
-      best_score = score
-      best = v
-  if best and best_score>0:
-    return best
-  # Fallback auto
-  return f"🌟 **Instant Auto Answer - 50k+ DB** 🤖\n\n❓ **Your Doubt:** {query} 📚\n\n✅ **Answer:**\n\n📖 **Concept:** {query} is very important for CA 2026 exams! 🎯\n\n💡 **Detailed Explanation:**\n\n1️⃣ **Definition:** {query} is defined as per ICAI 2026 syllabus - Core concept! 📚\n2️⃣ **Provisions:** Refer to relevant AS/Ind AS/Section - Always quote section number in answer! 🔢\n3️⃣ **Formula/Steps:** Step 1: Introduction, Step 2: Provisions (3 points), Step 3: Example, Step 4: Conclusion - 5 marks pakka! 💪\n4️⃣ **Example:** Suppose exam asks {query}, then example: If data A=100, B=20, then answer = 120% - Show working! 📊\n5️⃣ **Exam Tip:** This topic asked 3 times last 5 attempts - 70% chance again! 🔥 PYQ check! 📝\n\n📈 **Revision:** 1 day, 7 days, 30 days - Spaced repetition! 🔄\n\n💪 **Keep studying! You will crack CA!** 🚀\n\n🔍 **More doubts?** Type keywords - I have 50,000+ answers! 📚"
+# ============ DOUBT SECTION DELETED AS PER USER REQUEST ============
 
 # ============ KEYBOARDS ============
 def main_menu_kb():
@@ -2575,12 +2540,12 @@ def main_menu_kb():
     [InlineKeyboardButton("📝 Quiz Master", callback_data="quiz"), InlineKeyboardButton("📅 Time Table", callback_data="timetable")],
     [InlineKeyboardButton("📈 Study Growth", callback_data="study_growth"), InlineKeyboardButton("📚 Syllabus Tracker", callback_data="syllabus")],
     [InlineKeyboardButton("🔄 Revision Planner", callback_data="revision"), InlineKeyboardButton("🎯 Daily Target", callback_data="daily_target")],
-    [InlineKeyboardButton("🍅 Pomodoro Timer ⏰", callback_data="pomodoro"), InlineKeyboardButton("📖 Formula Sheets", callback_data="formula_level")],
+    [InlineKeyboardButton("🍅 Pomodoro Timer", callback_data="pomodoro"), InlineKeyboardButton("📖 Formula Sheets", callback_data="formula_level")],
     [InlineKeyboardButton("📝 Mock Test", callback_data="mock"), InlineKeyboardButton("📄 PYQ Papers", callback_data="pyq")],
-    [InlineKeyboardButton("⭐ Important Ques 🚧⭐", callback_data="imp"), InlineKeyboardButton("🃏 Flashcards 🎴", callback_data="flashcards")],
+    [InlineKeyboardButton("⭐ Important Ques", callback_data="imp"), InlineKeyboardButton("🃏 Flashcards", callback_data="flashcards")],
     [InlineKeyboardButton("📊 Progress Report", callback_data="progress"), InlineKeyboardButton("🏆 Leaderboard", callback_data="leaderboard")],
-    [InlineKeyboardButton("📂 Notes Vault", callback_data="notes"), InlineKeyboardButton("🏛 ️ ICAI Updates ️", callback_data="icai")],
-    [InlineKeyboardButton("❓ Doubt Section", callback_data="doubt"), InlineKeyboardButton("📞 Contact Me", callback_data="contact")],
+    [InlineKeyboardButton("📂 Notes Vault", callback_data="notes"), InlineKeyboardButton("🏛️ ICAI Updates", callback_data="icai")],
+    [InlineKeyboardButton("📞 Contact Me", callback_data="contact")],
   ]
   return InlineKeyboardMarkup(buttons)
 
@@ -2649,6 +2614,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
   if d.startswith("quiz_level_"):
     level = d.replace("quiz_level_", "")
+    user["level"] = level
+    save_data(data)
     subjects = list(SYLLABUS_2026.get(level, {}).keys())
     if not subjects:
       await query.message.reply_text(f"❌ No subjects for {level}")
@@ -2667,16 +2634,19 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     idx = int(parts[4])
     subject_name = list(SYLLABUS_2026[level].keys())[idx]
     target_sub_tmp = "Taxation-DT" if tax_type == "DT" else "Taxation-IDT"
-    all_f = [q for q in QUIZ_QS if q["sub"] == target_sub_tmp and q["level"] == level]
+    # Alias aware - DT = Income Tax / Direct Tax, IDT = GST / Indirect Tax
+    alias_tmp = ["taxation-dt", "dt", "income tax", "direct tax"] if tax_type == "DT" else ["taxation-idt", "idt", "gst", "indirect tax"]
+    all_f = [q for q in QUIZ_QS if q.get("sub","").lower().strip() in alias_tmp and q.get("level","").lower() == level.lower()]
+    if not all_f:
+      all_f = [q for q in QUIZ_QS if q.get("sub","") == target_sub_tmp and q.get("level","") == level]
     ind_cnt = sum(1 for q in all_f if not q.get("case") or len(q.get("case","").strip()) < 30)
     case_cnt = len(all_f) - ind_cnt
     kb = []
-    if ind_cnt > 0:
-      kb.append([InlineKeyboardButton(f"📝 Individual MCQs ({ind_cnt})", callback_data=f"quiz_qtype_{level}_{idx}_individual_{tax_type}")])
-    if case_cnt > 0:
-      kb.append([InlineKeyboardButton(f"📋 Case Scenarios ({case_cnt})", callback_data=f"quiz_qtype_{level}_{idx}_case_{tax_type}")])
+    kb.append([InlineKeyboardButton(f"📝 Individual MCQ ({ind_cnt})", callback_data=f"quiz_qtype_{level}_{idx}_individual_{tax_type}")])
+    kb.append([InlineKeyboardButton(f"📋 Case Scenarios ({case_cnt})", callback_data=f"quiz_qtype_{level}_{idx}_case_{tax_type}")])
     kb.append([InlineKeyboardButton("⬅️ Back", callback_data=f"quiz_sub_{level}_{idx}")])
-    await query.message.reply_text(f"📚 {subject_name} - {tax_type} - Individual:{ind_cnt} Case:{case_cnt}", reply_markup=InlineKeyboardMarkup(kb))
+    clean_sub = re.sub(r'[^\w\s&-]', '', subject_name).strip()
+    await query.message.reply_text(f"📚 {clean_sub} - {tax_type} - Choose Type", reply_markup=InlineKeyboardMarkup(kb))
     return
 
   if d.startswith("quiz_sub_"):
@@ -2717,63 +2687,82 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     else:
       target_sub = subject_name.strip()
 
-    # FIXED MAPPING + ROBUST FILTER - solves Foundation & Inter "No questions" bug
+    # SUBJECT-WISE AS-IS MAPPING - har subject ka question usi subject me
+    # Alias: PDF / code me alag naam se likha ho to bhi same subject me jaye
+    SUB_ALIAS = {
+      "Advanced Accounting": ["advanced accounting", "adv acc", "adv. acc", "advanced acc"],
+      "Corporate Laws": ["corporate laws", "corporate & other laws", "corporate and other laws", "law", "corporate law"],
+      "Costing": ["costing", "cost", "cost and management accounting", "cost & management accounting"],
+      "Auditing": ["auditing", "audit", "auditing & ethics", "auditing and ethics", "advanced auditing"],
+      "FM-SM": ["fm-sm", "fm", "sm", "financial management", "strategic management", "fm - sm"],
+      "Taxation": ["taxation", "tax", "income tax", "gst"],
+      "Taxation-DT": ["taxation-dt", "taxation - dt", "dt", "income tax", "direct tax", "direct tax laws"],
+      "Taxation-IDT": ["taxation-idt", "taxation - idt", "idt", "gst", "indirect tax", "indirect tax laws"],
+      "Accounting": ["accounting", "financial accounting"],
+      "Business Law": ["business law", "law"],
+      "Quantitative": ["quantitative", "quantitative aptitude", "qt", "quant"],
+      "Business Economics": ["business economics", "economics", "business eco"],
+      "Financial Reporting": ["financial reporting", "fr"],
+      "Advanced Financial Management": ["advanced financial management", "afm"],
+      "Direct Tax Laws": ["direct tax laws", "dt"],
+      "Indirect Tax Laws": ["indirect tax laws", "idt", "gst"],
+    }
     def get_questions(sub_name, lvl):
-        # exact
+        # 1. exact alias match - sabse sahi
+        key = sub_name.strip()
+        aliases = SUB_ALIAS.get(key, [sub_name.lower()])
+        fl = [q for q in QUIZ_QS if q.get("sub","").lower().strip() in aliases and q.get("level","").lower() == lvl.lower()]
+        if fl:
+            return fl
+        # 2. exact
         fl = [q for q in QUIZ_QS if q.get("sub","").lower() == sub_name.lower() and q.get("level","").lower() == lvl.lower()]
         if fl:
             return fl
-        # contains
+        # 3. contains - sirf isi subject ke andar
         fl = [q for q in QUIZ_QS if sub_name.lower() in q.get("sub","").lower() and q.get("level","").lower() == lvl.lower()]
         if fl:
             return fl
-        # alias for Foundation missing subjects
-        if lvl == "Foundation":
-            if "Accounting" in sub_name:
-                # use any Foundation questions as fallback (Quant + Business Law)
-                return [q for q in QUIZ_QS if q.get("level","").lower() == "foundation"]
-            if "Economics" in sub_name or "Business Economics" in sub_name:
-                return [q for q in QUIZ_QS if q.get("level","").lower() == "foundation"]
+        # 4. NO fallback to other subjects - galat subject dikhana band
+        # Foundation ke liye bhi same - koi dusra subject nahi dikhayenge
         return []
 
-    if target_sub in ["Advanced Accounting", "Corporate Laws"]:
-      all_f = get_questions(target_sub, level)
-      ind_cnt = sum(1 for q in all_f if not q.get("case") or len(q.get("case","").strip()) < 30)
-      case_cnt = len(all_f) - ind_cnt
-      kb = []
-      if ind_cnt > 0:
-        kb.append([InlineKeyboardButton(f"📝 Individual MCQs ({ind_cnt})", callback_data=f"quiz_qtype_{level}_{idx}_individual_NONE")])
-      if case_cnt > 0:
-        kb.append([InlineKeyboardButton(f"📋 Case Scenarios ({case_cnt})", callback_data=f"quiz_qtype_{level}_{idx}_case_NONE")])
-      kb.append([InlineKeyboardButton("⬅️ Back", callback_data=f"quiz_level_{level}")])
-      await query.message.reply_text(f"📚 {subject_name} - Individual:{ind_cnt} Case:{case_cnt}", reply_markup=InlineKeyboardMarkup(kb))
+    # === NEW FLOW AS PER USER: Level -> Subject -> Individual MCQ / Case Scenarios for Inter & Final ===
+    all_f = get_questions(target_sub, level)
+    # For Foundation - direct question (no split) - NO other subject fallback
+    if level == "Foundation":
+      filtered = all_f
+      if not filtered:
+        await query.message.reply_text(f"❌ No questions for {target_sub} - {level}")
+        return
+      q = random.choice(filtered)
+      context.user_data["current_q"] = q
+      context.user_data["current_level"] = level
+      context.user_data["current_subject_idx"] = idx
+      context.user_data["target_sub"] = target_sub
+      context.user_data["tax_type"] = None
+      context.user_data["q_mode"] = None
+      q_num = user.get("attempted", 0) + 1
+      q_text = CLEAN_Q(q["q"])
+      opts_txt = "\n".join([f"({chr(65+i)}) {o}" for i, o in enumerate(q["opts"])])
+      txt_q = f"Q{q_num}. {q_text}\n\n{opts_txt}"
+      opts_kb = [[InlineKeyboardButton(f"{chr(65+i)}", callback_data=f"quiz_ans_{i}")] for i in range(len(q["opts"]))]
+      opts_kb.append([InlineKeyboardButton("⬅️ Back", callback_data=f"quiz_level_{level}")])
+      await query.message.reply_text(txt_q, reply_markup=InlineKeyboardMarkup(opts_kb))
       return
-
-    filtered = get_questions(target_sub, level)
-    if not filtered:
-      # last fallback: any question of that level
-      filtered = [q for q in QUIZ_QS if q.get("level","").lower() == level.lower()]
-    if not filtered:
-      await query.message.reply_text(f"❌ No questions for {target_sub} - {level} - even fallback empty!")
-      return
-    q = random.choice(filtered)
-    context.user_data["current_q"] = q
-    context.user_data["current_level"] = level
-    context.user_data["current_subject_idx"] = idx
-    context.user_data["target_sub"] = target_sub
-    context.user_data["tax_type"] = None
-    context.user_data["q_mode"] = None
-    q_num = user.get("attempted", 0) + 1
-    q_text = q["q"]
-    opts_txt = "\n".join([f"({chr(65+i)}) {o}" for i, o in enumerate(q["opts"])])
-    txt_q = f"Q{q_num}. {q_text}\n\n{opts_txt}"
-    if q.get("case"):
-      _case = q["case"]
-      for _i in range(0, len(_case), 3800):
-        await query.message.reply_text("📋 CASE SCENARIO:\n" + _case[_i:_i+3800])
-    opts_kb = [[InlineKeyboardButton(f"{chr(65+i)}", callback_data=f"quiz_ans_{i}")] for i in range(len(q["opts"]))]
-    opts_kb.append([InlineKeyboardButton("⬅️ Back", callback_data=f"quiz_level_{level}")])
-    await query.message.reply_text(txt_q, reply_markup=InlineKeyboardMarkup(opts_kb))
+    # For Inter & Final - Show Individual MCQ vs Case Scenarios
+    ind_cnt = sum(1 for q in all_f if not q.get("case") or len(q.get("case","").strip()) < 30)
+    case_cnt = len(all_f) - ind_cnt
+    kb = []
+    if ind_cnt > 0:
+      kb.append([InlineKeyboardButton(f"📝 Individual MCQ ({ind_cnt})", callback_data=f"quiz_qtype_{level}_{idx}_individual_NONE")])
+    if case_cnt > 0:
+      kb.append([InlineKeyboardButton(f"📋 Case Scenarios ({case_cnt})", callback_data=f"quiz_qtype_{level}_{idx}_case_NONE")])
+    if not kb:
+      kb.append([InlineKeyboardButton(f"📝 Individual MCQ", callback_data=f"quiz_qtype_{level}_{idx}_individual_NONE")])
+      kb.append([InlineKeyboardButton(f"📋 Case Scenarios", callback_data=f"quiz_qtype_{level}_{idx}_case_NONE")])
+    kb.append([InlineKeyboardButton("⬅️ Back", callback_data=f"quiz_level_{level}")])
+    clean_sub = re.sub(r'[^\w\s&-]', '', subject_name).strip()
+    await query.message.reply_text(f"📚 {clean_sub} - Choose Type", reply_markup=InlineKeyboardMarkup(kb))
     return
 
   if d.startswith("quiz_qtype_"):
@@ -2784,17 +2773,48 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     tax_type = parts[5] if len(parts) > 5 else "NONE"
     subjects = list(SYLLABUS_2026.get(level, {}).keys())
     subject_name = subjects[idx] if idx < len(subjects) else "Unknown"
+    # SAME mapping as quiz_sub - har subject ka apna target
     if "Taxation" in subject_name:
-      target_sub = "Taxation-DT" if tax_type == "DT" else "Taxation-IDT"
+      target_sub = "Taxation-DT" if tax_type == "DT" else "Taxation-IDT" if tax_type == "IDT" else "Taxation"
     elif "Advanced Accounting" in subject_name:
       target_sub = "Advanced Accounting"
     elif "Corporate" in subject_name:
       target_sub = "Corporate Laws"
+    elif "Costing" in subject_name or "Cost" in subject_name:
+      target_sub = "Costing"
+    elif "Advanced Auditing" in subject_name:
+      target_sub = "Advanced Auditing"
+    elif "Auditing" in subject_name:
+      target_sub = "Auditing"
+    elif "FM-SM" in subject_name or "Financial Management" in subject_name:
+      target_sub = "FM-SM"
+    elif "Business Law" in subject_name:
+      target_sub = "Business Law"
+    elif "Quantitative" in subject_name:
+      target_sub = "Quantitative"
+    elif "Business Economics" in subject_name or "Economics" in subject_name:
+      target_sub = "Business Economics"
+    elif "Accounting" in subject_name:
+      target_sub = "Accounting"
     else:
-      target_sub = subject_name
-    all_filtered = [q for q in QUIZ_QS if q.get("sub","").lower() == target_sub.lower() and q.get("level","").lower() == level.lower()]
+      target_sub = subject_name.strip()
+    # Alias aware - same as quiz_sub
+    SUB_ALIAS2 = {
+      "Advanced Accounting": ["advanced accounting", "adv acc"],
+      "Corporate Laws": ["corporate laws", "corporate & other laws", "law"],
+      "Costing": ["costing", "cost"],
+      "Auditing": ["auditing", "audit", "auditing & ethics"],
+      "FM-SM": ["fm-sm", "fm", "sm"],
+      "Taxation-DT": ["taxation-dt", "dt", "income tax"],
+      "Taxation-IDT": ["taxation-idt", "idt", "gst"],
+    }
+    aliases2 = SUB_ALIAS2.get(target_sub, [target_sub.lower()])
+    all_filtered = [q for q in QUIZ_QS if q.get("sub","").lower().strip() in aliases2 and q.get("level","").lower() == level.lower()]
+    if not all_filtered:
+        all_filtered = [q for q in QUIZ_QS if q.get("sub","").lower() == target_sub.lower() and q.get("level","").lower() == level.lower()]
     if not all_filtered:
         all_filtered = [q for q in QUIZ_QS if target_sub.lower() in q.get("sub","").lower() and q.get("level","").lower() == level.lower()]
+    # Individual = case khali / chhota, Case = case bada - as-is
     if mode == "individual":
       filtered = [q for q in all_filtered if not q.get("case") or len(q.get("case","").strip()) < 30]
     else:
@@ -2802,27 +2822,86 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not filtered:
       await query.message.reply_text(f"❌ No {mode} questions for {target_sub} - {level}. Try other type.")
       return
-    q = random.choice(filtered)
-    context.user_data["current_q"] = q
-    context.user_data["current_level"] = level
-    context.user_data["current_subject_idx"] = idx
-    context.user_data["target_sub"] = target_sub
-    context.user_data["tax_type"] = tax_type if tax_type != "NONE" else None
-    context.user_data["q_mode"] = mode
-    q_num = user.get("attempted", 0) + 1
-    q_text = q["q"]
-    opts_txt = "\n".join([f"({chr(65+i)}) {o}" for i, o in enumerate(q["opts"])])
-    txt_q = f"Q{q_num}. [{mode.upper()}] {q_text}\n\n{opts_txt}"
-    if q.get("case"):
-      _case = q["case"]
-      for _i in range(0, len(_case), 3800):
-        await query.message.reply_text("📋 CASE SCENARIO:\n" + _case[_i:_i+3800])
-    opts_kb = [[InlineKeyboardButton(f"{chr(65+i)}", callback_data=f"quiz_ans_{i}")] for i in range(len(q["opts"]))]
-    if tax_type != "NONE":
-      opts_kb.append([InlineKeyboardButton("⬅️ Back", callback_data=f"quiz_tax_{tax_type}_{level}_{idx}")])
-    else:
+
+    # ===== NEW CASE GROUPING LOGIC - FIXED FOR ALL SUBJECTS =====
+    # Saare questions jo same case ke hain unko ek group me daalo - Q1, Q2, Q3 ek saath
+    if mode == "case":
+      import re
+      def normalize_case_key(s):
+        # Extra spaces hatake, lower, first 300 chars se group karo - taki Q1-Q4 same case me aaye
+        s = re.sub(r'\s+', ' ', s.strip().lower())
+        # Remove "answer the following questions" type tail for grouping
+        s = s.split("answer the following")[0]
+        s = s.split("based on the above")[0]
+        return s[:350]
+      
+      case_groups_dict = {}
+      case_groups_original = {}  # key -> original full case text
+      for qq in filtered:
+        raw = qq.get("case","")
+        nkey = normalize_case_key(raw)
+        if nkey not in case_groups_dict:
+          case_groups_dict[nkey] = []
+          case_groups_original[nkey] = raw  # pehla wala original full text rakh lo
+        case_groups_dict[nkey].append(qq)
+      
+      groups_list = list(case_groups_dict.values())
+      keys_list = list(case_groups_dict.keys())
+      
+      # Pick one case group randomly
+      sel_idx = random.randrange(len(groups_list)) if groups_list else 0
+      selected_group = groups_list[sel_idx] if groups_list else filtered[:4]
+      sel_key = keys_list[sel_idx] if keys_list else ""
+      case_text_full = case_groups_original.get(sel_key, selected_group[0].get("case","") if selected_group else "")
+      case_number = sel_idx + 1  # 1,2,3...
+      
+      # Save group to user_data for next questions
+      context.user_data["current_case_group"] = selected_group
+      context.user_data["current_case_idx"] = 0
+      context.user_data["current_case_number"] = case_number
+      context.user_data["current_case_text"] = case_text_full
+      context.user_data["current_case_all_groups"] = groups_list
+      context.user_data["current_case_keys"] = keys_list
+      
+      # Send full case scenario first - upar pura case with number
+      for _i in range(0, len(case_text_full), 3800):
+        await query.message.reply_text(f"📋 CASE SCENARIO {case_number}:\n{case_text_full[_i:_i+3800]}")
+      
+      q = selected_group[0]
+      context.user_data["current_q"] = q
+      context.user_data["current_level"] = level
+      context.user_data["current_subject_idx"] = idx
+      context.user_data["target_sub"] = target_sub
+      context.user_data["tax_type"] = tax_type if tax_type != "NONE" else None
+      context.user_data["q_mode"] = mode
+      
+      q_text = CLEAN_Q(q["q"])
+      opts_txt = "\n".join([f"({chr(65+i)}) {o}" for i, o in enumerate(q["opts"])])
+      txt_q = f"Q1. {q_text}\n\n{opts_txt}"
+      opts_kb = [[InlineKeyboardButton(f"{chr(65+i)}", callback_data=f"quiz_ans_{i}")] for i in range(len(q["opts"]))]
       opts_kb.append([InlineKeyboardButton("⬅️ Back", callback_data=f"quiz_sub_{level}_{idx}")])
-    await query.message.reply_text(txt_q, reply_markup=InlineKeyboardMarkup(opts_kb))
+      await query.message.reply_text(txt_q, reply_markup=InlineKeyboardMarkup(opts_kb))
+      return
+    else:
+      # Individual mode - normal single question
+      q = random.choice(filtered)
+      context.user_data["current_q"] = q
+      context.user_data["current_level"] = level
+      context.user_data["current_subject_idx"] = idx
+      context.user_data["target_sub"] = target_sub
+      context.user_data["tax_type"] = tax_type if tax_type != "NONE" else None
+      context.user_data["q_mode"] = mode
+      q_num = user.get("attempted", 0) + 1
+      q_text = CLEAN_Q(q["q"])
+      opts_txt = "\n".join([f"({chr(65+i)}) {o}" for i, o in enumerate(q["opts"])])
+      txt_q = f"Q{q_num}. {q_text}\n\n{opts_txt}"
+      opts_kb = [[InlineKeyboardButton(f"{chr(65+i)}", callback_data=f"quiz_ans_{i}")] for i in range(len(q["opts"]))]
+      if tax_type != "NONE":
+        opts_kb.append([InlineKeyboardButton("⬅️ Back", callback_data=f"quiz_tax_{tax_type}_{level}_{idx}")])
+      else:
+        opts_kb.append([InlineKeyboardButton("⬅️ Back", callback_data=f"quiz_sub_{level}_{idx}")])
+      await query.message.reply_text(txt_q, reply_markup=InlineKeyboardMarkup(opts_kb))
+      return
     return
 
   if d.startswith("quiz_ans_"):
@@ -2906,6 +2985,49 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         data["wrong_qs"][uid] = []
       data["wrong_qs"][uid].append(q)
     save_data(data)
+    
+    # === CASE MODE CONTINUATION AS PER USER IMAGE ===
+    # Agar case mode me hai aur isi case ke aur questions bache hain, to Q2, Q3 same case ke saath dikhao
+    q_mode = context.user_data.get("q_mode")
+    case_group = context.user_data.get("current_case_group")
+    case_idx = context.user_data.get("current_case_idx", 0)
+    case_number = context.user_data.get("current_case_number", 1)
+    
+    if q_mode == "case" and case_group and case_idx + 1 < len(case_group):
+      # Result pehle bhejo
+      await query.message.reply_text(txt)
+      # Next question same case ka
+      next_q = case_group[case_idx + 1]
+      context.user_data["current_q"] = next_q
+      context.user_data["current_case_idx"] = case_idx + 1
+      
+      q_text = CLEAN_Q(next_q["q"])
+      opts_txt = "\n".join([f"({chr(65+i)}) {o}" for i, o in enumerate(next_q["opts"])])
+      # Q2 se pehle Reference: Above case scenario 1
+      txt_q = f"Reference: Above Case Scenario {case_number}\n\nQ{case_idx + 2}. {q_text}\n\n{opts_txt}"
+      opts_kb = [[InlineKeyboardButton(f"{chr(65+i)}", callback_data=f"quiz_ans_{i}")] for i in range(len(next_q["opts"]))]
+      level = context.user_data.get("current_level", "Inter")
+      next_idx = context.user_data.get("current_subject_idx", 0)
+      opts_kb.append([InlineKeyboardButton("⬅️ Back", callback_data=f"quiz_sub_{level}_{next_idx}")])
+      await query.message.reply_text(txt_q, reply_markup=InlineKeyboardMarkup(opts_kb))
+      return
+    
+    # Agar case khatam ho gaya hai, to next case scenario pe jao
+    if q_mode == "case" and case_group and case_idx + 1 >= len(case_group):
+      all_groups = context.user_data.get("current_case_all_groups", [])
+      if len(all_groups) > 1:
+        # Next case scenario available
+        next_q_num = user.get("attempted", 0) + 1
+        level = context.user_data.get("current_level", q.get("level", "Foundation"))
+        next_idx = context.user_data.get("current_subject_idx", 0)
+        tax_type = context.user_data.get("tax_type", None)
+        next_cb = f"quiz_qtype_{level}_{next_idx}_{q_mode}_{tax_type if tax_type else 'NONE'}"
+        kb = [[InlineKeyboardButton(f"➡️ Next Case Scenario {case_number + 1}", callback_data=next_cb),
+               InlineKeyboardButton("📊 View Report", callback_data="progress")],
+              [InlineKeyboardButton("⬅️ Back to Subjects", callback_data=f"quiz_level_{level}")]]
+        await query.message.reply_text(txt + f"\n\n✅ Case Scenario {case_number} Completed! {len(case_group)} Questions Done!", reply_markup=InlineKeyboardMarkup(kb))
+        return
+    
     next_q_num = user.get("attempted", 0) + 1
     level = context.user_data.get("current_level", q.get("level", "Foundation"))
     next_idx = context.user_data.get("current_subject_idx", 0)
@@ -2917,8 +3039,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
       next_cb = f"quiz_tax_{tax_type}_{level}_{next_idx}"
     else:
       next_cb = f"quiz_sub_{level}_{next_idx}"
-    kb = [[InlineKeyboardButton(f"➡️ Next Q{next_q_num} 🚀", callback_data=next_cb),
-           InlineKeyboardButton("📊 View Report 📈", callback_data="progress")],
+    kb = [[InlineKeyboardButton(f"➡️ Next Q{next_q_num}", callback_data=next_cb),
+           InlineKeyboardButton("📊 View Report", callback_data="progress")],
           [InlineKeyboardButton("⬅️ Back to Subjects", callback_data=f"quiz_level_{level}")]]
     await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb))
     return
@@ -3270,20 +3392,7 @@ Based on growth, your new target: **{user.get('daily_target',50)+10} Qs/day** �
     await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(kb), parse_mode='Markdown')
     return
 
-  # DOUBT SECTION - 50000+ AUTO
-  if d == "doubt":
-    txt = f"""❓ **Doubt Section - 50,000+ Auto Answers!** 🤔 **{user['name']}** 👤 | 🤖 **Instant Bot Auto-Answer - No Admin Reply Needed!** 🚀 **How it works - ** 🎯
-• Type your doubt in chat - Example: "What is AS 1?" 📚
-• Bot searches 50,000+ doubts database instantly! ⚡
-• Auto-answer in 1 second - No waiting, No admin! 🚀 **Database - 50000+:** 📚
-• 50,000+ CA doubts covered! 💪
-• Foundation: 10,000 doubts 📗
-• Inter: 25,000 doubts 📘
-• Final: 15,000 doubts 📕
-• PYQ + Concepts + Formulas + Examples! 🎯 **Try now:** Type your doubt below! 👇
-Example: "Explain GST ITC", "What is Audit Risk?", "AS 22", "Time Value Money" 📚 **No manual reply needed - Bot auto answers from 50000+ database!** 🤖 **Just send your doubt as message!** 💬"""
-    await query.message.reply_text(txt, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back ⬅️", callback_data="main")]]), parse_mode='Markdown')
-    return
+  # DOUBT SECTION DELETED
 
   # CONTACT - INSTAGRAM DIRECT LINK - FIXED: No @, No Link Text
   if d == "contact":
@@ -3331,16 +3440,8 @@ async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     return
   if text.startswith("/"):
     return
-  # Doubt auto-answer - 50000+ DB search - No admin reply needed as you said!
-  answer = search_doubt(text)
-  data = load_data()
-  uid = str(update.effective_user.id)
-  is_new = uid not in data.get("users", {})
-  user = get_user(data, update.effective_user.id, update.effective_user.first_name)
-  if is_new:
-    save_data(data)
-  final_text = f"❓ **Doubt Section - Auto Answer - 50k+ DB** 🤖\n👤 **{user['name']}** 👤\n\n{answer}\n\n🚀 **More doubts? Keep asking! I have 50k+ answers! No admin needed!** 📚\n\n⬅️ **Back to Menu:** /start 🚀"
-  await update.message.reply_text(final_text, parse_mode='Markdown')
+  # Doubt Section Deleted - Just show menu
+  await update.message.reply_text("💡 **Doubt Section hata diya gaya hai aapke kehne par.**\n\n👉 /start दबाकर बाकी 16 features use करो - Quiz, Timetable, Revision, PYQ etc! 🚀", parse_mode='Markdown')
 
 # ============ ADMIN COMMANDS - ADDED WITHOUT CHANGING OLD FEATURES - ONLY FOR RAKESH SHARMA ============
 ADMIN_ID_ENV = os.getenv("ADMIN_ID", "")
@@ -3371,7 +3472,10 @@ async def stats_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
   data = load_data()
   total_users = len(data.get("users", {}))
   total_qs = len(QUIZ_QS)
-  await update.message.reply_text(f"📊 **Bot Stats** 📊\n\n👥 **Total Users:** {total_users} 👥\n📝 **Total Questions:** {total_qs} + 21k logic 📝\n📚 **Total Chapters:** {TOTAL_CHAPTERS} 📚\n🏆 **Leaderboard entries:** {len(data.get('leaderboard',{}))} 🏆\n📂 **Notes:** {sum(len(v) for u in data.get('notes',{}).values() for v in u.values()) if isinstance(data.get('notes',{}), dict) else 0} 📁\n\n🚀 **Bot is Live 24/7!** 💙", parse_mode='Markdown')
+  from collections import Counter
+  level_counts = Counter([u.get("level","Inter") for u in data.get("users",{}).values()])
+  level_breakdown = "\n".join([f"• {lvl}: {cnt} users" for lvl, cnt in level_counts.items()]) if level_counts else "• No users yet"
+  await update.message.reply_text(f"📊 **Bot Stats** 📊\n\n👥 **Total Users:** {total_users} 👥\n{level_breakdown}\n\n📝 **Total Questions:** {total_qs} + 21k logic 📝\n📚 **Total Chapters:** {TOTAL_CHAPTERS} 📚\n🏆 **Leaderboard entries:** {len(data.get('leaderboard',{}))} 🏆\n📂 **Notes:** {sum(len(v) for u in data.get('notes',{}).values() for v in u.values()) if isinstance(data.get('notes',{}), dict) else 0} 📁\n\n🚀 **Bot is Live 24/7!** 💙", parse_mode='Markdown')
 
 async def users_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
   if not is_admin(update.effective_user.id, update.effective_user.username):
