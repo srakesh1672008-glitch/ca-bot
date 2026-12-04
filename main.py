@@ -2865,12 +2865,24 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
       groups_list = list(case_groups_dict.values())
       keys_list = list(case_groups_dict.keys())
       
-      # Pick one case group randomly
-      sel_idx = random.randrange(len(groups_list)) if groups_list else 0
+      # SEQUENTIAL CASE NUMBERING AS PER USER: Case 1 -> Case 2 -> Case 3, no random jump, no repeat
+      # User format: Pura Case Scenario 1 upar, neeche Q1, Right/Wrong, fir Reference deke Q2, same case ke saare Q, fir Case Scenario 2 new case repeat same format
+      seen_keys = context.user_data.get("seen_case_keys", [])
+      # Pick next unseen case, if all seen, reset
+      available_indices = [i for i, k in enumerate(keys_list) if k not in seen_keys]
+      if not available_indices:
+        seen_keys = []
+        available_indices = list(range(len(groups_list)))
+      sel_idx = available_indices[0]  # sequential, not random
+      seen_keys.append(keys_list[sel_idx])
+      context.user_data["seen_case_keys"] = seen_keys
       selected_group = groups_list[sel_idx] if groups_list else filtered[:4]
       sel_key = keys_list[sel_idx] if keys_list else ""
       case_text_full = case_groups_original.get(sel_key, selected_group[0].get("case","") if selected_group else "")
-      case_number = sel_idx + 1  # 1,2,3...
+      # Sequential number: 1st case = 1, 2nd = 2, etc.
+      case_number = len(seen_keys)  # 1,2,3...
+      if len(seen_keys) > len(groups_list):
+        case_number = ((len(seen_keys)-1) % len(groups_list)) + 1
       
       # Save group to user_data for next questions
       context.user_data["current_case_group"] = selected_group
