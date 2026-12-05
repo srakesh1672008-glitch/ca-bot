@@ -1,9 +1,26 @@
 import os
+import threading
+from http.server import HTTPServer, BaseHTTPRequestHandler
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes
 
 TOKEN = os.getenv("BOT_TOKEN") or os.getenv("TOKEN") or "YOUR_TOKEN"
 
+# --- Render ko khush karne ke liye ek chhota web server (port fix) ---
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"CA Bot is Running!")
+    def log_message(self, *args): pass
+
+def run_web():
+    port = int(os.environ.get("PORT", 10000))
+    HTTPServer(("0.0.0.0", port), Handler).serve_forever()
+
+threading.Thread(target=run_web, daemon=True).start()
+
+# --- Features (try/except se bot band nahi hoga) ---
 try:
     from features.timetable import handle_timetable
 except: handle_timetable = None
@@ -72,22 +89,28 @@ async def btn(update: Update, context: ContextTypes.DEFAULT_TYPE):
     q = update.callback_query
     await q.answer()
     d = q.data
-    m = {"timetable": handle_timetable, "syllabus": handle_syllabus, "revision": handle_revision, "daily_target": handle_daily_target, "pomodoro": handle_pomodoro, "formula": handle_formula, "flashcards": handle_flashcards, "progress": handle_progress, "leaderboard": handle_leaderboard, "notes": handle_notes, "icai": handle_icai, "contact": handle_contact, "mock": handle_mock, "pyq": handle_pyq, "imp": handle_imp, "study_growth": handle_study_growth}
     if d == "main":
         await q.edit_message_text("🎯 Main Menu", reply_markup=main_kb())
         return
+    m = {"timetable": handle_timetable, "syllabus": handle_syllabus, "revision": handle_revision, "daily_target": handle_daily_target, "pomodoro": handle_pomodoro, "formula": handle_formula, "flashcards": handle_flashcards, "progress": handle_progress, "leaderboard": handle_leaderboard, "notes": handle_notes, "icai": handle_icai, "contact": handle_contact, "mock": handle_mock, "pyq": handle_pyq, "imp": handle_imp, "study_growth": handle_study_growth}
     fn = m.get(d)
     if fn:
-        await fn(q, context)
+        try: await fn(q, context)
+        except Exception as e: print(f"Error in {d}: {e}")
     else:
-        await q.edit_message_text("Ye feature abhi ready ho raha hai...\n\nMain menu par wapas jao.", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back", callback_data="main")]]))
+        await q.edit_message_text("Ye feature ready ho raha hai...", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back", callback_data="main")]]))
+
+async def error_handler(update, context):
+    print(f"Error: {context.error}")
 
 def main():
     app = Application.builder().token(TOKEN).build()
+    app.add_error_handler(error_handler)
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CallbackQueryHandler(btn))
-    print("OLD BOT MODULAR RUNNING")
-    app.run_polling()
+    # Conflict fix - purane updates drop kar de
+    print("OLD BOT MODULAR RUNNING - Conflict + Port Fixed")
+    app.run_polling(drop_pending_updates=True, allowed_updates=Update.ALL_TYPES)
 
 if __name__ == "__main__":
     main()
