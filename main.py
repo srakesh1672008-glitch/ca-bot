@@ -6,13 +6,46 @@ from telegram.ext import Application, CommandHandler, CallbackQueryHandler, Cont
 TOKEN = os.getenv("BOT_TOKEN") or os.getenv("TOKEN")
 
 class H(BaseHTTPRequestHandler):
-    def do_GET(self):
-        self.send_response(200); self.end_headers(); self.wfile.write(b"CA Bot Live")
+    def do_GET(self): self.send_response(200); self.end_headers(); self.wfile.write(b"CA Bot Live")
     def log_message(self, *a): pass
 
 def run_web():
     HTTPServer(("0.0.0.0", int(os.environ.get("PORT", 10000))), H).serve_forever()
 threading.Thread(target=run_web, daemon=True).start()
+
+# Alag files import - ek fail hua to bhi bot Live rahega
+try: from features.timetable import handle_timetable
+except: handle_timetable = None
+try: from features.syllabus import handle_syllabus
+except: handle_syllabus = None
+try: from features.revision import handle_revision
+except: handle_revision = None
+try: from features.daily_target import handle_daily_target
+except: handle_daily_target = None
+try: from features.pomodoro import handle_pomodoro
+except: handle_pomodoro = None
+try: from features.formula import handle_formula
+except: handle_formula = None
+try: from features.flashcards import handle_flashcards
+except: handle_flashcards = None
+try: from features.progress import handle_progress
+except: handle_progress = None
+try: from features.leaderboard import handle_leaderboard
+except: handle_leaderboard = None
+try: from features.notes import handle_notes
+except: handle_notes = None
+try: from features.【entity-icai¦canonical_name=ICAI】 import handle_icai
+except: handle_icai = None
+try: from features.contact import handle_contact
+except: handle_contact = None
+try: from features.mock import handle_mock
+except: handle_mock = None
+try: from features.pyq import handle_pyq
+except: handle_pyq = None
+try: from features.imp import handle_imp
+except: handle_imp = None
+try: from features.growth import handle_growth
+except: handle_growth = None
 
 def main_kb():
     return InlineKeyboardMarkup([
@@ -21,7 +54,7 @@ def main_kb():
         [InlineKeyboardButton("🍅 Pomodoro", callback_data="pomodoro"), InlineKeyboardButton("📖 Formula", callback_data="formula")],
         [InlineKeyboardButton("🃏 Flashcards", callback_data="flashcards"), InlineKeyboardButton("📊 Progress", callback_data="progress")],
         [InlineKeyboardButton("🏆 Leaderboard", callback_data="leaderboard"), InlineKeyboardButton("📂 Notes", callback_data="notes")],
-        [InlineKeyboardButton("🏛️ ICAI Updates", callback_data="icai"), InlineKeyboardButton("📞 Contact", callback_data="contact")],
+        [InlineKeyboardButton("🏛️ 【entity-ICAI¦canonical_name=ICAI】 Updates", callback_data="【entity-icai¦canonical_name=ICAI】"), InlineKeyboardButton("📞 Contact", callback_data="contact")],
         [InlineKeyboardButton("📝 Mock Test", callback_data="mock"), InlineKeyboardButton("📄 PYQ", callback_data="pyq")],
         [InlineKeyboardButton("⭐ Important", callback_data="imp"), InlineKeyboardButton("📈 Growth", callback_data="growth")],
     ])
@@ -31,54 +64,21 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def btn(update: Update, context: ContextTypes.DEFAULT_TYPE):
     q = update.callback_query; await q.answer(); d = q.data
-    back = InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back", callback_data="main")]])
     if d == "main":
         await q.message.reply_text("🎯 Main Menu", reply_markup=main_kb()); return
-
-    if d == "timetable":
-        txt = "📅 **Time Table**\n\n**6H Plan:** 2H Theory + 3H Practical + 1H Revision\n**8H Plan:** 3H Theory + 4H Practical + 1H Revision\n**10H Plan:** 4H Theory + 5H Practical + 1H Revision"
-        kb = InlineKeyboardMarkup([[InlineKeyboardButton("6H Set", callback_data="tt_6")],[InlineKeyboardButton("8H Set", callback_data="tt_8")],[InlineKeyboardButton("10H Set", callback_data="tt_10")],[InlineKeyboardButton("⬅️ Back", callback_data="main")]])
-        await q.message.reply_text(txt, reply_markup=kb, parse_mode="Markdown"); return
-    if d.startswith("tt_"):
-        await q.message.reply_text(f"✅ {d} Set ho gaya!", reply_markup=back); return
-
-    if d == "syllabus":
-        await q.message.reply_text("📚 **Syllabus Tracker**\n\nInter: Adv Acc, Law, Tax, Costing, Audit, FM-SM", reply_markup=back, parse_mode="Markdown"); return
-    if d == "revision":
-        await q.message.reply_text("🔄 **Revision**\n\n1 Day, 7 Days, 30 Days rule se revise karo.", reply_markup=back, parse_mode="Markdown"); return
-    if d == "daily_target":
-        await q.message.reply_text("🎯 **Daily Target**\n\n3 Chapters + 50 MCQs + 1 Revision", reply_markup=back, parse_mode="Markdown"); return
-    if d == "pomodoro":
-        await q.message.reply_text("🍅 **Pomodoro**\n\n25 min focus, 5 min break. 8 sessions = 200 mins", reply_markup=back, parse_mode="Markdown"); return
-    if d == "formula":
-        await q.message.reply_text("📖 **Formula Sheets**\n\nAccounting, Tax, Costing, FM ke formulas", reply_markup=back, parse_mode="Markdown"); return
-    if d == "flashcards":
-        await q.message.reply_text("🃏 **Flashcards**\n\nQ: IGST kab? A: Inter-State pe.", reply_markup=back, parse_mode="Markdown"); return
-    if d == "progress":
-        await q.message.reply_text("📊 **Progress Report**\n\nSessions: 0, Focus: 0 mins", reply_markup=back, parse_mode="Markdown"); return
-    if d == "leaderboard":
-        await q.message.reply_text("🏆 **Leaderboard**\n\nTop pe aana hai? Roz padho!", reply_markup=back, parse_mode="Markdown"); return
-    if d == "notes":
-        await q.message.reply_text("📂 **Notes Vault**\n\nSaare notes yaha milenge.", reply_markup=back, parse_mode="Markdown"); return
-    if d == "icai":
-        await q.message.reply_text("🏛️ **ICAI Updates**\n\nLatest exam updates ICAI site pe.", reply_markup=back, parse_mode="Markdown"); return
-    if d == "contact":
-        kb = InlineKeyboardMarkup([[InlineKeyboardButton("📸 Instagram", url="https://www.instagram.com/rakeshsharma_100")],[InlineKeyboardButton("⬅️ Back", callback_data="main")]])
-        await q.message.reply_text("📞 **Contact Rakesh Sharma**", reply_markup=kb, parse_mode="Markdown"); return
-    if d == "mock":
-        await q.message.reply_text("📝 **Mock Test**\n\nJald aa raha hai!", reply_markup=back, parse_mode="Markdown"); return
-    if d == "pyq":
-        await q.message.reply_text("📄 **PYQ Papers**\n\nPichle 5 saal ke papers", reply_markup=back, parse_mode="Markdown"); return
-    if d == "imp":
-        await q.message.reply_text("⭐ **Important Ques**\n\nMost repeated questions", reply_markup=back, parse_mode="Markdown"); return
-    if d == "growth":
-        await q.message.reply_text("📈 **Study Growth**\n\nRoz 1% better bano!", reply_markup=back, parse_mode="Markdown"); return
+    mp = {"timetable": handle_timetable, "syllabus": handle_syllabus, "revision": handle_revision, "daily_target": handle_daily_target, "pomodoro": handle_pomodoro, "formula": handle_formula, "flashcards": handle_flashcards, "progress": handle_progress, "leaderboard": handle_leaderboard, "notes": handle_notes, "【entity-icai¦canonical_name=ICAI】": handle_icai, "contact": handle_contact, "mock": handle_mock, "pyq": handle_pyq, "imp": handle_imp, "growth": handle_growth}
+    fn = mp.get(d)
+    if fn:
+        try: await fn(q, context)
+        except Exception as e: print(e)
+    else:
+        await q.message.reply_text(f"⏳ {d} ka file abhi baki hai", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back", callback_data="main")]]))
 
 def main():
     app = Application.builder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CallbackQueryHandler(btn))
-    print("BOT RUNNING FULL 16 BUTTONS")
+    print("MODULAR BOT RUNNING")
     app.run_polling(drop_pending_updates=True)
 
 if __name__ == "__main__":
