@@ -4,7 +4,6 @@ from telegram.ext import Application, CommandHandler, CallbackQueryHandler, Cont
 
 TOKEN = os.getenv("BOT_TOKEN") or os.getenv("TOKEN") or "YOUR_TOKEN"
 
-# Features import - ek fail hua to bot band nahi hoga
 try:
     from features.timetable import handle_timetable
 except: handle_timetable = None
@@ -36,7 +35,7 @@ try:
     from features.notes import handle_notes
 except: handle_notes = None
 try:
-    from features.【entity-icai¦canonical_name=ICAI】 import handle_icai
+    from features.icai import handle_icai
 except: handle_icai = None
 try:
     from features.contact import handle_contact
@@ -61,7 +60,7 @@ def main_kb():
         [InlineKeyboardButton("🍅 Pomodoro", callback_data="pomodoro"), InlineKeyboardButton("📖 Formula", callback_data="formula")],
         [InlineKeyboardButton("🃏 Flashcards", callback_data="flashcards"), InlineKeyboardButton("📊 Progress", callback_data="progress")],
         [InlineKeyboardButton("🏆 Leaderboard", callback_data="leaderboard"), InlineKeyboardButton("📂 Notes", callback_data="notes")],
-        [InlineKeyboardButton("🏛️ 【entity-ICAI¦canonical_name=ICAI】 Updates", callback_data="【entity-icai¦canonical_name=ICAI】"), InlineKeyboardButton("📞 Contact", callback_data="contact")],
+        [InlineKeyboardButton("🏛️ ICAI Updates", callback_data="icai"), InlineKeyboardButton("📞 Contact", callback_data="contact")],
         [InlineKeyboardButton("📝 Mock Test", callback_data="mock"), InlineKeyboardButton("📄 PYQ", callback_data="pyq")],
         [InlineKeyboardButton("⭐ Important Ques", callback_data="imp"), InlineKeyboardButton("📈 Study Growth", callback_data="study_growth")],
     ])
@@ -81,7 +80,7 @@ async def btn(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if fn:
         await fn(q, context)
     else:
-        await q.edit_message_text("Ye feature abhi ready ho raha hai...", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back", callback_data="main")]]))
+        await q.edit_message_text("Ye feature abhi ready ho raha hai...\n\nMain menu par wapas jao.", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back", callback_data="main")]]))
 
 def main():
     app = Application.builder().token(TOKEN).build()
