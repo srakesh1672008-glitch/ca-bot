@@ -6,7 +6,7 @@ from telegram.ext import Application, CommandHandler, CallbackQueryHandler, Cont
 
 TOKEN = os.getenv("BOT_TOKEN") or os.getenv("TOKEN") or "YOUR_TOKEN"
 
-# --- Render ko khush karne ke liye ek chhota web server (port fix) ---
+# --- Render Port Fix ---
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200)
@@ -20,7 +20,7 @@ def run_web():
 
 threading.Thread(target=run_web, daemon=True).start()
 
-# --- Features (try/except se bot band nahi hoga) ---
+# --- Features Import ---
 try:
     from features.timetable import handle_timetable
 except: handle_timetable = None
@@ -52,7 +52,7 @@ try:
     from features.notes import handle_notes
 except: handle_notes = None
 try:
-    from features.icai import handle_icai
+    from features.【entity-icai¦canonical_name=ICAI】 import handle_icai
 except: handle_icai = None
 try:
     from features.contact import handle_contact
@@ -77,7 +77,7 @@ def main_kb():
         [InlineKeyboardButton("🍅 Pomodoro", callback_data="pomodoro"), InlineKeyboardButton("📖 Formula", callback_data="formula")],
         [InlineKeyboardButton("🃏 Flashcards", callback_data="flashcards"), InlineKeyboardButton("📊 Progress", callback_data="progress")],
         [InlineKeyboardButton("🏆 Leaderboard", callback_data="leaderboard"), InlineKeyboardButton("📂 Notes", callback_data="notes")],
-        [InlineKeyboardButton("🏛️ ICAI Updates", callback_data="icai"), InlineKeyboardButton("📞 Contact", callback_data="contact")],
+        [InlineKeyboardButton("🏛️ 【entity-ICAI¦canonical_name=ICAI】 Updates", callback_data="【entity-icai¦canonical_name=ICAI】"), InlineKeyboardButton("📞 Contact", callback_data="contact")],
         [InlineKeyboardButton("📝 Mock Test", callback_data="mock"), InlineKeyboardButton("📄 PYQ", callback_data="pyq")],
         [InlineKeyboardButton("⭐ Important Ques", callback_data="imp"), InlineKeyboardButton("📈 Study Growth", callback_data="study_growth")],
     ])
@@ -90,15 +90,15 @@ async def btn(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await q.answer()
     d = q.data
     if d == "main":
-        await q.edit_message_text("🎯 Main Menu", reply_markup=main_kb())
+        await q.message.reply_text("🎯 Main Menu", reply_markup=main_kb())
         return
-    m = {"timetable": handle_timetable, "syllabus": handle_syllabus, "revision": handle_revision, "daily_target": handle_daily_target, "pomodoro": handle_pomodoro, "formula": handle_formula, "flashcards": handle_flashcards, "progress": handle_progress, "leaderboard": handle_leaderboard, "notes": handle_notes, "icai": handle_icai, "contact": handle_contact, "mock": handle_mock, "pyq": handle_pyq, "imp": handle_imp, "study_growth": handle_study_growth}
+    m = {"timetable": handle_timetable, "syllabus": handle_syllabus, "revision": handle_revision, "daily_target": handle_daily_target, "pomodoro": handle_pomodoro, "formula": handle_formula, "flashcards": handle_flashcards, "progress": handle_progress, "leaderboard": handle_leaderboard, "notes": handle_notes, "【entity-icai¦canonical_name=ICAI】": handle_icai, "contact": handle_contact, "mock": handle_mock, "pyq": handle_pyq, "imp": handle_imp, "study_growth": handle_study_growth}
     fn = m.get(d)
     if fn:
         try: await fn(q, context)
         except Exception as e: print(f"Error in {d}: {e}")
     else:
-        await q.edit_message_text("Ye feature ready ho raha hai...", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back", callback_data="main")]]))
+        await q.message.reply_text("Ye feature ready ho raha hai...", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Back", callback_data="main")]]))
 
 async def error_handler(update, context):
     print(f"Error: {context.error}")
@@ -108,8 +108,7 @@ def main():
     app.add_error_handler(error_handler)
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CallbackQueryHandler(btn))
-    # Conflict fix - purane updates drop kar de
-    print("OLD BOT MODULAR RUNNING - Conflict + Port Fixed")
+    print("OLD BOT MODULAR RUNNING - No Disappear Fix")
     app.run_polling(drop_pending_updates=True, allowed_updates=Update.ALL_TYPES)
 
 if __name__ == "__main__":
